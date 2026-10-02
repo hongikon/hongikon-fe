@@ -17,6 +17,7 @@ import {
 } from '../format'
 import type { AdminOverview, AdminReport, AdminReportFlag, ReportStatus, ReportStatusFilter, ReportTargetStatus } from '../types'
 import { ReportAuthorModeration } from '../UserModeration'
+import { useDevAdminIntent } from '../devAdminMock'
 import { ADMIN_COLORS, Badge, Button, Card, ConfirmBar, EmptyState, FilterTabs, InlineError, Loading, ScreenHeader, useAdminHost, type Tone } from '../ui'
 import { confirmAction } from '../../utils/dialog'
 import { openExternalUrl } from '../../utils/openExternalUrl'
@@ -166,6 +167,14 @@ function ReportCard({
   /** 사진 URL 이 만료(1시간)돼 못 불러온 경우. 새로고침하면 새 URL 을 받는다. */
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null)
 
+  const openPhoto = () => openExternalUrl(report.imageUrl)
+
+  // 개발 전용(목업 테스트 훅): 이 제보의 반려 사유 입력을 바로 열거나 사진 원본을 연다(`devAdminMock.ts`).
+  useDevAdminIntent(
+    (intent) => (intent.kind === 'reject' || intent.kind === 'photo') && intent.reportId === report.id,
+    (intent) => (intent.kind === 'photo' ? openPhoto() : setConfirming('reject')),
+  )
+
   const now = Date.now()
   const endsAt = parseServerDate(report.endsAt)
   const startsAt = parseServerDate(report.startsAt)
@@ -260,7 +269,7 @@ function ReportCard({
           <Text style={styles.metaItalic}>사진을 불러오지 못했습니다. 새로고침하면 다시 불러옵니다.</Text>
         ) : (
           <Pressable
-            onPress={() => openExternalUrl(report.imageUrl)}
+            onPress={openPhoto}
             accessibilityRole="link"
             accessibilityLabel="첨부 사진 원본 보기"
           >

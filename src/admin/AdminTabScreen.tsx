@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
@@ -10,6 +10,7 @@ import { RADIUS, SCREEN_GUTTER, SPACING } from '../constants/spacing'
 import { LargeTitleHeader } from '../components/common/ScreenHeader'
 import { useAdminOverview } from './AdminAccess'
 import { getMockMode } from './api'
+import { subscribeDevAdminCommand, useDevAdminIntent } from './devAdminMock'
 import type { AdminSection } from './types'
 import { ADMIN_COLORS, AdminHostProvider, AdminScrollProvider, type AdminScrollHandle } from './ui'
 import DashboardScreen from './screens/DashboardScreen'
@@ -56,6 +57,21 @@ export default function AdminTabScreen() {
     setSection(next)
     scrollRef.current?.scrollTo({ y: 0, animated: false })
   }, [])
+
+  // 개발 전용(목업 테스트 훅): 반려·정지 사유 입력을 열라는 요청이 오면 해당 섹션으로 옮긴다(`devAdminMock.ts`).
+  useDevAdminIntent(
+    () => true,
+    (intent) => navigate(intent.kind === 'suspend' ? 'users' : 'reports'),
+    { consume: false },
+  )
+  useEffect(
+    () =>
+      subscribeDevAdminCommand((command) => {
+        const target = SECTIONS.find((item) => command.type === 'section' && item.section === command.value)
+        if (target) navigate(target.section)
+      }),
+    [navigate],
+  )
 
   const data = overview.data
   const badgeFor = (item: AdminSection): number => {

@@ -7,6 +7,7 @@ import { searchUsers } from '../api'
 import type { AdminUser } from '../types'
 import { Button, Card, EmptyState, InlineError, Loading, ScreenHeader, useAdminHost } from '../ui'
 import { UserModerationPanel } from '../UserModeration'
+import { useDevAdminIntent } from '../devAdminMock'
 
 /**
  * 회원 조회와 이용 정지(약관 제10조, App Store 가이드라인 1.2).
@@ -36,6 +37,17 @@ export default function UsersScreen() {
       })
     return () => controller.abort()
   }, [query, reloadKey])
+
+  // 개발 전용(목업 테스트 훅): 정지 사유 입력을 열 회원을 검색해 둔다. 여는 건 UserModerationPanel 이 한다.
+  useDevAdminIntent(
+    (intent) => intent.kind === 'suspend',
+    (intent) => {
+      if (intent.kind !== 'suspend') return
+      setInput(String(intent.userId))
+      setQuery(String(intent.userId))
+    },
+    { consume: false },
+  )
 
   const submit = () => {
     setUsers(null)
