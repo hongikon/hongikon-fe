@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
@@ -10,6 +10,7 @@ import { RADIUS, SCREEN_GUTTER, SPACING } from '../constants/spacing'
 import { LargeTitleHeader } from '../components/common/ScreenHeader'
 import { useAdminOverview } from './AdminAccess'
 import { getMockMode } from './api'
+import { subscribeDevAdminCommand, useDevAdminIntent } from './devAdminMock'
 import type { AdminSection } from './types'
 import { ADMIN_COLORS, AdminHostProvider, AdminScrollProvider, type AdminScrollHandle } from './ui'
 import DashboardScreen from './screens/DashboardScreen'
@@ -56,6 +57,21 @@ export default function AdminTabScreen() {
     setSection(next)
     scrollRef.current?.scrollTo({ y: 0, animated: false })
   }, [])
+
+  // 개발 전용(목업 테스트 훅): 반려·정지 사유 입력을 열라는 요청이 오면 해당 섹션으로 옮긴다(`devAdminMock.ts`).
+  useDevAdminIntent(
+    () => true,
+    (intent) => navigate(intent.kind === 'suspend' ? 'users' : 'reports'),
+    { consume: false },
+  )
+  useEffect(
+    () =>
+      subscribeDevAdminCommand((command) => {
+        const target = SECTIONS.find((item) => command.type === 'section' && item.section === command.value)
+        if (target) navigate(target.section)
+      }),
+    [navigate],
+  )
 
   const data = overview.data
   const badgeFor = (item: AdminSection): number => {
@@ -127,8 +143,7 @@ export default function AdminTabScreen() {
           contentContainerStyle={[styles.content, layoutStyles.readable]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-          // iOS: 키보드가 올라오면 그만큼 아래 여백을 넣는다. 이것만으로는 입력칸 윗부분만 보이고 확인 버튼이 가려져서,
-          // ConfirmBar 가 AdminScrollProvider 로 자기 전체(입력칸 + 버튼)를 키보드 위로 올린다(ui.tsx).
+          // iOS: 키보드가 올라오면 그만큼 아래 여백을 넣어 반려·정지 사유 입력칸이 가려지지 않게 한다.
           automaticallyAdjustKeyboardInsets
           onScroll={(event) => {
             scrollYRef.current = event.nativeEvent.contentOffset.y

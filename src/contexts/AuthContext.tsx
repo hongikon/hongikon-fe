@@ -28,6 +28,12 @@ import { isAppleSignInCanceled, requestAppleSignIn } from '../lib/appleAuth'
 import { createPkcePair } from '../lib/pkce'
 import { deactivateStoredPushDevice, forgetStoredPushDevice } from '../lib/pushDevice'
 import AppLoadingScreen from '../screens/AppLoadingScreen'
+import {
+  ADMIN_DEV_MOCK,
+  DEV_MOCK_ACCESS_TOKEN,
+  prepareDevAdminMockStorage,
+  subscribeDevAdminCommand,
+} from '../admin/devAdminMock'
 
 // 앱이 카카오 로그인 팝업 자신으로 다시 열렸을 때(웹 타깃) 인증 세션을 마저 끝내준다.
 // Expo 공식 가이드가 권장하는 모듈 스코프 호출.
@@ -233,6 +239,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      // 개발 전용: 관리 탭 목업(EXPO_PUBLIC_ADMIN_MOCK=1)이면 가짜 세션으로 시작한다(기기에 저장하지 않는다).
+      if (ADMIN_DEV_MOCK) {
+        await prepareDevAdminMockStorage()
+        setAccessToken(DEV_MOCK_ACCESS_TOKEN)
+        setStatus('authenticated')
+        return
+      }
+
       try {
         const token = await getItem(ACCESS_TOKEN_KEY)
         if (token) {
@@ -371,6 +385,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     })()
   }, [])
+
+  // 개발 전용: 관리 탭 목업에서 딥링크로 가짜 로그인 / 실제 logout() 을 부른다(`devAdminMock.ts`).
+  useEffect(
+    () =>
+      subscribeDevAdminCommand((command) => {
+        if (command.type !== 'session') return
+        if (command.value === 'out') {
+          void logout()
+          return
+        }
+        sessionGenRef.current += 1
+        setAccessToken(DEV_MOCK_ACCESS_TOKEN)
+        setStatus('authenticated')
+      }),
+    [logout],
+  )
 
   const deleteAccount = useCallback(async () => {
     if (!accessToken) throw new Error('로그인 후 이용해 주세요.')

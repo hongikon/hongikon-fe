@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../components/common/Toast'
 import { fetchOverview, setAdminAuthAdapter, setMockMode, subscribeAdminAuth } from './api'
 import { resolveMockMode } from './session'
+import { ADMIN_DEV_MOCK, subscribeDevAdminCommand } from './devAdminMock'
 import type { AdminOverview, OverviewState } from './types'
 
 /**
@@ -65,7 +66,8 @@ export function AdminAccessProvider({ children }: { children: ReactNode }) {
   // 관리자 API 가 앱 로그인 토큰·재발급을 쓰게 한다(웹 `/admin` 콘솔은 이 Provider 를 거치지 않아 자기 로그인을 쓴다).
   useEffect(() => {
     // 개발 웹에서 `/?mock=1` 이면 백엔드 없이 목업 관리자 API 로 돈다(`session.ts`). 운영 빌드는 항상 null.
-    if (__DEV__ && Platform.OS === 'web') setMockMode(resolveMockMode())
+    if (ADMIN_DEV_MOCK) setMockMode('on')
+    else if (__DEV__ && Platform.OS === 'web') setMockMode(resolveMockMode())
     setAdminAuthAdapter({
       getAccessToken: () => tokenRef.current,
       refreshAccessToken: (expired) => refreshRef.current(expired),
@@ -140,6 +142,17 @@ export function AdminAccessProvider({ children }: { children: ReactNode }) {
     })
     return () => subscription.remove()
   }, [refresh])
+
+  // 개발 전용: 목업 응답을 관리자(200)/권한 없음(403)으로 바꾸고 다시 묻는다 — 탭이 붙고 빠지는 걸 확인하는 용도.
+  useEffect(
+    () =>
+      subscribeDevAdminCommand((command) => {
+        if (command.type !== 'admin') return
+        setMockMode(command.value)
+        refresh()
+      }),
+    [refresh],
+  )
 
   useEffect(() => () => abortRef.current?.abort(), [])
 

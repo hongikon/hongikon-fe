@@ -21,6 +21,7 @@ import { SHOW_DEVELOPER_TOOLS } from './src/lib/appVariant'
 import { FONT_ASSETS } from './src/constants/typography'
 import AdminEntry from './src/admin/AdminEntry'
 import { AdminAccessProvider } from './src/admin/AdminAccess'
+import DevAdminMockBridge from './src/admin/DevAdminMockBridge'
 
 /** usePushNotifications는 useAuth를 쓰므로 AuthProvider 안, 리스너 등록은
  * NavigationContainer 안(navigationRef가 준비된 뒤)이어야 해서 별도 컴포넌트로 뺐다. */
@@ -120,6 +121,8 @@ export default function App() {
           <SettingsProvider>
             <NavigationContainer ref={navigationRef}>
               <PushNotificationsBridge />
+              {/* 개발 전용: EXPO_PUBLIC_ADMIN_MOCK=1 일 때만 동작하는 관리 탭 목업 딥링크(`src/admin/devAdminMock.ts`). */}
+              {__DEV__ ? <DevAdminMockBridge /> : null}
               <RootNavigator />
               {/* 모든 화면 위에 떠야 해서 내비게이터 뒤(위 레이어)에 둔다. 네이티브 Modal 위로는 못 올라간다. */}
               <NetworkStatusBanner />

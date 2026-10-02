@@ -8,6 +8,7 @@ import { fetchUser, grantAdmin, revokeAdmin, suspendUser, unsuspendUser } from '
 import { formatDateTime } from './format'
 import type { AdminUser } from './types'
 import { Badge, Button, ConfirmBar, InlineError, useAdminHost } from './ui'
+import { useDevAdminIntent } from './devAdminMock'
 
 /** 정지 사유 최대 길이(서버 제한과 같다). */
 const REASON_MAX_LENGTH = 200
@@ -47,6 +48,12 @@ export function UserModerationPanel({ user, onChanged }: { user: AdminUser; onCh
   const [error, setError] = useState<string | null>(null)
   const suspended = user.status === 'SUSPENDED'
   const isAdmin = user.role === 'ADMIN'
+
+  // 개발 전용(목업 테스트 훅): 이 회원의 정지 사유 입력을 바로 연다(`devAdminMock.ts`).
+  useDevAdminIntent(
+    (intent) => intent.kind === 'suspend' && intent.userId === user.id,
+    () => setConfirming(true),
+  )
 
   const run = (task: () => Promise<AdminUser>, fallback: string, toMessage = moderationError) => {
     setBusy(true)

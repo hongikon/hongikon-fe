@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { AppState, Platform } from 'react-native'
 import * as Notifications from 'expo-notifications'
+import { ADMIN_DEV_MOCK } from '../admin/devAdminMock'
 
 /**
  * 휴대폰(iOS·Android)의 알림 권한 상태를 앱 전체가 함께 본다.
@@ -41,7 +42,8 @@ export async function refreshNotificationPermission(): Promise<NotificationPermi
 
 /** 시스템 허용 창을 띄운다(물을 수 있을 때만). 결과 상태를 돌려준다. */
 export async function requestNotificationPermission(): Promise<NotificationPermission> {
-  if (Platform.OS === 'web') return current
+  // 개발 전용 관리 탭 목업(시뮬레이터 자동 확인)에서는 시스템 허용 창이 화면을 가리지 않게 묻지 않는다.
+  if (Platform.OS === 'web' || ADMIN_DEV_MOCK) return current
   try {
     set(fromResponse(await Notifications.requestPermissionsAsync()))
   } catch {
