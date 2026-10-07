@@ -17,7 +17,7 @@ import NotificationPrimer from './src/components/common/NotificationPrimer'
 import OnboardingGate from './src/components/onboarding/OnboardingGate'
 import ErrorBoundary from './src/components/common/ErrorBoundary'
 import { ToastProvider } from './src/components/common/Toast'
-import { DevPathAuditEntry, TempEntranceDebugEntry, TempNotificationPreviewEntry } from './src/debug/TempDebugEntry'
+import { DevPathAuditEntry, DevSchoolLifeEntry, TempEntranceDebugEntry, TempNotificationPreviewEntry } from './src/debug/TempDebugEntry'
 import { SHOW_DEVELOPER_TOOLS } from './src/lib/appVariant'
 import { FONT_ASSETS } from './src/constants/typography'
 import AdminEntry from './src/admin/AdminEntry'
@@ -71,8 +71,10 @@ function WebDocumentTitleBridge() {
  *
  * `/temp/*` 는 운영 웹(hongikon.com)에서는 열리지 않는다 — 개발 서버나 개발·테스트 빌드에서만 분기한다
  * (`SHOW_DEVELOPER_TOOLS`). `/dev/path`(경로망 점검)만 운영 웹에서도 연다. 화면 코드는 `TempDebugEntry.web.tsx` 가 지연 로드한다.
+ *
+ * `/dev/schoollife` = 캠퍼스 생활 가이드 초안(`DevSchoolLifeScreen`). 운영진 검수 전이라 `/temp/*` 처럼 운영 웹에서는 열지 않는다.
  */
-type TempDebugMode = 'dots' | 'paths' | 'nodes' | 'notifications' | 'pathAudit'
+type TempDebugMode = 'dots' | 'paths' | 'nodes' | 'notifications' | 'pathAudit' | 'schoolLife'
 
 const tempDebugMode: TempDebugMode | null =
   Platform.OS === 'web' && typeof window !== 'undefined'
@@ -82,6 +84,7 @@ const tempDebugMode: TempDebugMode | null =
         // 경로망 데이터는 앱에서도 공개되는 캠퍼스 좌표라, 팀원이 바로 볼 수 있게 운영 웹(hongikon.com/dev/path)에서도 연다.
         if (path === '/dev/path') return 'pathAudit'
         if (!SHOW_DEVELOPER_TOOLS) return null
+        if (path === '/dev/schoollife') return 'schoolLife'
         if (path === '/temp/dots') return 'dots'
         if (path === '/temp/path') return 'paths'
         if (path === '/temp/path-nodes') return 'nodes'
@@ -175,7 +178,21 @@ export default function App() {
     )
   }
 
-  if (tempDebugMode && tempDebugMode !== 'notifications' && tempDebugMode !== 'pathAudit' && TempEntranceDebugEntry) {
+  if (tempDebugMode === 'schoolLife' && DevSchoolLifeEntry) {
+    return (
+      <Suspense fallback={null}>
+        <DevSchoolLifeEntry />
+      </Suspense>
+    )
+  }
+
+  if (
+    tempDebugMode &&
+    tempDebugMode !== 'notifications' &&
+    tempDebugMode !== 'pathAudit' &&
+    tempDebugMode !== 'schoolLife' &&
+    TempEntranceDebugEntry
+  ) {
     return (
       <Suspense fallback={null}>
         <TempEntranceDebugEntry mode={tempDebugMode} />

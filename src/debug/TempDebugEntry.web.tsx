@@ -9,6 +9,8 @@ export const TempEntranceDebugEntry: ComponentType<{ mode: 'dots' | 'paths' | 'n
 )
 /** 개발용 `/dev/path` — 경로망 점검(빠진 지점·끊긴 간선). */
 export const DevPathAuditEntry: ComponentType | null = lazy(() => import('../screens/DevPathAuditScreen'))
+/** 개발용 `/dev/schoollife` — 캠퍼스 생활 가이드 초안(운영진 검수 전). */
+export const DevSchoolLifeEntry: ComponentType | null = lazy(() => import('../screens/DevSchoolLifeScreen'))
 export const TempNotificationPreviewEntry: ComponentType | null = lazy(
   () => import('../screens/TempNotificationPreviewScreen'),
 )
