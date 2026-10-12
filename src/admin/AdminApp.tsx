@@ -75,7 +75,7 @@ function sectionFromPath(pathname: string): AdminSection {
 function useAdminDocumentHead() {
   useEffect(() => {
     if (typeof document === 'undefined') return
-    document.title = '홍익온 관리자'
+    document.title = '캠퍼스온 관리자'
     let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
     if (!meta) {
       meta = document.createElement('meta')
@@ -321,7 +321,7 @@ export default function AdminApp() {
       <View style={styles.rootWide}>
         <View style={styles.sidebar}>
           <View style={styles.brand}>
-            <Text style={styles.brandTitle}>홍익온</Text>
+            <Text style={styles.brandTitle}>캠퍼스온</Text>
             <Text style={styles.brandSubtitle}>관리자</Text>
           </View>
           {mockBadge}
@@ -338,7 +338,7 @@ export default function AdminApp() {
     <View style={styles.rootNarrow}>
       <View style={styles.topBar}>
         <View style={styles.topBarRow}>
-          <Text style={styles.topBrand}>홍익온 관리자</Text>
+          <Text style={styles.topBrand}>캠퍼스온 관리자</Text>
           {mockBadge}
           <View style={styles.sidebarSpacer} />
           {logoutButton}

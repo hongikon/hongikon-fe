@@ -130,7 +130,7 @@ export default function IntroSlides({ onDone }: IntroSlidesProps) {
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
-        <BrandSymbol width={28} height={28} accessibilityLabel="HONGIK ON" />
+        <BrandSymbol width={28} height={28} accessibilityLabel="CAMPUS ON" />
         {!isLast && (
           <Pressable
             onPress={onDone}

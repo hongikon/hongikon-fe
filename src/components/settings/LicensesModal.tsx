@@ -112,7 +112,7 @@ export default function LicensesModal({ visible, onClose }: LicensesModalProps) 
               initialNumToRender={30}
               ListHeaderComponent={
                 <Text style={styles.intro}>
-                  홍익온 앱에는 아래 오픈소스 소프트웨어와 글꼴이 포함돼 있어요. 항목을 누르면 라이선스 전문을 볼 수 있어요.
+                  캠퍼스온 앱에는 아래 오픈소스 소프트웨어와 글꼴이 포함돼 있어요. 항목을 누르면 라이선스 전문을 볼 수 있어요.
                 </Text>
               }
               contentContainerStyle={styles.list}

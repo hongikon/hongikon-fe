@@ -39,7 +39,7 @@ export function reportPlaceText(
 /** 공유 문구: 제목, 시간(KST), 장소, 링크. */
 export function reportShareMessage(report: ReportListItem, buildings: readonly Building[]): string {
   return [
-    `[홍익온] ${report.title}`,
+    `[캠퍼스온] ${report.title}`,
     `일시: ${formatServerSchedule(report.startsAt, report.endsAt)}`,
     `장소: ${reportPlaceText(report, buildings)}`,
     reportShareUrl(report.id),

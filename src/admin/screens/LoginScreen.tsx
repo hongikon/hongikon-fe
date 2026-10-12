@@ -25,7 +25,7 @@ export default function LoginScreen({ message }: { message: string | null }) {
       <Card style={styles.card}>
         <View style={styles.titleRow}>
           <Ionicons name="shield-checkmark-outline" size={26} color={COLORS.primary} />
-          <Text style={styles.title}>홍익온 관리자</Text>
+          <Text style={styles.title}>캠퍼스온 관리자</Text>
         </View>
         <Text style={styles.description}>
           제보 검토, 문의 처리, 크롤러 실행 등 운영 작업을 하는 곳입니다. 관리자 권한이 있는 카카오 계정으로 로그인하세요.

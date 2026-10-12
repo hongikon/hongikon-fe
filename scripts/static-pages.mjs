@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const SUPPORT_EMAIL = 'hongikonsupport@gmail.com'
-const OPERATOR = '홍익온 운영팀'
+const OPERATOR = '캠퍼스온 운영팀'
 
 export const escapeHtml = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -18,7 +18,7 @@ const FOOTER_LINKS = [
   ['/privacy', '개인정보 처리방침'],
   ['/account-deletion/', '계정 삭제'],
   ['/licenses/', '오픈소스 라이선스'],
-  ['/', '홍익온 열기'],
+  ['/', '캠퍼스온 열기'],
 ]
 
 /** 공통 틀. body 는 이미 이스케이프된 HTML 이다. */
@@ -28,7 +28,7 @@ export function page(title, body, { description = '' } = {}) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(title)} | 홍익온</title>
+<title>${escapeHtml(title)} | 캠퍼스온</title>
 ${description ? `<meta name="description" content="${escapeHtml(description)}" />\n` : ''}<link rel="icon" type="image/png" href="/favicon.png" />
 <style>
   :root { color-scheme: light; }
@@ -56,7 +56,7 @@ ${description ? `<meta name="description" content="${escapeHtml(description)}" /
 </head>
 <body>
 <main>
-  <header><img src="/favicon.png" alt="" /><span>홍익온</span></header>
+  <header><img src="/favicon.png" alt="" /><span>캠퍼스온</span></header>
   <h1>${escapeHtml(title)}</h1>
 ${body}
   <footer>${FOOTER_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')}</footer>
@@ -78,14 +78,14 @@ const mail = (subject) =>
 export function supportPage(unofficialNotice) {
   return page(
     '고객 지원',
-    `  <p>홍익온은 홍익대학교 서울캠퍼스 지도, 학교·학과 공지 모아보기, 제휴 혜택, 실시간 제보를 한곳에서 보는 앱이에요.</p>
+    `  <p>캠퍼스온은 홍익대학교 서울캠퍼스 지도, 학교·학과 공지 모아보기, 제휴 혜택, 실시간 제보를 한곳에서 보는 앱이에요.</p>
   <div class="card">
     <p><strong>운영 주체</strong> ${OPERATOR}<br />${escapeHtml(unofficialNotice)}</p>
   </div>
 
   <h2>문의하기</h2>
   <ul>
-    <li>이메일: ${mail('[홍익온] 문의')}</li>
+    <li>이메일: ${mail('[캠퍼스온] 문의')}</li>
     <li>앱 안에서: 설정 &gt; 문의하기 (로그인하지 않아도 보낼 수 있어요)</li>
   </ul>
   <p>보내 주신 문의는 영업일 기준 2일 안에 답변하는 것을 목표로 해요. 답변을 받으려면 앱 문의에 이메일을 함께 적어 주세요.</p>
@@ -104,29 +104,29 @@ export function supportPage(unofficialNotice) {
   </ul>
 
   <h2>학교 공지 수집(HongikOnBot)</h2>
-  <p>홍익온은 학교·학과 홈페이지에 공개된 공지 목록을 한 시간에 한 번 <code>HongikOnBot/1.0</code> 이라는 이름으로 읽어 와 앱에서 원문 링크와 함께 보여 줘요. 요청 사이에 간격을 두어 서버에 부담을 주지 않도록 하고 있어요. 수집을 원하지 않거나 문제가 있으면 ${mail('[HongikOnBot] 문의')}로 알려 주세요. 확인 후 바로 조치할게요.</p>`,
-    { description: '홍익온 고객 지원: 문의 방법, 신고·차단, 계정 삭제 안내' },
+  <p>캠퍼스온은 학교·학과 홈페이지에 공개된 공지 목록을 한 시간에 한 번 <code>HongikOnBot/1.0</code> 이라는 이름으로 읽어 와 앱에서 원문 링크와 함께 보여 줘요. 요청 사이에 간격을 두어 서버에 부담을 주지 않도록 하고 있어요. 수집을 원하지 않거나 문제가 있으면 ${mail('[HongikOnBot] 문의')}로 알려 주세요. 확인 후 바로 조치할게요.</p>`,
+    { description: '캠퍼스온 고객 지원: 문의 방법, 신고·차단, 계정 삭제 안내' },
   )
 }
 
 /** /account-deletion/ — Google Play 데이터 보안 양식의 "계정 삭제 URL". 내용은 PRIVACY_TEXT 3항과 맞춘다. */
 export function accountDeletionPage() {
   return page(
-    '홍익온 계정 삭제 안내',
+    '캠퍼스온 계정 삭제 안내',
     `  <div class="card">
-    <p><strong>앱 이름</strong> 홍익온 (HONGIK ON)<br /><strong>개발자</strong> ${OPERATOR}<br /><strong>문의</strong> ${mail('[홍익온] 계정 삭제 요청')}</p>
+    <p><strong>앱 이름</strong> 캠퍼스온 (CAMPUS ON)<br /><strong>개발자</strong> ${OPERATOR}<br /><strong>문의</strong> ${mail('[캠퍼스온] 계정 삭제 요청')}</p>
   </div>
 
   <h2>앱에서 직접 삭제하기</h2>
   <ol>
-    <li>홍익온 앱(또는 <a href="/">hongikon.com</a>)에 로그인해요.</li>
+    <li>캠퍼스온 앱(또는 <a href="/">hongikon.com</a>)에 로그인해요.</li>
     <li>아래 탭에서 <strong>설정</strong>으로 들어가요.</li>
     <li><strong>설정 초기화</strong> 바로 아래 <strong>회원 탈퇴</strong>를 누르고, 확인 창에서 <strong>예, 탈퇴할게요</strong>를 눌러요.</li>
   </ol>
   <p>탈퇴는 바로 처리되고 되돌릴 수 없어요.</p>
 
   <h2>앱 없이 삭제 요청하기</h2>
-  <p>앱을 지웠거나 로그인할 수 없으면 ${mail('[홍익온] 계정 삭제 요청')}로 메일을 보내 주세요. 메일에는 아래 내용을 적어 주세요.</p>
+  <p>앱을 지웠거나 로그인할 수 없으면 ${mail('[캠퍼스온] 계정 삭제 요청')}로 메일을 보내 주세요. 메일에는 아래 내용을 적어 주세요.</p>
   <ul>
     <li>로그인 방법(카카오 또는 Apple)</li>
     <li>앱 닉네임 또는 카카오·Apple 닉네임</li>
@@ -155,7 +155,7 @@ export function accountDeletionPage() {
     <tr><td>기기에만 저장된 정보(북마크, 숨긴 사용자 목록, 둘러보기 설정)</td><td>운영팀에 전송되지 않아 서버에 없어요. 탈퇴한 기기에서는 그 계정으로 숨긴 사용자 목록을 함께 지우고, 나머지는 앱을 지우면 함께 지워져요.</td></tr>
   </table>
   <p class="note">자세한 내용은 <a href="/privacy">개인정보 처리방침</a> 3항(보유 및 이용 기간)을 확인해 주세요.</p>`,
-    { description: '홍익온(개발자: 홍익온 운영팀) 계정과 데이터 삭제 방법' },
+    { description: '캠퍼스온(개발자: 캠퍼스온 운영팀) 계정과 데이터 삭제 방법' },
   )
 }
 
@@ -205,12 +205,12 @@ export function licensesPage(packages, fonts) {
   }
   return page(
     '오픈소스 라이선스',
-    `  <p>홍익온 앱과 웹에는 아래 오픈소스 소프트웨어와 글꼴이 포함돼 있어요. 각 항목을 누르면 라이선스 전문을 볼 수 있어요.</p>
+    `  <p>캠퍼스온 앱과 웹에는 아래 오픈소스 소프트웨어와 글꼴이 포함돼 있어요. 각 항목을 누르면 라이선스 전문을 볼 수 있어요.</p>
   <h2>글꼴</h2>
 ${fonts.map(item).join('\n')}
   <h2>소프트웨어 (${packages.length}개)</h2>
 ${packages.map(item).join('\n')}
   <p class="note">이 목록은 앱을 빌드할 때 패키지 정보에서 자동으로 만들어요.</p>`,
-    { description: '홍익온에 포함된 오픈소스 소프트웨어와 글꼴의 라이선스' },
+    { description: '캠퍼스온에 포함된 오픈소스 소프트웨어와 글꼴의 라이선스' },
   )
 }

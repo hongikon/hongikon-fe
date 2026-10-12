@@ -207,7 +207,7 @@ export default function SettingsScreen() {
       void requestNotificationPermission()
       return
     }
-    Linking.openSettings().catch(() => notify('설정을 열지 못했어요', '휴대폰 설정 > 홍익온 > 알림에서 허용해 주세요.'))
+    Linking.openSettings().catch(() => notify('설정을 열지 못했어요', '휴대폰 설정 > 캠퍼스온 > 알림에서 허용해 주세요.'))
   }
 
   const { subscribedDepts } = settings
@@ -472,7 +472,7 @@ export default function SettingsScreen() {
               <Ionicons name="alert-circle-outline" size={18} color={COLORS.warningIcon} />
               <Text style={styles.permissionText}>
                 {permission.status === 'denied'
-                  ? '휴대폰 설정에서 홍익온 알림이 꺼져 있어 알림이 오지 않아요.'
+                  ? '휴대폰 설정에서 캠퍼스온 알림이 꺼져 있어 알림이 오지 않아요.'
                   : '알림을 받으려면 휴대폰 알림 권한을 허용해 주세요.'}
               </Text>
               <TouchableOpacity
@@ -713,7 +713,7 @@ export default function SettingsScreen() {
           )}
         </View>
 
-        <View style={styles.brandFooter} accessibilityLabel="HONGIK ON">
+        <View style={styles.brandFooter} accessibilityLabel="CAMPUS ON">
           <LogotypeHorizontal width={112} height={20} />
         </View>
         <Text style={styles.unofficialNotice}>{UNOFFICIAL_NOTICE}</Text>

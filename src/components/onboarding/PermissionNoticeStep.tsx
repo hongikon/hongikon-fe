@@ -18,7 +18,7 @@ interface PermissionItem {
 }
 
 /**
- * 홍익온이 쓰는 접근권한. 모두 선택 권한이고, 해당 기능을 처음 쓸 때 OS 허용 창으로 묻는다.
+ * 캠퍼스온이 쓰는 접근권한. 모두 선택 권한이고, 해당 기능을 처음 쓸 때 OS 허용 창으로 묻는다.
  * 사진: iOS 는 앨범을 열 때 사진 보관함 권한을 묻고, Android 는 권한 없이 시스템 사진 선택기를 쓴다.
  * 개인정보 처리방침 1항 ④·설정 > 앱 권한(AppPermissionsModal)과 내용을 맞춘다.
  */
@@ -60,7 +60,7 @@ export default function PermissionNoticeStep({ onNext }: PermissionNoticeStepPro
           앱 접근권한 안내
         </Text>
         <Text style={styles.body}>
-          홍익온이 쓰는 권한은 모두 선택 권한이에요.{'\n'}허용하지 않아도 앱을 쓸 수 있고, 해당 기능만 제한돼요.
+          캠퍼스온이 쓰는 권한은 모두 선택 권한이에요.{'\n'}허용하지 않아도 앱을 쓸 수 있고, 해당 기능만 제한돼요.
         </Text>
 
         <View style={styles.card}>
@@ -85,7 +85,7 @@ export default function PermissionNoticeStep({ onNext }: PermissionNoticeStepPro
           {Platform.OS === 'android' && (
             <Text style={styles.note}>· 제보 사진은 권한 없이 휴대폰의 사진 선택기로 골라요.</Text>
           )}
-          <Text style={styles.note}>· 권한은 휴대폰 설정 또는 홍익온 설정 &gt; 앱 권한에서 언제든 바꿀 수 있어요.</Text>
+          <Text style={styles.note}>· 권한은 휴대폰 설정 또는 캠퍼스온 설정 &gt; 앱 권한에서 언제든 바꿀 수 있어요.</Text>
         </View>
       </ScrollView>
 

@@ -48,7 +48,7 @@ export default function NotificationStep({ onDone }: NotificationStepProps) {
           <View style={styles.card}>
             <View style={styles.cardHead}>
               <BrandSymbol width={18} height={18} />
-              <Text style={styles.cardApp}>홍익온</Text>
+              <Text style={styles.cardApp}>캠퍼스온</Text>
               <Text style={styles.cardTime}>지금</Text>
             </View>
             <Text style={styles.cardTitle} numberOfLines={1}>

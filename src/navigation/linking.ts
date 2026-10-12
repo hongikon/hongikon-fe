@@ -82,9 +82,9 @@ const TITLES: Record<string, string> = {
   DeptPick: '학과 고르기',
 }
 
-/** 브라우저 탭 제목. 정적 안내 페이지(`scripts/static-pages.mjs`)와 같은 "화면 | 홍익온" 형식. */
+/** 브라우저 탭 제목. 정적 안내 페이지(`scripts/static-pages.mjs`)와 같은 "화면 | 캠퍼스온" 형식. */
 export function formatDocumentTitle(routeName: string | undefined, params: unknown): string {
   const deptName = routeName === 'DeptNews' ? (params as { deptName?: string } | undefined)?.deptName : undefined
   const title = deptName ?? (routeName ? TITLES[routeName] : undefined)
-  return title ? `${title} | 홍익온` : '홍익온'
+  return title ? `${title} | 캠퍼스온` : '캠퍼스온'
 }

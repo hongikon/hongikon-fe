@@ -1015,6 +1015,31 @@ Xcode 27(iOS 27 SDK)로 만든 앱은 UIScene 을 안 쓰면 iOS 27 에서 실�
 
 ---
 
+## 2026-10-12 — 앱 이름 홍익온 → 캠퍼스온(CAMPUS ON) (브랜치 `dev-campuson`, 1.0.1용)
+
+**목표**: "전체적으로 HONGIK → CAMPUS 로 바꾸고 디자인도 바꿔 주고, 스토어 이름·부제·설명도 개선". 1.0.0은 홍익온으로 출시하고 나중에 바꾸기로 해서
+**dev 에 합치지 않고 `dev-campuson` 브랜치에 따로 둔다**(git 은 `dev` 브랜치가 있으면 `dev/campuson` 이름을 만들 수 없다). 1.0.1을 준비할 때 dev 를 이 브랜치에 합치거나 이 브랜치를 dev 위로 옮긴다.
+
+| 파일 | 내용 |
+|---|---|
+| `assets/brand/logotype-horizontal.svg`, `logotype-vertical.svg` | HONGIK 글자를 CAMPUS 로 새로 그림(기존 글자와 같은 굵기·모서리·높이, ON·아이콘은 그대로). 가로 433, 세로형 336 너비 |
+| `assets/splash-icon.png` | `pnpm icons:generate` 로 다시 뽑음(세로형 로고). 앱 아이콘·파비콘은 글자가 없어 바이트 그대로 |
+| `app.json`·`app.config.ts` | `name` 캠퍼스온 — 홈 화면 이름이라 **새 네이티브 빌드가 필요**(OTA 로는 안 바뀜) |
+| `src/**` 28개 파일 | 화면 문구·접근성 라벨·약관·개인정보처리방침의 운영자 이름(캠퍼스온 운영팀)·공유 문구·문의 메일 제목·관리자 화면·탭 제목 |
+| `src/screens/WelcomeScreen.tsx` | 세로형 로고가 넓어져 190×106 |
+| `src/utils/nickname.ts` | 예약어에 캠퍼스온·campuson 추가(홍익온·hongikon 도 유지). 백엔드 같은 목록은 BE dev `fed3f0e` |
+| `src/constants/appNotices.ts` | 공지 '앱 이름이 캠퍼스온으로 바뀌었어요'(id 6). **날짜(지금 10.12)는 1.0.1 출시일로 고친다** |
+| `scripts/static-pages.mjs` | hongikon.com 안내·지원·계정 삭제·라이선스 페이지 이름 |
+| `store/ios-ko.md`, `store/play-ko.md` | 이름 `캠퍼스온 - 공지 알림·캠퍼스 지도`, 부제 `학과 공지부터 제휴 할인까지 한 번에`, 설명·프로모션·새 기능·키워드(예전 이름 홍익온 포함) 새로 씀 |
+| `README.md`, `docs/release-build.md`, `docs/deployment.md` | 앱 이름 표기 |
+
+- 그대로 둔 것(바꾸면 기존 설치·로그인·데이터가 깨지거나 다른 앱이 됨): 번들 ID `com.hongikon.app`, scheme `hongikon`, EAS slug, 도메인 hongikon.com, 문의 메일 hongikonsupport@gmail.com, AsyncStorage 키, 크롤러 이름 `HongikOnBot`(학교 쪽 허용 목록에 있을 수 있음).
+- 약관·방침은 이름만 바뀌어 `TERMS_VERSION` 은 그대로(재동의 없음). '홍익온'·'캠퍼스온' 둘 다 받침 ㄴ 이라 조사(은/이/과)는 손대지 않아도 맞다.
+- 스토어 이름에 학교 이름을 넣지 않은 이유: 공식 앱 오해 → 심사 지침 5.2 권한 증명 요구 가능. App Store 에 같은 이름 '캠퍼스온' 앱이 있어 이름 뒤에 설명을 붙임. 상표 출원 초안은 `../docs/상표출원-초안-캠퍼스온.md`.
+- 확인: `tsc --noEmit` 통과, 로고 PNG 렌더로 기존 로고와 비교. 실기기 미확인.
+
+---
+
 ## 2026-10-12 — 시트를 내릴 때 회색 줄이 잠깐 가려졌다 나오는 문제
 
 **목표**: "바텀시트를 올렸다가 내리면 회색 부분이 순간적으로 가려졌다가 다시 나온다" 제보.

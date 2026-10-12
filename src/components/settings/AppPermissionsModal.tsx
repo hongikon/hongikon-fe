@@ -33,7 +33,7 @@ interface AppPermissionsModalProps {
 }
 
 /**
- * 설정 > 앱 권한. 홍익온이 휴대폰에 요청하는 권한과 지금 상태를 한눈에 보여주고,
+ * 설정 > 앱 권한. 캠퍼스온이 휴대폰에 요청하는 권한과 지금 상태를 한눈에 보여주고,
  * 꺼져 있으면 여기서 바로 허용하거나(아직 물을 수 있을 때) 휴대폰 설정으로 보낸다.
  *
  * - 알림: notificationPermission.ts 의 공용 상태를 그대로 쓴다.
@@ -133,7 +133,7 @@ function useMediaLibraryPermission(enabled: boolean) {
 
 function openPhoneSettings(what: string) {
   Linking.openSettings().catch(() =>
-    notify('설정을 열지 못했어요', `휴대폰 설정 > 홍익온 > ${what}에서 바꿀 수 있어요.`),
+    notify('설정을 열지 못했어요', `휴대폰 설정 > 캠퍼스온 > ${what}에서 바꿀 수 있어요.`),
   )
 }
 
@@ -155,7 +155,7 @@ export default function AppPermissionsModal({ visible, onClose }: AppPermissions
           <ModalHeader title="앱 권한" onClose={onClose} />
           <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, layoutStyles.readable]}>
             <Text style={styles.lead}>
-              홍익온이 휴대폰에 요청하는 권한은 아래 세 가지뿐이에요. 모두 선택 권한이라 허용하지 않아도 홍익온을 쓸 수 있고, 그 기능만 쓸 수 없어요. 필요한 순간에만 묻고, 언제든 바꿀 수 있어요.
+              캠퍼스온이 휴대폰에 요청하는 권한은 아래 세 가지뿐이에요. 모두 선택 권한이라 허용하지 않아도 캠퍼스온을 쓸 수 있고, 그 기능만 쓸 수 없어요. 필요한 순간에만 묻고, 언제든 바꿀 수 있어요.
             </Text>
 
             {isWeb ? (

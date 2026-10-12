@@ -8,7 +8,7 @@ import { BRAND_MEGAPHONE_BODY, BRAND_MEGAPHONE_SHADE, BRAND_MEGAPHONE_SHADE_OPAC
  * 시안: ui-shots/report-pin/options.html A안(남색 원 + 흰 확성기 + 오른쪽 아래 카테고리 배지).
  */
 /**
- * 제보 핀 가운데 확성기 — 홍익온 로고의 말풍선 확성기(`brandMegaphone.ts`)를 viewBox 512 에 맞춰 옮겼다(10-06, 예전엔 Ionicons).
+ * 제보 핀 가운데 확성기 — 캠퍼스온 로고의 말풍선 확성기(`brandMegaphone.ts`)를 viewBox 512 에 맞춰 옮겼다(10-06, 예전엔 Ionicons).
  * 몸통은 svg 의 fill(핀 색 또는 흰색)을 따르고, 그림자는 검정을 옅게 겹친다.
  */
 export const REPORT_PIN_MEGAPHONE =

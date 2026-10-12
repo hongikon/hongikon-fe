@@ -5,7 +5,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 앱 이름(홈 화면) | 홍익온 |
+| 앱 이름(홈 화면) | 캠퍼스온 (1.0.0은 홍익온) |
 | iOS Bundle ID / Android 패키지 | `com.hongikon.app` (테스트 빌드는 `com.hongikon.app.preview`, 개발은 `.dev`) |
 | Apple Team ID | `GB56N8GWDQ` |
 | EAS 프로젝트 | `@seokhoonchois-team/hongik-alimi` (`25bf8164-7142-43dc-a175-865a00577f3d`) |

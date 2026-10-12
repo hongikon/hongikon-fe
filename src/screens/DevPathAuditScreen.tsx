@@ -40,7 +40,7 @@ export default function DevPathAuditScreen() {
     meta.name = 'robots'
     meta.content = 'noindex, nofollow'
     document.head.appendChild(meta)
-    document.title = '경로망 점검 | 홍익온'
+    document.title = '경로망 점검 | 캠퍼스온'
     return () => {
       meta.remove()
     }

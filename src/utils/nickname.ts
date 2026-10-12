@@ -10,7 +10,7 @@ export const APP_NICKNAME_MAX_LENGTH = 12
 export const APP_NICKNAME_DAILY_LIMIT = 5
 
 const ALLOWED = /^[가-힣a-zA-Z0-9_]+$/
-const RESERVED_WORDS = ['운영', '운영진', '관리자', 'admin', '홍익온', 'hongikon', '공식', '학교']
+const RESERVED_WORDS = ['운영', '운영진', '관리자', 'admin', '홍익온', 'hongikon', '캠퍼스온', 'campuson', '공식', '학교']
 
 /** 작성자 이름이 비었을 때. 서버 `DisplayNames.ANONYMOUS` 와 같다. */
 export const ANONYMOUS_NAME = '익명'

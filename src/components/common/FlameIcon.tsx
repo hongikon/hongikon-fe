@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg'
 import { COLORS } from '../../constants/colors'
 
 /**
- * 홍익온 🔥(불) 아이콘 — `ui-shots/fire-icon/FINAL.md` 그대로. 확성기 불꽃(시안 B)을 세운 모양, viewBox `0 4 64 52`.
+ * 캠퍼스온 🔥(불) 아이콘 — `ui-shots/fire-icon/FINAL.md` 그대로. 확성기 불꽃(시안 B)을 세운 모양, viewBox `0 4 64 52`.
  *
  * - outline: 안 누른 🔥 버튼. 바깥 모양만 외곽선(#05014A, stroke 5).
  * - full:    누른 🔥 버튼. 바깥 #0B1A8C + 아래 그림자 #05014A(.45) + 안쪽 흰색.

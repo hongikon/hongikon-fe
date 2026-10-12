@@ -10,6 +10,15 @@ export interface AppNotice {
 /** 최신순. 날짜는 'YYYY.MM.DD'. 앱에 실제로 있는 기능만 적는다(길찾기는 아직 꺼져 있다 — ROUTE_FINDING_ENABLED). */
 export const APP_NOTICES: AppNotice[] = [
   {
+    id: '6',
+    title: '앱 이름이 캠퍼스온으로 바뀌었어요',
+    date: '2026.10.12',
+    body:
+      '홍익온이 캠퍼스온(CAMPUS ON)으로 이름을 바꿨어요.\n\n' +
+      '기능과 계정, 구독·북마크는 그대로예요. 따로 할 일은 없어요.\n\n' +
+      '캠퍼스온은 홍익대학교 학생이 만든 비공식 서비스로, 학교와 공식 관계가 없어요.',
+  },
+  {
     id: '5',
     title: '홍익온 v1.0.0 출시',
     date: '2026.10.01',

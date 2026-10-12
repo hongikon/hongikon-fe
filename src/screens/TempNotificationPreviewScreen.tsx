@@ -40,7 +40,7 @@ function NotificationCard({ sample }: { sample: PushNotificationSample }) {
       <Image source={require('../../assets/icon.png')} style={styles.appIcon} />
       <View style={styles.cardBody}>
         <View style={styles.cardTopRow}>
-          <Text style={styles.appName}>홍익온</Text>
+          <Text style={styles.appName}>캠퍼스온</Text>
           <Text style={styles.timestamp}>지금</Text>
         </View>
         <Text style={styles.cardTitle}>{sample.title}</Text>

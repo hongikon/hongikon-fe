@@ -59,9 +59,9 @@ eas submit --profile production --platform android|ios
 
 | 환경 | 만드는 법 | 앱 이름 | 패키지 id |
 |---|---|---|---|
-| 개발 | `pnpm dev` (또는 `eas build --profile development`) | 홍익온 (개발) | `com.hongikon.app.dev` |
-| 테스트 | `eas build --profile preview` | 홍익온 (테스트) | `com.hongikon.app.preview` |
-| 운영 | `eas build --profile production` | 홍익온 | `com.hongikon.app` |
+| 개발 | `pnpm dev` (또는 `eas build --profile development`) | 캠퍼스온 (개발) | `com.hongikon.app.dev` |
+| 테스트 | `eas build --profile preview` | 캠퍼스온 (테스트) | `com.hongikon.app.preview` |
+| 운영 | `eas build --profile production` | 캠퍼스온 | `com.hongikon.app` |
 
 카카오 로그인 복귀 주소(`hongikon://`)는 백엔드가 고정으로 들고 있어 세 빌드가 같다. 두 개
 이상 깔려 있으면 로그인 후 어느 앱으로 돌아갈지 OS 가 고르므로, 로그인 흐름을 검증할 땐

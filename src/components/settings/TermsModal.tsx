@@ -23,7 +23,7 @@ export default function TermsModal({ visible, onClose }: TermsModalProps) {
         <ModalHeader title="이용약관" onClose={onClose} />
         <ModalPanel>
         <ScrollView style={styles.body}>
-          <Text style={styles.title}>홍익온 이용약관</Text>
+          <Text style={styles.title}>캠퍼스온 이용약관</Text>
           <Text style={styles.text}>{TERMS_TEXT}</Text>
         </ScrollView>
         </ModalPanel>

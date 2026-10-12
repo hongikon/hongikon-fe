@@ -40,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
-    name: `${config.name ?? '홍익온'}${NAME_SUFFIX[VARIANT]}`,
+    name: `${config.name ?? '캠퍼스온'}${NAME_SUFFIX[VARIANT]}`,
     slug: config.slug ?? 'hongik-alimi',
     ios: {
       ...config.ios,

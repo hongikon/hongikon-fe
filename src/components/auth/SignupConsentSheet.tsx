@@ -85,7 +85,7 @@ export default function SignupConsentSheet({ visible, provider, onAgree, onClose
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, SPACING.lg) }]} accessibilityViewIsModal>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">
-              홍익온 시작하기
+              캠퍼스온 시작하기
             </Text>
             <IconButton icon="close" size={20} color={COLORS.textTertiary} onPress={onClose} accessibilityLabel="닫기" />
           </View>

@@ -178,8 +178,8 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.content}>
-        <Pressable style={styles.logo} onPress={handleLogoTap} accessibilityRole="image" accessibilityLabel="HONGIK ON">
-          <LogotypeVertical width={180} height={109} />
+        <Pressable style={styles.logo} onPress={handleLogoTap} accessibilityRole="image" accessibilityLabel="CAMPUS ON">
+          <LogotypeVertical width={190} height={106} />
         </Pressable>
         <Text style={styles.subtitle}>캠퍼스 지도와 학과 소식을 한 곳에서</Text>
       </View>

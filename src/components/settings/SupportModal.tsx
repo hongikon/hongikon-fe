@@ -34,7 +34,7 @@ const FAQS: readonly Faq[] = [
   },
   {
     q: '알림이 오지 않아요',
-    a: '휴대폰 설정에서 홍익온 알림이 켜져 있는지 먼저 확인해 주세요. 앱 안에서는 설정 › 알림에서 알림 설정과 알림 받을 분야, 게시판별 알림이 켜져 있어야 해요. 알림은 로그인한 뒤에 받을 수 있어요.',
+    a: '휴대폰 설정에서 캠퍼스온 알림이 켜져 있는지 먼저 확인해 주세요. 앱 안에서는 설정 › 알림에서 알림 설정과 알림 받을 분야, 게시판별 알림이 켜져 있어야 해요. 알림은 로그인한 뒤에 받을 수 있어요.',
   },
   {
     q: '학교 공지는 어디서 가져오나요?',
@@ -67,7 +67,7 @@ export default function SupportModal({ visible, onClose, onOpenFeedback, isMembe
   const [withdrawVisible, setWithdrawVisible] = useState(false)
 
   const openEmail = () => {
-    const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[홍익온] 문의')}`
+    const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[캠퍼스온] 문의')}`
     // 메일 앱이 없는 기기(시뮬레이터, 메일 계정 없는 폰)에서는 주소를 보여 준다.
     Linking.openURL(url).catch(() => notify('이메일로 문의하기', `${SUPPORT_EMAIL} 로 보내 주세요.`))
   }
