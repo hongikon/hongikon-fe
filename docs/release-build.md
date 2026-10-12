@@ -1,6 +1,6 @@
 # 스토어 출시 빌드·제출 가이드
 
-홍익온 앱(iOS·Android)을 스토어에 올리는 순서와, 빌드 설정이 왜 이렇게 되어 있는지를 정리한다.
+캠퍼스온(1.0.0 당시 이름 홍익온) 앱(iOS·Android)을 스토어에 올리는 순서와, 빌드 설정이 왜 이렇게 되어 있는지를 정리한다.
 웹(Netlify)·백엔드는 [deployment.md](./deployment.md) 를 본다.
 
 | 항목 | 값 |
@@ -243,7 +243,7 @@ bundletool dump manifest --bundle app.aab | grep uses-permission
 ### iOS Info.plist
 
 `APP_VARIANT=production npx expo config --type introspect` 로 확인:
-`CFBundleDisplayName=홍익온`, `ITSAppUsesNonExemptEncryption=false`, `TARGETED_DEVICE_FAMILY=1`(iPhone 전용,
+`CFBundleDisplayName=캠퍼스온`(1.0.0은 홍익온), `ITSAppUsesNonExemptEncryption=false`, `TARGETED_DEVICE_FAMILY=1`(iPhone 전용,
 `supportsTablet: false`), 세로 고정, 카메라·사진 문구만(마이크·Face ID 없음), `LSApplicationQueriesSchemes` 없음
 (`Linking.canOpenURL` 을 쓰지 않음), Associated Domains 없음. iPhone 전용이라 `UIRequiresFullScreen` 은 의미가 없어 두지 않는다.
 
