@@ -277,7 +277,7 @@ benefit      varchar(500) NULL      -- NULL이면 partners.benefit 을 따른다
 `GET /partners` 응답에서도 `affiliations`가 단순 문자열 배열이 아니라
 `{ affiliation, benefit }` 형태여야 이 정보가 전달된다. 백엔드에 전달 필요.
 
-관련 문서: `docs/schema-changes.md`
+관련 문서: `docs/api/schema-changes.md`
 
 ---
 

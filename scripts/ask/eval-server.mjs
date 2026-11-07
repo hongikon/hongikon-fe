@@ -28,7 +28,7 @@ if (!KEY) {
 const catalog = JSON.parse(readFileSync(new URL('../../../hongikon-be/src/main/resources/ask/catalog.json', import.meta.url), 'utf8'))
 const questionNodes = new Set(catalog.entries.filter((e) => e.kind === 'question').map((e) => e.id))
 
-// 거절 문구와 다른 대학 이름은 서버 코드에서 읽는다(한 곳에서만 고치게) — docs/ask-scope-policy.md.
+// 거절 문구와 다른 대학 이름은 서버 코드에서 읽는다(한 곳에서만 고치게) — docs/rag_system/ask-scope-policy.md.
 const askDir = new URL('../../../hongikon-be/src/main/java/com/hongmap/hongmapbackend/ask/', import.meta.url)
 const scopeSource = readFileSync(new URL('AskScope.java', askDir), 'utf8')
 const refusals = Object.fromEntries([...scopeSource.matchAll(/^\s{4}([A-Z_]+)\("([^"]+)"\)/gm)].map(([, name, text]) => [text, name.toLowerCase()]))

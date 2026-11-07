@@ -1,7 +1,7 @@
 """학과 홈페이지 메뉴 페이지 → RAG 색인용 원문(data/rag-depthome.json). 사용: python3 -I scripts/ask/depthome.py
 
 10-28 운영진 요청: 학과 홈페이지 내용도 챗봇이 찾게. 낱말 목록(topics)을 짜지 않고 원문을 그대로 RAG 색인에 넣는다
-(백엔드 tools/embed-server/build_index.py 가 이 파일을 읽는다 — docs/ask-embedding-plan.md).
+(백엔드 tools/embed-server/build_index.py 가 이 파일을 읽는다 — docs/rag_system/ask-embedding-plan.md).
 
 - 대상: 백엔드 크롤러 학과 게시판(CrawlerBoards.DEPARTMENT_BOARDS)의 홈페이지. 첫 화면 메뉴의 '/<사이트>/NNNN.do'·'/<사이트>/sub/NNNN.do'.
 - 교수·구성원 소개: 내용(연락처·연구실·이메일)은 옮기지 않고 '그 페이지가 어디 있는지'만 남긴다(10-28 운영진 결정 —

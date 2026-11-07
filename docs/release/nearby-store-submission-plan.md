@@ -152,7 +152,7 @@ FE `feature/nearby-partner-alert` `1acf994`, `production` 프로필(근처 알�
 
 1. **처리방침 변경 공지**(8-6 문안, 11-02 까지) → 적용일 11-09. 스토어 출시는 11-09 이후로 맞춘다(아래 "수동 출시").
 2. **KISA 118 문의**(광고성 정보 해당 여부) — 답을 6장에 적는다.
-3. **BE 운영 반영**: `be-nearby` 의 `1bf1b34`·`e08552d` → dev → main. 운영 DB 에 `db/alter_partners_nearby_alert_2026_10_26.sql` 먼저 실행 → 배포 → `.env` `NEARBY_ALERTS_ENABLED=true` → 관리자에서 학교 앞 업체 몇 곳 `nearbyAlert` 켬(`docs/deploy-runbook-nearby-alert.md`). 이게 없으면 운영 빌드에선 동의 저장이 안 되고 "잠시 멈췄어요"만 보인다.
+3. **BE 운영 반영**: `be-nearby` 의 `1bf1b34`·`e08552d` → dev → main. 운영 DB 에 `db/alter_partners_nearby_alert_2026_10_26.sql` 먼저 실행 → 배포 → `.env` `NEARBY_ALERTS_ENABLED=true` → 관리자에서 학교 앞 업체 몇 곳 `nearbyAlert` 켬(`docs/deploy/deploy-runbook-nearby-alert.md`). 이게 없으면 운영 빌드에선 동의 저장이 안 되고 "잠시 멈췄어요"만 보인다.
 4. **iOS 업로드 → TestFlight 내부 테스트로 실기기 확인**: `npx eas-cli submit -p ios --profile production --path ../../builds/hongikon-1.1.0-ios-1101.ipa`. 아이폰으로 켜기 흐름 + 실제 제휴 가게 앞 알림(실기기 지오펜스는 아직 한 번도 확인 못 함). 이때 시연 영상도 찍는다.
 5. **Android 업로드**: Play 서비스 계정 키(`secrets/play-service-account.json`)가 없으므로 Play Console > 테스트 > 내부 테스트 > 새 버전에 aab 를 직접 올린다. 실기기로 같은 확인 + 영상.
 6. **콘솔 입력**: App Store 심사 메모(8-1), App Privacy 그대로(8-2). Play 위치 권한 신고(8-3)·포그라운드 서비스 신고(8-4)·데이터 보안 그대로(8-5), 영상 링크. 1.1.0 출시 노트.

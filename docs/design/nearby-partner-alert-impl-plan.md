@@ -69,7 +69,7 @@
 | 긴급 끄기 `nearbyAlertsEnabled` | `GET /map/data` 응답 최상위 | 앱이 어차피 받는 응답이라 새 API가 필요 없음. 값은 application properties 또는 설정 테이블 |
 | 관리자 토글 | `AdminMapPartnerRequest`, FE `admin/screens/PartnersScreen.tsx` | "근처 알림 대상" 체크 |
 | 광고성 정보 수신 동의 | `/users/me/notification-settings`에 `partnerAdConsentAt`(동의 시각, null=미동의) | 정보통신망법 2년 재안내에 시각이 필요. 탈퇴 시 함께 삭제 |
-| 런북·worklog | `docs/deploy-runbook-nearby-alert.md`, `docs/worklog.md` | `deploy-runbook-partner-ends-on.md`와 같은 형식 |
+| 런북·worklog | `docs/deploy/deploy-runbook-nearby-alert.md`, `docs/worklog.md` | `deploy-runbook-partner-ends-on.md`와 같은 형식 |
 
 ## 반경, 가만히 있을 때, 여러 업체가 겹칠 때
 

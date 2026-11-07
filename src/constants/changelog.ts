@@ -2,7 +2,7 @@
  * 설정 > 일반 > 업데이트 내역 에 보이는 사용자용 변경 기록.
  *
  * - 최신이 맨 위. 스토어 새 버전이든 OTA(EAS Update)든 사용자가 알아챌 변화가 있으면 한 항목을 더한다
- *   (docs/release-build.md §5 참고).
+ *   (docs/release/release-build.md §5 참고).
  * - 해요체로 짧게. 관리자 기능·보안·내부 작업은 적지 않고, 서버 배포를 기다리는 기능은 쓸 수 있게 된 뒤에 적는다.
  * - kind: 'app' 은 스토어로 받는 새 앱 버전, 'ota' 는 앱을 다시 받지 않아도 들어오는 업데이트.
  */
@@ -17,7 +17,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // 날짜는 출시(스토어 승인·서버 스위치 켬)에 맞춰 고친다 — docs/nearby-store-submission-plan.md
+    // 날짜는 출시(스토어 승인·서버 스위치 켬)에 맞춰 고친다 — docs/release/nearby-store-submission-plan.md
     version: '1.1.0',
     date: '2026-11-09',
     title: '근처 제휴 알림',

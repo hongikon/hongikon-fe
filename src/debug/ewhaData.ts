@@ -4,7 +4,7 @@ import type { CampusPreviewData } from './campusPreview'
 
 /**
  * 이화여대 신촌캠퍼스 조사 데이터(2026-10-15). `/dev/ewha` 미리보기 전용 — 홍익대 지도 데이터와 같은 모양(Building/Facility).
- * 조사 문서 `../docs/ewha-facilities-research.md`.
+ * 조사 문서 `../docs/research/ewha-facilities-research.md`.
  * - 건물: 학교 캠퍼스맵(좌표, 층수는 공간정보의 층 목록), 외곽선은 OpenStreetMap(ODbL, © OpenStreetMap contributors).
  * - 시설: 캠퍼스맵 공간정보(층별 호실 이름·용도), 편의시설·증명발급·대학 페이지. 행정 부서 안내: 중앙행정기관 페이지의 팀 소개·대표 메일과
  *   '담당업무/연락처' 표(업무·교내번호만 있고 담당자 이름은 없음).

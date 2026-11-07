@@ -4,7 +4,7 @@ import type { CampusPreviewData } from './campusPreview'
 
 /**
  * 연세대 신촌캠퍼스 조사 데이터(2026-10-15). `/dev/yonsei` 미리보기 전용 — 홍익대 지도 데이터와 같은 모양(Building/Facility).
- * 조사 문서 `../docs/yonsei-facilities-research.md`.
+ * 조사 문서 `../docs/research/yonsei-facilities-research.md`.
  * - 건물: 학교 캠퍼스맵(좌표), 층수는 '건물과 길' 문단의 '지하 n층, 지상 n층', 외곽선은 OpenStreetMap(ODbL, © OpenStreetMap contributors).
  * - 시설: 학교 편의시설·복지시설·응급시설·행정부서·대학 페이지, 도서관 층별 안내. 행정 부서 안내: 부서 상세 페이지의 팀별 위치·전화·업무(담당자 이름 없음).
  * 생성 스크립트로 만든 파일이다 — 손으로 고치지 말고 조사 데이터를 고친 뒤 다시 만든다.

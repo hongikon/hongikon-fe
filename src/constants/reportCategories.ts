@@ -16,7 +16,7 @@ export interface ReportCategoryMeta {
 /**
  * 제보 카테고리. 배열 순서가 곧 선택지 순서다.
  *
- * `docs/report-api-spec.md` §3-3 "카테고리 목록"은 아직 서버와 확정되지 않았다.
+ * `docs/api/report-api-spec.md` §3-3 "카테고리 목록"은 아직 서버와 확정되지 않았다.
  * 여기 `key` 는 `types/index.ts` 의 `ReportCategory` 가안을 그대로 따르며,
  * 확정되면 그 유니온·이 배열·스펙 문서를 함께 고친다.
  *

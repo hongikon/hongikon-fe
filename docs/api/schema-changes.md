@@ -2,7 +2,7 @@
 
 **작성일** 2026-07-28
 **대상** 초안 ERD (MySQL DDL)
-**결과물** [`docs/schema.sql`](./schema.sql) — 아래 변경이 모두 반영된 전체 DDL
+**결과물** [`docs/api/schema.sql`](./schema.sql) — 아래 변경이 모두 반영된 전체 DDL
 
 리뷰 기준은 **앱 코드**입니다. 스키마가 앱의 실제 타입·동작과 맞는지를 1:1로 대조했습니다.
 
@@ -300,7 +300,7 @@ MySQL 기본값은 `RESTRICT`라, 초안대로면 **회원 탈퇴가 FK에 막�
 - [ ] `buildings.cx` / `cy` / `anchor_x` / `anchor_y` **의미 확인** — 현재 `TODO` 주석만 있고 임의 해석하지 않았습니다
 - [ ] `route_edges` **방향성 정책 통일** — 무향(양방향 2행) vs 단방향+`UNION`
 - [ ] **경로 기능 우선순위 재검토** — 앱 `src/constants/route.ts`는 8줄(상수 2개)뿐으로 실질 미구현입니다. 캠퍼스 전체 노드/엣지 구축은 큰 작업이라 지금 필요한지 판단이 먼저입니다
-- [ ] `docs/schema.sql` **문법 실행 검증** — 작성 시점에 로컬에 mysql 클라이언트가 없고 Docker가 미실행이라 **실제 적용 테스트를 하지 못했습니다.** 테이블 생성 순서·FK 타입·NULL 정합성은 수동 대조했습니다
+- [ ] `docs/api/schema.sql` **문법 실행 검증** — 작성 시점에 로컬에 mysql 클라이언트가 없고 Docker가 미실행이라 **실제 적용 테스트를 하지 못했습니다.** 테이블 생성 순서·FK 타입·NULL 정합성은 수동 대조했습니다
 - [ ] 기존 DB가 이미 배포된 경우 → `CREATE` 전문이 아닌 **`ALTER` 마이그레이션 스크립트**가 별도로 필요합니다
 
 ---
@@ -314,4 +314,4 @@ MySQL 기본값은 `RESTRICT`라, 초안대로면 **회원 탈퇴가 FK에 막�
 | `user_devices` | 멀티 디바이스 푸시 토큰 | (미구현 — `expo-notifications` 필요) |
 | `notification_categories` | 카테고리별 알림 on/off | `SettingsContext.subscribedCategories` |
 
-전체 DDL은 [`docs/schema.sql`](./schema.sql)을 참고하세요.
+전체 DDL은 [`docs/api/schema.sql`](./schema.sql)을 참고하세요.

@@ -2,7 +2,7 @@
 
 **작성일** 2026-08-08
 **상태** 계획 확정, Phase 0 착수 중
-**관련 문서** [`schema.sql`](./schema.sql) · [`schema-changes.md`](./schema-changes.md)
+**관련 문서** [`schema.sql`](../api/schema.sql) · [`schema-changes.md`](../api/schema-changes.md)
 
 ---
 
@@ -26,7 +26,7 @@
 
 | 항목 | 결정 | 비고 |
 |---|---|---|
-| 백엔드 | **자체 서버 구축** | `docs/schema.sql`(MySQL) 설계를 그대로 활용 |
+| 백엔드 | **자체 서버 구축** | `docs/api/schema.sql`(MySQL) 설계를 그대로 활용 |
 | 서버 스택 | **Spring Boot 4.1.0** | Initializr 기본값 |
 | JDK | **Temurin 21 (LTS)** | Boot 4.1 지원 목록은 17/21/25/26 |
 | DB | **MySQL (Docker 컨테이너)** | 로컬에 MySQL 미설치, Docker 29.1.3 사용 |
@@ -74,7 +74,7 @@
 | 입력 모달 | `src/components/map/PartnerSearchModal.tsx` | `ReportComposerModal` 구조 미러링 |
 | 외부 데이터 검증 | `src/constants/crawledNews.ts` | 서버 응답 검증에 동일 패턴 — 필수 필드 없으면 버리고, 정의 밖 값은 기본값으로 보정 |
 | 전역 상태 + 영속화 | `src/contexts/SettingsContext.tsx` | `AuthContext` 구조 미러링. 단 **토큰은 `AsyncStorage`가 아니라 `expo-secure-store`** |
-| DB 규약 | `docs/schema.sql`의 `places`, `bookmarks` | `BIGINT AUTO_INCREMENT` PK, `DATETIME DEFAULT CURRENT_TIMESTAMP`, `utf8mb4_unicode_ci`, `ON DELETE CASCADE`, `ix_`/`uq_` 인덱스 접두사 |
+| DB 규약 | `docs/api/schema.sql`의 `places`, `bookmarks` | `BIGINT AUTO_INCREMENT` PK, `DATETIME DEFAULT CURRENT_TIMESTAMP`, `utf8mb4_unicode_ci`, `ON DELETE CASCADE`, `ix_`/`uq_` 인덱스 접두사 |
 
 **참고할 선례가 없는 것**: 서버 통신, 인증, 폼 유효성 검사, 테스트. 이들은 새로 만들어야 한다.
 

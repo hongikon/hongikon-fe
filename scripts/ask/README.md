@@ -2,7 +2,7 @@
 
 학교 홈페이지 안내를 받아 `src/constants/askPages.ts`(챗봇 답)를 만든다. 직접 손본 답은 `src/constants/askAnswers.ts`에 있다. 질문이 들어오면 두 파일의 흐름을 함께 보고 점수가 가장 높은 답으로 간다(`matchAskFlow`).
 
-서버 쪽 흐름(고르기 → 답 쓰기 → 검사)과 키·설정은 BE `docs/ask-architecture.md` 에 있다.
+서버 쪽 흐름(고르기 → 답 쓰기 → 검사)과 키·설정은 BE `docs/rag_system/ask-architecture.md` 에 있다.
 
 ## 안내 만들기
 
@@ -28,7 +28,7 @@ python3 -I scripts/ask/depthome.py            # 학과 홈페이지 메뉴 → d
 python3 -I scripts/ask/depthome.py --faculty  # 교수진 페이지(헤드리스 Chrome으로 그려서)에서 이름·직위·연구분야만
 ```
 
-- 원문을 그대로 넣고 낱말 목록은 짜지 않는다. 백엔드 `tools/embed-server/build_index.py` 가 `data/rag-*.json` 을 색인에 함께 넣는다. 이 파일이나 `sources.json` 이 바뀌면 색인을 다시 만든다(BE `docs/ask-embedding-plan.md`).
+- 원문을 그대로 넣고 낱말 목록은 짜지 않는다. 백엔드 `tools/embed-server/build_index.py` 가 `data/rag-*.json` 을 색인에 함께 넣는다. 이 파일이나 `sources.json` 이 바뀌면 색인을 다시 만든다(BE `docs/rag_system/ask-embedding-plan.md`).
 - **개인정보:** 교수진 페이지는 이름·직위·연구분야만 옮긴다(10-31 운영진 결정, `--faculty`). 학위·출신 학교·연구실·전화·이메일·사진은 읽지도 저장하지도 않는다. 교직원·연구랩·조교 소개는 페이지 위치만 남긴다. 학번 줄과 게시판 목록은 빼고, 휴대전화 번호는 지운다. 새 학과를 넣으면 결과 파일에 학생 실명·연락처가 남지 않았는지 확인한다.
 
 ## 평가(로컬 서버)
@@ -56,5 +56,5 @@ ANTHROPIC_API_KEY=... node judge.mjs <label>...
 - `ASK_DEV_KEY` 는 `/dev/ask` 암호키 원문이다. 서버에는 그 SHA-256 값(`ASK_DEV_KEY_SHA256`)이 들어 있다.
 - `judge.mjs` 는 `@anthropic-ai/sdk`·`zod` 가 필요하다. 앱 의존성에 없으니 따로 설치한 폴더에서 돌린다.
 - `reason-extra.txt` 는 모델 비교 때 답 쓰기 지시에 덧붙인 추론형 지시다. 이걸 쓰는 서버 설정은 실험 빌드에만 있다.
-- 결과 읽는 법과 지난 결과: BE `docs/ask-architecture.md` 5절, `docs/ask-reasoning-eval.md`.
+- 결과 읽는 법과 지난 결과: BE `docs/rag_system/ask-architecture.md` 5절, `docs/rag_system/ask-reasoning-eval.md`.
 - 키는 셸 환경변수로만 넘긴다. 파일·커밋·채팅에 적지 않는다.

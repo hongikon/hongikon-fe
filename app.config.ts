@@ -38,7 +38,7 @@ const ID_SUFFIX: Record<AppVariant, string> = {
 /**
  * 근처 제휴 알림(백그라운드 지오펜스) 빌드. 켜면 iOS "항상" 위치·UIBackgroundModes location, Android 백그라운드 위치 권한이
  * 들어가고 앱이 기능을 연다(`extra.nearbyAlerts`). 스토어 심사(Play 백그라운드 위치 신고서, App Store 2.5.4)와
- * 위치정보법 확인이 끝나기 전에는 운영 빌드에 켜지 않는다 — `docs/nearby-partner-alert-impl-plan.md`.
+ * 위치정보법 확인이 끝나기 전에는 운영 빌드에 켜지 않는다 — `docs/design/nearby-partner-alert-impl-plan.md`.
  * (iOS 의 expo-location 지오펜싱은 UIBackgroundModes 에 location 이 없으면 시작을 거부한다.)
  */
 const NEARBY_ALERTS_BUILD = process.env.NEARBY_ALERTS_BUILD === '1'
@@ -161,7 +161,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       package: id,
       // Android 푸시(FCM)에 필요한 Firebase 설정 파일. 시크릿은 아니지만 패키지 id 마다 달라서
-      // EAS 파일 환경 변수(GOOGLE_SERVICES_JSON)로 넣는다 — docs/release-build.md 참고.
+      // EAS 파일 환경 변수(GOOGLE_SERVICES_JSON)로 넣는다 — docs/release/release-build.md 참고.
       // 값이 없으면(로컬·웹) 지금처럼 FCM 없이 빌드된다.
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? config.android?.googleServicesFile,
     },

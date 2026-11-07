@@ -4,7 +4,7 @@ import type { Partner, PartnerAffiliation } from '../../types'
 
 /**
  * 근처 제휴 판단 규칙. 위치·알림·저장 API 를 부르지 않는 순수 함수만 둔다 — 시각(ms)과 좌표를 모두 인자로 받아
- * 기기 없이 `pnpm test` 로 확인한다. 숫자와 그 근거는 `docs/nearby-partner-alert-plan.md` "판단 알고리즘".
+ * 기기 없이 `pnpm test` 로 확인한다. 숫자와 그 근거는 `docs/design/nearby-partner-alert-plan.md` "판단 알고리즘".
  *
  * - 앱 안 "내 주변 제휴"(포그라운드, 위치 한 번 읽기): `partnersNear`
  * - 근처 알림(백그라운드 지오펜스, 아직 연결 전): `pickTargets` → `pickNearest` → `stayStartedAt` → `decideOnEnter`

@@ -4,7 +4,7 @@ import type { CampusPreviewData } from './campusPreview'
 
 /**
  * 서강대 서울캠퍼스 조사 데이터(2026-10-14~15). `/dev/sogang` 미리보기 전용 — 홍익대 지도 데이터와 같은 모양(Building/Facility)으로 둬서
- * 같은 건물 시트·시설 시트·행정 부서 화면으로 볼 수 있게 했다. 조사 문서 `../docs/sogang-facilities-research.md`.
+ * 같은 건물 시트·시설 시트·행정 부서 화면으로 볼 수 있게 했다. 조사 문서 `../docs/research/sogang-facilities-research.md`.
  * - 건물: 학교 캠퍼스 배치도(좌표·설명, 층수는 설명문의 '지하 n층, 지상 n층'), 외곽선은 OpenStreetMap(ODbL, © OpenStreetMap contributors).
  * - 시설: 학교 시설안내·단과대 페이지. 행정 부서 안내: 학사지원팀·학생지원팀 전화번호 페이지(업무별 전화·대표 메일, 담당자 이름 없음).
  * 생성 스크립트로 만든 파일이다 — 손으로 고치지 말고 조사 데이터를 고친 뒤 다시 만든다.

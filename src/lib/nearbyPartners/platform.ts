@@ -2,7 +2,7 @@ import { Linking, Platform } from 'react-native'
 import { requireOptionalNativeModule } from 'expo'
 
 /**
- * 위치 읽기(iOS·Android). 웹은 `platform.web.ts`. 플랫폼별 차이는 `docs/nearby-partner-alert-impl-plan.md` "플랫폼별 구성".
+ * 위치 읽기(iOS·Android). 웹은 `platform.web.ts`. 플랫폼별 차이는 `docs/design/nearby-partner-alert-impl-plan.md` "플랫폼별 구성".
  *
  * 지금은 앱 안 "내 주변 제휴"(누를 때 위치를 한 번 읽기)만 쓴다. "앱 사용 중" 권한만 묻고, 읽은 좌표는 화면 계산에만 쓰고
  * 저장하거나 서버로 보내지 않는다. 백그라운드 근처 알림(지오펜스)은 아직 없다.

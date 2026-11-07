@@ -48,7 +48,7 @@ import type { Partner, PartnerAffiliation } from '../../types'
 
 /**
  * 근처 제휴 알림(백그라운드 지오펜스). 판단은 `engine.ts`, 여기서는 위치·작업·알림·저장만 한다.
- * 설계: `docs/nearby-partner-alert-impl-plan.md`.
+ * 설계: `docs/design/nearby-partner-alert-impl-plan.md`.
  *
  * 켜지는 조건(모두): iOS·Android, 근처 알림 빌드(`NEARBY_ALERTS_BUILD=1` 로 빌드해 `extra.nearbyAlerts`),
  * ExpoLocation·ExpoTaskManager 네이티브 모듈이 있는 바이너리. 그 밖에는 `nearbyAlertsAvailable()` 이 false 라 아무것도 하지 않는다.

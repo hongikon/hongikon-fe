@@ -14,7 +14,7 @@ export const REPORT_LONG_PRESS_MS = 1500
  */
 export const REPORT_LONG_PRESS_MOVE_TOLERANCE_PX = 10
 
-/** `docs/report-api-spec.md` §4.1 기준 상한. 서버 검증과 같은 값을 쓴다. */
+/** `docs/api/report-api-spec.md` §4.1 기준 상한. 서버 검증과 같은 값을 쓴다. */
 export const REPORT_TITLE_MAX_LENGTH = 100
 export const REPORT_CONTENT_MAX_LENGTH = 2000
 
@@ -24,7 +24,7 @@ export const REPORT_CUSTOM_CATEGORY_MAX_LENGTH = 12
 /**
  * 제보가 지도에 남아 있는 시간 선택지(시간 단위).
  *
- * `docs/report-api-spec.md` §3-4 "`ends_at` 상한"은 아직 서버와 확정되지 않았다.
+ * `docs/api/report-api-spec.md` §3-4 "`ends_at` 상한"은 아직 서버와 확정되지 않았다.
  * 여기 최댓값(6시간)이 앱이 보내는 사실상의 상한이며, 확정되면 이 배열과
  * 스펙 문서를 함께 고친다. 상한이 없으면 끝난 제보가 지도를 덮는다.
  */

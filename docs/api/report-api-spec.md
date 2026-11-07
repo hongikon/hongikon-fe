@@ -190,7 +190,7 @@ Base path는 기존 `/auth`처럼 접두사 없이 `/reports`로 뒀다.
 
 ## 5. DB 스키마 (가안)
 
-`docs/schema.sql`의 기존 규약(BIGINT IDENTITY PK, `utf8mb4_unicode_ci`, `DATETIME` UTC 저장, `ON DELETE CASCADE`, `ix_`/`uq_` 인덱스 접두사)을 그대로 따랐다. `users` 테이블은 저장소의 `User.java` 엔티티와 일치시켰다.
+`docs/api/schema.sql`의 기존 규약(BIGINT IDENTITY PK, `utf8mb4_unicode_ci`, `DATETIME` UTC 저장, `ON DELETE CASCADE`, `ix_`/`uq_` 인덱스 접두사)을 그대로 따랐다. `users` 테이블은 저장소의 `User.java` 엔티티와 일치시켰다.
 
 ```sql
 CREATE TABLE reports (
@@ -237,7 +237,7 @@ CREATE TABLE report_flags (
 
 - Java 엔티티/컨트롤러 구현 — DB·API 계약만 제안, 구현은 BE 재량
 - `GET /reports/{id}` 단건 조회 — 4.2절 참고, 필요 여부 판단 요청
-- 프론트 쪽 화면·상태 흐름 — `docs/report-feature-plan.md` Phase 3~6 참고
+- 프론트 쪽 화면·상태 흐름 — `docs/design/report-feature-plan.md` Phase 3~6 참고
 
 ---
 
@@ -245,7 +245,7 @@ CREATE TABLE report_flags (
 
 1. 3장 질문 답변 (특히 1, 2번 — 나머지는 구현 중 조정 가능)
 2. 확정되면 이 문서의 "가안"·"미확정" 표시를 지우고 실제 값으로 갱신
-3. BE가 엔드포인트 붙이면 프론트는 `docs/report-feature-plan.md` Phase 3(위치·층 지정)부터 착수
+3. BE가 엔드포인트 붙이면 프론트는 `docs/design/report-feature-plan.md` Phase 3(위치·층 지정)부터 착수
 
 ---
 

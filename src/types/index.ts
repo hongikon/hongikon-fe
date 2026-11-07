@@ -230,7 +230,7 @@ export interface Partner {
   /**
    * 소속별로 혜택이 다른 **예외만** 적는다. 여기 없는 소속은 위 benefit 을 따른다.
    * 대부분의 업체는 모든 제휴처에 같은 혜택을 주므로 비워둔다.
-   * 충돌 사례와 판단 근거는 `docs/partner-data-conflicts.md` 에 정리한다.
+   * 충돌 사례와 판단 근거는 `docs/data/partner-data-conflicts.md` 에 정리한다.
    */
   affiliationBenefits?: PartnerAffiliationBenefit[]
   address?: string
