@@ -14,6 +14,7 @@ import { usePushNotifications } from './src/lib/pushNotifications'
 import { useNearbyPartnerAlerts } from './src/lib/nearbyPartners/useNearbyPartnerAlerts'
 import NetworkStatusBanner from './src/components/common/NetworkStatusBanner'
 import UpdateBanner from './src/components/common/UpdateBanner'
+import LaunchView from './src/components/common/LaunchView'
 import NotificationPrimer from './src/components/common/NotificationPrimer'
 import OnboardingGate from './src/components/onboarding/OnboardingGate'
 import ErrorBoundary from './src/components/common/ErrorBoundary'
@@ -153,10 +154,14 @@ if (!isAdminPath) initMapData()
 SplashScreen.preventAutoHideAsync()
 
 export default function App() {
-  const { fontsLoaded, fontError } = useApp()
+  const { ready, applyingUpdate } = useApp()
 
-  if (!fontsLoaded && !fontError) {
-    return null
+  if (!ready) {
+    return applyingUpdate ? (
+      <SafeAreaProvider>
+        <LaunchView caption="업데이트 적용 중" />
+      </SafeAreaProvider>
+    ) : null
   }
 
   if (isAdminPath && AdminEntry) {
