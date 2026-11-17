@@ -93,6 +93,8 @@ type ChatMessage =
       text: string;
       found: boolean;
       sources: { flowId: string; nodeId: string }[];
+      /** 서버가 보낸 근거 안내 id 그대로(앱 번들에 아직 없는 새 안내 포함, 11-17). 운영진 넘기기 기록에 쓴다. 옛 기록이면 없다. */
+      sourceIds?: string[];
       /** 근거로 쓴 학교 공지·학식 — 근거 목록에 링크로 붙는다. */
       links: { title: string; url: string | null; date: string | null }[];
       /** 서버가 정해 보낸 버튼(학교 페이지·전화·위치). null 이면 옛 서버 — 앱의 안내 데이터에서 찾는다. */
@@ -514,6 +516,7 @@ export default function AskChat({ onClose, serverKey, accessToken, beta = false,
           text: result.answer ?? "",
           found: result.found !== false,
           sources,
+          sourceIds: (result.nodeIds.length > 0 ? result.nodeIds : [result.nodeId]).filter((id) => id && id !== "none"),
           links: result.references ?? [],
           buttons: result.pages
             ? { pages: result.pages, phones: result.phones ?? [], facilityId: result.facilityId ?? null }
@@ -960,7 +963,13 @@ export default function AskChat({ onClose, serverKey, accessToken, beta = false,
         : answer?.role === "reply" && answer.sources[0]
           ? ALL_ASK_FLOWS.find((flow) => flow.id === answer.sources[0].flowId)?.nodes[answer.sources[0].nodeId]
           : undefined;
-    const phone = answerNode?.kind === "answer" ? answerNode.phones?.[0] : undefined;
+    // 서버 답이면 서버가 보낸 전화(근거 안내 순서)를 쓴다 — 앱 번들에 아직 없는 새 안내여도 담당 부서로 잇는다(11-17). 옛 서버면 앱 안내 데이터.
+    const phone =
+      answer?.role === "reply" && answer.buttons
+        ? answer.buttons.phones[0]
+        : answerNode?.kind === "answer"
+          ? answerNode.phones?.[0]
+          : undefined;
     // 해결이 안 됐으면 운영진에게 이 대화를 넘길 수 있게 한다 — 챗봇에서 막혔을 때 다음 길이 없다는 게 가장 큰 불만이라(10-16 조사).
     const handoff: NewMessage = {
       role: "handoff",
@@ -968,7 +977,7 @@ export default function AskChat({ onClose, serverKey, accessToken, beta = false,
       answer: answer?.role === "reply" ? answer.text : answer?.role === "answer" ? answer.node.text : "",
       sources:
         answer?.role === "reply"
-          ? answer.sources.map((source) => `${source.flowId}/${source.nodeId}`)
+          ? (answer.sourceIds ?? answer.sources.map((source) => `${source.flowId}/${source.nodeId}`))
           : answer?.role === "answer"
             ? [`${answer.flowId}/${answer.nodeId}`]
             : [],
