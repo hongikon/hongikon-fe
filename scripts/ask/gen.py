@@ -11,6 +11,7 @@ from contacts import P, F
 from sources import url_of as _site_url
 from topics import TOPICS
 from fixes import FIXES
+import expire
 
 OUT = os.path.join(ROOT, '..', '..', 'src', 'constants', 'askPages.ts')
 _pages = json.load(open(os.path.join(ROOT, 'data', 'pages.json'), encoding='utf-8'))
@@ -270,6 +271,11 @@ if __name__ == '__main__':
     unused = [old for old, n in used.items() if n == 0]
     if unused:
         raise SystemExit('fixes.py 에서 쓰이지 않은 문구:\n' + '\n'.join(unused))
+    # 지난 일정 줄을 뺀다(expire.py, 매일 갱신 — BE docs/ask-data-refresh-plan.md §3). 지운 줄은 data/expired.json 에 남긴다.
+    expired = expire.apply(flows)
+    with open(os.path.join(ROOT, 'data', 'expired.json'), 'w', encoding='utf-8') as f:
+        json.dump({'today': expire.today().isoformat(), 'removed': expired}, f, ensure_ascii=False, indent=1)
+    print('expired', len(expired))
     header = """import type { AskFlow } from './askAnswers'
 
 /**
