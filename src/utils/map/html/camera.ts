@@ -104,6 +104,18 @@ export const cameraScript = /* js */ `
       if (!layer || !layer.style || typeof layer.getBoundingClientRect !== 'function') return false;
       var panes = map.getPanes ? map.getPanes() : {};
       var overlays = [panes.overlayLayer, panes.overlayImage, panes.floatPane].filter(Boolean);
+      // 길찾기 선(11-30 요청): 예전엔 선 층(overlayLayer)도 마커처럼 확대하는 동안 감췄다가 다시 보여, 선이 잠깐 사라졌다 나타났다.
+      // 경로·통제 구간 선이 있으면 그 층은 감추지 않고 타일과 같은 배율로 같이 키우고, 선 굵기는 지금 배율로 나눠
+      // 화면에서는 같은 굵기로 보이게 한다(네이버도 확대 단계가 바뀌면 선 굵기를 화면 픽셀로 유지한다).
+      var lineLayer = panes.overlayLayer && panes.overlayLayer.style
+        && (routePolylines.length > 0 || restrictionOverlays.length > 0) ? panes.overlayLayer : null;
+      if (lineLayer) overlays = overlays.filter(function(o) { return o !== lineLayer; });
+      // 손가락으로 확대한 뒤처럼 선 층이 타일 층 안에 들어 있으면 이미 같이 커지니 따로 키우지 않는다.
+      var lineInTiles = !!lineLayer && layer.contains(lineLayer);
+      var lineBase = lineLayer
+        ? { transform: lineLayer.style.transform, origin: lineLayer.style.transformOrigin, transition: lineLayer.style.transition }
+        : null;
+      var lineApplied = null;
       // 확대 기준점 = 화면에서 핀이 있는 자리. fromCoordToOffset 의 원점은 지도를 끌 때마다 바뀌는 층 기준이라
       // 그 값을 그대로 쓰면 기준점이 핀에서 어긋나 핀이 가운데에 머물지 않고 옆으로 밀려나며 커졌다(10-07).
       // 지도 가운데와의 차이만 쓰면 원점과 상관없이 화면 위치가 나온다.
@@ -128,6 +140,38 @@ export const cameraScript = /* js */ `
       var base = { transform: layer.style.transform, origin: layer.style.transformOrigin, transition: layer.style.transition };
       layer.style.transformOrigin = ox + 'px ' + oy + 'px';
       layer.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(0.22, 0.61, 0.36, 1)';
+      if (lineLayer && !lineInTiles) {
+        // 선 층의 자리는 타일 층과 다를 수 있어, 같은 화면 지점(sx, sy)을 이 층 기준으로 다시 잡는다.
+        var llr = lineLayer.getBoundingClientRect();
+        lineLayer.style.transformOrigin = (sx - (llr.left - cr.left)) + 'px ' + (sy - (llr.top - cr.top)) + 'px';
+        lineLayer.style.transition = layer.style.transition;
+      }
+      // 선 굵기 맞추기: 매 프레임 실제로 커진 배율(transition 도중 값)을 읽어 원래 굵기를 그 배율로 나눈다.
+      var Matrix = window.DOMMatrix || window.WebKitCSSMatrix;
+      var scaleSource = lineLayer ? (lineInTiles ? layer : lineLayer) : null;
+      var matrixScale = function(el) {
+        try {
+          var t = getComputedStyle(el).transform;
+          if (!t || t === 'none' || !Matrix) return 1;
+          var m = new Matrix(t);
+          return Math.sqrt(m.a * m.a + m.b * m.b) || 1;
+        } catch (e) { return 1; }
+      };
+      var lineScaleBase = scaleSource ? matrixScale(scaleSource) : 1;
+      var linePaths = [];
+      if (lineLayer) {
+        Array.prototype.forEach.call(lineLayer.querySelectorAll('path, polyline, line'), function(el) {
+          var w = parseFloat(el.getAttribute('stroke-width')) || parseFloat(getComputedStyle(el).strokeWidth);
+          if (w > 0) linePaths.push({ el: el, width: w, inline: el.style.strokeWidth });
+        });
+      }
+      var lineDone = linePaths.length === 0;
+      var fitLineWidth = function() {
+        if (lineDone) return;
+        var s = matrixScale(scaleSource) / lineScaleBase;
+        linePaths.forEach(function(p) { p.el.style.strokeWidth = (p.width / s) + 'px'; });
+        requestAnimationFrame(fitLineWidth);
+      };
       // 손가락으로 확대한 뒤에는 마커 층까지 위 타일 층 안에 들어 있어 함께 커진다. 그때 흐리게 사라지게 두면 핀이 몇 배로
       // 부풀었다 사라져 보여(10-07 앱 웹킷 점검) 그 경우엔 바로 감춘다.
       overlays.forEach(function(o) {
@@ -146,6 +190,16 @@ export const cameraScript = /* js */ `
         layer.style.transformOrigin = base.origin;
         void layer.offsetWidth; // 되돌린 배율이 애니메이션 없이 바로 먹게 한 번 계산시킨 뒤 transition 을 돌려놓는다.
         layer.style.transition = base.transition;
+        if (lineLayer && !lineInTiles) {
+          lineLayer.style.transition = 'none';
+          if (lineLayer.style.transform === lineApplied) lineLayer.style.transform = lineBase.transform;
+          lineLayer.style.transformOrigin = lineBase.origin;
+          void lineLayer.offsetWidth;
+          lineLayer.style.transition = lineBase.transition;
+        }
+        // 실제 확대 단계로 바꾸면 네이버가 새 단계에 맞춰 선을 다시 그리니, 넣어 둔 굵기는 원래대로 돌린다.
+        lineDone = true;
+        linePaths.forEach(function(p) { p.el.style.strokeWidth = p.inline; });
       };
       stopZoomAnimFn = function() {
         restore();
@@ -155,6 +209,11 @@ export const cameraScript = /* js */ `
         if (restored) return;
         layer.style.transform = (base.transform ? base.transform + ' ' : '') + 'scale(' + scale + ')';
         applied = layer.style.transform;
+        if (lineLayer && !lineInTiles) {
+          lineLayer.style.transform = (lineBase.transform ? lineBase.transform + ' ' : '') + 'scale(' + scale + ')';
+          lineApplied = lineLayer.style.transform;
+        }
+        fitLineWidth();
       });
       setTimeout(function() {
         // 도중에 지도를 끌었거나 다른 곳을 눌렀으면(focusToken 이 바뀜) 확대는 하지 않으니 복사본도 덮지 않는다.
