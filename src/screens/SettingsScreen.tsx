@@ -56,6 +56,10 @@ export default function SettingsScreen() {
             memberId={account.memberId}
             memberNumber={account.memberNumber}
             memberCodeLoading={account.memberCodeLoading}
+            schoolVerification={account.schoolVerification}
+            schoolVerificationLoading={account.schoolVerificationLoading}
+            showSchoolVerification={!account.schoolApiMissing}
+            onOpenSchoolVerification={() => setActiveModal('schoolVerification')}
             showMyReports={account.accountLoaded && !account.myReportsApiMissing}
             myReportPending={account.myReportPending}
             onOpenMyReports={() => openMyReports(null)}
@@ -115,6 +119,8 @@ export default function SettingsScreen() {
         memberNumber={account.memberNumber}
         profile={profile}
         onProfileSaved={account.setSavedProfile}
+        schoolVerification={account.schoolVerification}
+        onSchoolVerified={account.setSavedSchool}
         withdrawVisible={actions.withdrawVisible}
         setWithdrawVisible={actions.setWithdrawVisible}
         onWithdraw={actions.withdraw}

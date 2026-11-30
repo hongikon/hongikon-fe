@@ -16,7 +16,9 @@ import KeywordAlertsModal from '../KeywordAlertsModal'
 import NicknameModal from '../NicknameModal'
 import HiddenUsersModal from '../HiddenUsersModal'
 import MyReportsModal from '../MyReportsModal'
+import SchoolVerificationModal from '../SchoolVerificationModal'
 import type { MyProfile } from '../../../apis/users'
+import type { SchoolVerificationStatus } from '../../../apis/schoolVerification'
 import type { useAppNotices } from '../../../lib/appNotices'
 import { requestMapIntent } from '../../../lib/mapIntents'
 import type { SettingsModalType } from '../../../hooks/settings/types'
@@ -35,6 +37,8 @@ interface Props {
   memberNumber: string | null
   profile: MyProfile | undefined
   onProfileSaved: (profile: MyProfile) => void
+  schoolVerification: SchoolVerificationStatus | null
+  onSchoolVerified: (status: SchoolVerificationStatus) => void
   withdrawVisible: boolean
   setWithdrawVisible: Dispatch<SetStateAction<boolean>>
   onWithdraw: () => Promise<void>
@@ -58,6 +62,8 @@ export default function SettingsModals({
   memberNumber,
   profile,
   onProfileSaved,
+  schoolVerification,
+  onSchoolVerified,
   withdrawVisible,
   setWithdrawVisible,
   onWithdraw,
@@ -132,6 +138,15 @@ export default function SettingsModals({
         onCancel={() => setWithdrawVisible(false)}
         onConfirm={onWithdraw}
       />
+
+      {!isGuest && (
+        <SchoolVerificationModal
+          visible={activeModal === 'schoolVerification'}
+          onClose={() => setActiveModal(null)}
+          current={schoolVerification}
+          onVerified={onSchoolVerified}
+        />
+      )}
 
       <AppPermissionsModal visible={activeModal === 'permissions'} onClose={() => setActiveModal(null)} />
 

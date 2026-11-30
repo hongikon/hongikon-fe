@@ -635,3 +635,11 @@ Xcode 27.1 설치 뒤 preview-simulator 빌드를 iPhone 18 Pro(iOS 27.1)에 깔
 - 훅·유틸 분리 규칙(리팩터링 #78) 그대로: 화면은 `useRoadsAdmin`·`useWalkRestrictionSpots` 를 부르고, 계산은 `utils/roads/roadMap.ts`·`term.ts`.
 - 검증: `tsc` 0, `pnpm test` 294 통과(새 `map-accessRestrictions.test.ts`, `admin-facilityDraft` 기간 테스트). 로컬 서버 8097 + 웹 8081 에서 관리 화면(웹·앱 관리 탭)·시설 시트·길찾기 금지 표시 확인. 휴대폰 기기 확인은 아직.
 - 서버 의존: hongikon-be `feat/map-access-restrictions`(운영 SQL 필요). 서버가 아직 없으면 금지 표시만 빠지고 나머지는 그대로.
+
+## 2026-11-30 — 학교 메일 인증 화면(커뮤니티 1단계)
+
+- 설정 > 계정에 '학교 인증' 줄(확인됨 / 인증하기) → `SchoolVerificationModal`: 도메인 고르기(학교 Gmail `@g.hongik.ac.kr` / Office365 `@mail.hongik.ac.kr`) + 아이디 → 코드 받기 → 6자리 입력(다시 받기 60초, 메일 주소 바꾸기) → 완료. 주소 전체를 붙여 넣어도 도메인을 맞춘다(`utils/settings/schoolEmail.ts`).
+- API `src/apis/schoolVerification.ts`(서버 `SchoolVerificationController`). 서버 배포 전(404/405/재발급 뒤 401)이면 줄을 숨긴다. 400·409·429 는 서버 문구, 503 은 "지금은 인증 메일을 보낼 수 없어요".
+- 상태는 `useSettingsAccount` 가 불러 인증 직후 응답을 바로 보인다. 커뮤니티 글·댓글에서 막히는 순간 이 창을 띄우는 연결은 커뮤니티 화면을 만들 때.
+- 테스트 `settings-schoolEmail` 3개, 전체 308 통과, tsc 통과. 화면은 실기기·시뮬레이터로 아직 못 봄.
+- 출시 전: 처리방침(학교 인증 수집 항목·메일 발송 위탁) 변경과 공지.

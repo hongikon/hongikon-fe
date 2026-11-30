@@ -7,6 +7,11 @@ import {
   type MyProfile,
 } from '../../apis/users'
 import { getMyReportCount, isMyReportsApiKnownMissing, type MyReportCount } from '../../apis/myReports'
+import {
+  getSchoolVerification,
+  isSchoolVerificationApiKnownMissing,
+  type SchoolVerificationStatus,
+} from '../../apis/schoolVerification'
 import { useApiResource } from '../query/useApiResource'
 import { getUserIdFromToken } from '../../lib/jwt'
 import { resolveMemberNumber, visibleProfile } from '../../utils/settings/account'
@@ -17,7 +22,7 @@ interface Options {
 }
 
 /**
- * 설정 > 계정 묶음에 보일 값: 프로필(닉네임·정지 여부), 회원 번호, 내 제보 개수(승인 대기 배지).
+ * 설정 > 계정 묶음에 보일 값: 프로필(닉네임·정지 여부), 회원 번호, 학교 인증, 내 제보 개수(승인 대기 배지).
  */
 export function useSettingsAccount({ isGuest, accessToken }: Options) {
   // 회원 번호. 서버가 주는 공개 번호(K7Q2M9XA4D)를 보여 주고, 서버 배포 전에는 예전처럼 토큰 sub(= userId)를 #123 으로 보여 준다.
@@ -62,6 +67,18 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     codeApiMissing: isMemberCodeApiKnownMissing(),
   })
 
+  // 학교 메일 인증(커뮤니티 1단계). 회원 번호와 같은 이유로 토큰은 ref 로 읽고, 서버 배포 전이면 줄을 숨긴다.
+  const schoolResource = useApiResource<SchoolVerificationStatus>(
+    (signal) => getSchoolVerification(accessTokenRef.current as string, signal),
+    [isGuest, memberId],
+    { enabled: !isGuest && !!accessToken && !isSchoolVerificationApiKnownMissing(), refetchOnForeground: false },
+  )
+  // 인증 직후 응답을 바로 보여 주고, 다음 조회 결과가 오면 그걸 따른다(닉네임 저장과 같은 방식).
+  const [savedSchool, setSavedSchool] = useState<SchoolVerificationStatus | null>(null)
+  useEffect(() => setSavedSchool(null), [schoolResource.data])
+  const schoolVerification = savedSchool ?? schoolResource.data ?? null
+  const schoolApiMissing = isSchoolVerificationApiKnownMissing()
+
   // 내 제보 내역. 개수(승인 대기 배지)를 먼저 받아, 서버에 API 가 없으면(배포 전 404/405/재발급 뒤 401) 줄을 숨긴다.
   const myReportCountResource = useApiResource<MyReportCount>(
     (signal) => getMyReportCount(accessTokenRef.current as string, signal),
@@ -79,6 +96,10 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     accountLoaded,
     memberNumber,
     memberCodeLoading: memberCodeResource.loading,
+    schoolVerification,
+    schoolVerificationLoading: schoolResource.loading,
+    schoolApiMissing,
+    setSavedSchool,
     myReportsApiMissing,
     myReportPending,
     refreshMyReportCount: myReportCountResource.retry,

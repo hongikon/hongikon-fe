@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import ListRow from '../../common/ListRow'
 import type { LoginProvider } from '../../../utils/auth/authContext'
+import type { SchoolVerificationStatus } from '../../../apis/schoolVerification'
 import { loginProviderLabel, loginProviderName, pendingBadge } from '../../../utils/settings/account'
 import GroupHeader from './GroupHeader'
 import { settingsStyles as s } from './styles'
@@ -14,6 +15,12 @@ interface Props {
   /** 보일 회원 번호(공개 번호 또는 #id). 아직 없으면 null. */
   memberNumber: string | null
   memberCodeLoading: boolean
+  /** 학교 메일 인증 상태. 아직 못 받았으면 null. */
+  schoolVerification: SchoolVerificationStatus | null
+  schoolVerificationLoading: boolean
+  /** 서버에 학교 인증 API 가 없으면(배포 전) 줄을 숨긴다. */
+  showSchoolVerification: boolean
+  onOpenSchoolVerification: () => void
   /** 계정 정보를 받아 왔고 서버에 내 제보 API 가 있을 때만 '내 제보 내역' 줄을 보인다. */
   showMyReports: boolean
   myReportPending: number
@@ -30,6 +37,10 @@ export default function AccountGroup({
   memberId,
   memberNumber,
   memberCodeLoading,
+  schoolVerification,
+  schoolVerificationLoading,
+  showSchoolVerification,
+  onOpenSchoolVerification,
   showMyReports,
   myReportPending,
   onOpenMyReports,
@@ -56,6 +67,24 @@ export default function AccountGroup({
               label="회원 번호"
               value={memberNumber ?? (memberCodeLoading ? '불러오는 중' : '불러오지 못함')}
               accessibilityLabel={memberNumber ? `회원 번호 ${memberNumber.replace(/^#/, '')}` : '회원 번호'}
+            />
+          )}
+          {/* 학교 메일 인증(커뮤니티 글·댓글에 필요). 누르면 SchoolVerificationModal. */}
+          {showSchoolVerification && (
+            <ListRow
+              icon="school-outline"
+              label="학교 인증"
+              value={
+                schoolVerification?.verified
+                  ? '학교 메일 확인됨'
+                  : schoolVerification
+                    ? '인증하기'
+                    : schoolVerificationLoading
+                      ? '불러오는 중'
+                      : '불러오지 못함'
+              }
+              onPress={onOpenSchoolVerification}
+              accessibilityLabel={schoolVerification?.verified ? '학교 인증, 학교 메일 확인됨' : '학교 인증하기'}
             />
           )}
           {/* 공식 계정(학생회 등)의 이름·신청은 닉네임 창 안에 있다(NicknameModal). */}
