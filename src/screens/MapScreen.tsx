@@ -207,6 +207,7 @@ export default function MapScreen() {
             bottom={8 + bottomInset}
             side={sideGutter}
             onHeight={route.setCardHeight}
+            fromMyLocation={fromMyLocation}
           />
         )}
 

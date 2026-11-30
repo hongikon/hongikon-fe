@@ -15,10 +15,15 @@ interface Props {
   side: number
   /** 그려진 높이. 경로를 화면에 맞출 때 카드에 가리지 않게 쓴다. */
   onHeight: (height: number) => void
+  /** 출발이 '내 위치'인지. 길이 아직 없을 때 안내 문구를 고른다. */
+  fromMyLocation: boolean
 }
 
-/** 길찾기 결과 카드(지도 아래). 후보 길을 고른다. 내 위치 출발에서 아직 위치를 못 받았으면 기다리는 안내. */
-function RouteResultCard({ routes, selectedIndex, onSelect, onClose, bottom, side, onHeight }: Props) {
+/**
+ * 길찾기 결과 카드(지도 아래). 후보 길을 고른다. 길이 아직 없으면 기다리는 안내 —
+ * 내 위치 출발이면 위치를, 건물 출발이면 서버 답을 기다리는 중이다(11-30: 건물 출발에도 '내 위치를 찾고 있어요'가 떴다).
+ */
+function RouteResultCard({ routes, selectedIndex, onSelect, onClose, bottom, side, onHeight, fromMyLocation }: Props) {
   return (
     <View
       style={[styles.wrap, { bottom, left: 12 + side, right: 12 + side }]}
@@ -28,7 +33,7 @@ function RouteResultCard({ routes, selectedIndex, onSelect, onClose, bottom, sid
         <RouteOptions routes={routes} selectedIndex={selectedIndex} onSelect={onSelect} onClose={onClose} />
       ) : (
         <View style={styles.card}>
-          <Text style={styles.note}>내 위치를 찾고 있어요</Text>
+          <Text style={styles.note}>{fromMyLocation ? '내 위치를 찾고 있어요' : '길을 찾고 있어요'}</Text>
         </View>
       )}
     </View>
