@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import type { PickerCenter, PickerPurpose } from '../../utils/map/picker/locationPickerOverlay'
+import { isRoutePurpose, type PickerCenter, type PickerPurpose } from '../../utils/map/picker/locationPickerOverlay'
 import type { InfoSuggestLocation } from '../../components/settings/InfoSuggestModal'
 import type { Building } from '../../types'
 import { routePinBuilding } from '../../utils/map/route/routePinBuilding'
@@ -15,6 +15,8 @@ interface Options {
   onConfirmPartner: (center: PickerCenter) => void
   /** '여기로 도착'(핀 아래 건물). */
   onConfirmRouteTo: (building: Building) => void
+  /** '여기를 출발로'(핀 아래 건물, 11-30). */
+  onConfirmRouteFrom: (building: Building) => void
   /** 정보 제보 중에 취소하면 그 창으로 돌아간다. 창에 있던 위치(없으면 null)를 넘긴다. */
   onCancelPartner: (previous: InfoSuggestLocation | null) => void
 }
@@ -33,9 +35,9 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
   /** 정보 제보 창에서 '지도에서 (다시) 찍기'로 넘어올 때 그 창에 있던 위치. 고르기를 취소하면 되돌린다. */
   const partnerLocationBeforeRef = useRef<InfoSuggestLocation | null>(null)
 
-  /** 길찾기 도착을 핀으로 고를 때 그 핀이 가리키는 건물(핀 아래, 없으면 150m 안 가장 가까운 건물). */
+  /** 길찾기 출발·도착을 핀으로 고를 때 그 핀이 가리키는 건물(핀 아래, 없으면 150m 안 가장 가까운 건물). */
   const routeTarget = useMemo(
-    () => (purpose === 'routeTo' && center ? routePinBuilding(center, buildings) : null),
+    () => (isRoutePurpose(purpose) && center ? routePinBuilding(center, buildings) : null),
     [purpose, center, buildings],
   )
 
@@ -68,10 +70,11 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
   /** 확인. 목적에 따라 제보 쓰기·정보 제보 창·도착 정하기로 이어 간다. */
   const confirm = useCallback(() => {
     if (!center) return
-    if (purpose === 'routeTo' && !routeTarget) return
+    if (isRoutePurpose(purpose) && !routeTarget) return
     setPicking(false)
     postToMap({ type: 'stopLocationPicker' })
     if (purpose === 'routeTo') callbacksRef.current.onConfirmRouteTo(routeTarget!)
+    else if (purpose === 'routeFrom') callbacksRef.current.onConfirmRouteFrom(routeTarget!)
     else if (purpose === 'partner') callbacksRef.current.onConfirmPartner(center)
     else callbacksRef.current.onConfirmReport(center)
   }, [center, purpose, routeTarget, postToMap])

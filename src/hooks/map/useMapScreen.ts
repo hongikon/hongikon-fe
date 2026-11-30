@@ -1,7 +1,8 @@
-import { useCallback, useRef, useMemo } from 'react'
+import { useCallback, useEffect, useRef, useMemo } from 'react'
 import type { NaverMapViewHandle } from '../../components/map/NaverMapView'
 import { useAuth } from '../../contexts/AuthContext'
 import { getMapDataSnapshot, useMapData } from '../../lib/mapData'
+import { isRoutePurpose } from '../../utils/map/picker/locationPickerOverlay'
 import { canLocate } from '../../lib/nearbyPartners/platform'
 import { MY_LOCATION_BUTTON_FROM } from '../../constants/route'
 import { buildMapHTML } from '../../utils/map/mapHtml'
@@ -224,6 +225,7 @@ export function useMapScreen() {
       infoSuggest.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
     // 층 정보가 있는 건물이면 검색으로 고를 때처럼 층 다이얼이 뜬다.
     onConfirmRouteTo: (building) => beginTo(building),
+    onConfirmRouteFrom: (building) => beginFrom(building),
     onCancelPartner: (previous) => infoSuggest.open(previous),
   });
   const pickingLocation = picker.picking;
@@ -444,7 +446,39 @@ export function useMapScreen() {
     },
   });
 
-  const handleCancelReportPicker = picker.cancel;
+  // ---- 길찾기 가운데 핀(11-30 요청) ----
+  // 출발·도착 중 한쪽만 정했으면 남은 쪽을 지도 가운데 핀으로 고르게 한다 — 지금 길찾기 중이라는 걸 또렷하게 보이고,
+  // 지도를 움직여 핀을 맞춘 뒤 '여기를 출발로'·'여기로 도착'으로 정한다(기존 '지도에서 핀으로 고르기'와 같은 고르기).
+  // 핀을 취소하면 출발·도착이 바뀔 때까지 다시 띄우지 않는다(그동안은 예전처럼 건물을 눌러 고른다).
+  // 길찾기 창·층 다이얼이 열려 있는 동안에는 띄우지 않고, 두 끝을 다 정하면(또는 길찾기를 끝내면) 핀을 거둔다.
+  const routePinSide: 'from' | 'to' | null = (() => {
+    const fromSet = fromBuilding !== null || fromMyLocation;
+    const toSet = toBuilding !== null;
+    if (fromSet && !toSet) return 'to';
+    if (!fromSet && toSet) return 'from';
+    return null;
+  })();
+  const routePinKey = routePinSide ? `${routePinSide}|${fromMyLocation ? 'me' : fromBuilding?.id ?? ''}|${toBuilding?.id ?? ''}` : null;
+  const dismissedRoutePinRef = useRef<string | null>(null);
+  const routePinPicking = picker.picking && isRoutePurpose(picker.purpose);
+  const floorDialOpen = route.floorDial !== null;
+  useEffect(() => {
+    if (!routePinKey) {
+      if (routePinPicking) picker.stop();
+      return;
+    }
+    if (showRoute || floorDialOpen || picker.picking) return;
+    if (dismissedRoutePinRef.current === routePinKey) return;
+    picker.start(routePinSide === 'from' ? 'routeFrom' : 'routeTo');
+    // picker.start·stop 은 바뀌지 않는 함수다. 핀을 띄울지는 아래 값들로만 정한다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routePinKey, showRoute, floorDialOpen, picker.picking, routePinPicking]);
+
+  const handleCancelReportPicker = useCallback(() => {
+    // 길찾기 핀을 취소하면 같은 출발·도착 상태에서는 다시 띄우지 않는다.
+    if (isRoutePurpose(picker.purpose)) dismissedRoutePinRef.current = routePinKey;
+    picker.cancel();
+  }, [picker.purpose, picker.cancel, routePinKey]);
 
   // 안드로이드 뒤로가기(웹은 Esc): 열린 창·위치 고르기·시트를 위에서부터 하나씩 닫는다.
   useMapBackHandler({
@@ -522,6 +556,7 @@ export function useMapScreen() {
     showNearbyOverlayNote,
   } = mapVisibility({
     pickingLocation,
+    routePicking: routePinPicking,
     routeMode,
     sheetOpen,
     routeHasFrom,
@@ -634,6 +669,7 @@ export function useMapScreen() {
     handleCloseRoute,
     showSearchAndChips,
     showRouteStrip,
+    routePinSide: routePinPicking ? routePinSide : null,
     showRouteResultCard,
     showMapMenu,
     showOverlayNotices,
