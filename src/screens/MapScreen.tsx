@@ -46,7 +46,7 @@ import { useMapScreen } from '../hooks/map/useMapScreen'
 /** 경로 표시에 층을 병기한다. 층을 고르지 않았으면 건물명만. */
 
 export default function MapScreen() {
-  const { webViewRef, headerHeight, setHeaderHeight, headerCovered, headerFade, sheetHeaderCtx, reportsResource, reports, refetchReports, menuFilter, buildings, exhibitions, mapData, mapDataStatus, reloadMapData, filters, layer, facilityKind, selectedAffiliation, selectedCategory, selectedBuilding, selectedPartner, selectedReport, selectedFacilityBuilding, handleRecenter, reportComposer, reportTarget, preview, search, infoSuggest, facilityNav, picker, pickingLocation, route, fromBuilding, toBuilding, fromMyLocation, routeAlternatives, selectedRouteIndex, showRoute, routeTarget, searchQuery, setSearchQuery, selectedBuildingFacilities, selectedFacilityItems, highlightedFacilityId, facilitySheetBuilding, routeNext, handleSetFrom, handleSetTo, handleFacilitySetFrom, handleFacilitySetTo, reportSheetBuilding, handleReportSetFrom, handleReportSetTo, handleCloseBuilding, handleClosePartner, handleCloseReportSheet, nearbyDebug, mapHTML, offscreenPartners, unresolvedCount, mapAuthFailed, dismissMapAuthError, dismissedNotices, dismissNotice, offscreenCount, insets, sideGutter, bottomInset, sheetBottom, mapMenuStyle, mapMenuMaxItemsHeight, handleWebViewMessage, myLocation, handleSelectFacilityKind, handleSelectLayer, resyncMap, handleCancelReportPicker, handlePickRouteDestinationOnMap, handleConfirmReportPicker, handleSwapRoute, handleClearRoute, handleSelectRouteBuilding, handleRouteEndpointPress, handleRouteStripHeight, canShowMyLocationButton, handleSelectHotReport, handleShowOffscreenPartners, handleSelectMyLocationPress, handleChangeRouteTarget, routeFromLabel, routeToLabel, handleCloseRoute, showSearchAndChips, showRouteStrip, showRouteResultCard, showMapMenu, showOverlayNotices, showReportsLoadingNotice, showReportsError, showHotReportList, showNearbyOverlayNote } = useMapScreen()
+  const { webViewRef, headerHeight, setHeaderHeight, headerCovered, headerFade, sheetHeaderCtx, reportsResource, reports, refetchReports, menuFilter, buildings, exhibitions, mapData, mapDataStatus, reloadMapData, filters, layer, facilityKind, selectedAffiliation, selectedCategory, selectedBuilding, selectedPartner, selectedReport, selectedFacilityBuilding, handleRecenter, reportComposer, reportTarget, preview, search, infoSuggest, facilityNav, picker, pickingLocation, route, fromBuilding, toBuilding, fromMyLocation, routeAlternatives, selectedRouteIndex, showRoute, routeTarget, searchQuery, setSearchQuery, selectedBuildingFacilities, selectedFacilityItems, highlightedFacilityId, facilitySheetBuilding, routeNext, handleSetFrom, handleSetTo, handleFacilitySetFrom, handleFacilitySetTo, reportSheetBuilding, handleReportSetFrom, handleReportSetTo, handleCloseBuilding, handleClosePartner, handleCloseReportSheet, nearbyDebug, mapHTML, offscreenPartners, unresolvedCount, mapAuthFailed, dismissMapAuthError, dismissedNotices, dismissNotice, offscreenCount, insets, sideGutter, bottomInset, sheetBottom, mapMenuStyle, mapMenuMaxItemsHeight, handleWebViewMessage, myLocation, handleSelectFacilityKind, handleSelectLayer, resyncMap, handleCancelReportPicker, handlePickRouteDestinationOnMap, handleConfirmReportPicker, handleSwapRoute, handleClearRoute, handleSelectRouteBuilding, handleRouteEndpointPress, handleRouteStripHeight, canShowMyLocationButton, handleSelectHotReport, handleShowOffscreenPartners, handleSelectMyLocationPress, handleChangeRouteTarget, routeFromLabel, routeToLabel, handleCloseRoute, showSearchAndChips, showRouteStrip, routePinSide, showRouteResultCard, showMapMenu, showOverlayNotices, showReportsLoadingNotice, showReportsError, showHotReportList, showNearbyOverlayNote } = useMapScreen()
 
 
   const floorDialSheet = (
@@ -166,12 +166,13 @@ export default function MapScreen() {
           />
         )}
 
-        {/* [위치 고르기] 제보·정보 제보·길찾기 도착을 지도 가운데 핀으로 */}
+        {/* [위치 고르기] 제보·정보 제보·길찾기 출발·도착을 지도 가운데 핀으로. 길찾기 핀은 위 안내 줄 대신 출발·도착 막대가 보인다 */}
         {pickingLocation && (
           <LocationPickerOverlay
             purpose={picker.purpose}
             center={picker.center}
             routeBuildingName={picker.routeTarget?.name ?? null}
+            showTopBar={routePinSide === null}
             top={headerHeight + 8}
             bottom={20 + bottomInset}
             side={sideGutter}
@@ -195,6 +196,7 @@ export default function MapScreen() {
             top={headerHeight + 8}
             side={sideGutter}
             onHeight={handleRouteStripHeight}
+            pinSide={routePinSide}
           />
         )}
 
@@ -207,6 +209,7 @@ export default function MapScreen() {
             bottom={8 + bottomInset}
             side={sideGutter}
             onHeight={route.setCardHeight}
+            fromMyLocation={fromMyLocation}
           />
         )}
 

@@ -277,21 +277,16 @@ export function useRoutePlanner({
     [searchTarget, beginFrom, beginTo],
   )
 
-  /** 출발·도착 막대의 줄: 건물이면 그 건물 층 바꾸기, 아니면 길찾기 창에서 그쪽을 고른다. */
-  const pressEndpoint = useCallback(
-    (endpoint: RouteEndpoint) => {
-      const building = endpoint === 'from' ? fromBuilding : toBuilding
-      if (building) {
-        if (endpoint === 'from') beginFrom(building)
-        else beginTo(building)
-        return
-      }
-      setSearchTarget(endpoint)
-      setSearchQuery('')
-      setShowSearch(true)
-    },
-    [fromBuilding, toBuilding, beginFrom, beginTo],
-  )
+  /**
+   * 출발·도착 막대의 줄: 길찾기 창에서 그쪽을 다시 고른다. 다른 건물·지도에서 고르기를 고를 수 있고,
+   * 같은 건물을 고르면 층 다이얼이 떠 층만 바꿀 수 있다.
+   * 예전엔 이미 정한 줄을 누르면 그 건물 층 다이얼만 떠, 도착 건물 자체는 바꿀 수 없었다(11-30 사용자: "도착지 누르면 수정 안 됨").
+   */
+  const pressEndpoint = useCallback((endpoint: RouteEndpoint) => {
+    setSearchTarget(endpoint)
+    setSearchQuery('')
+    setShowSearch(true)
+  }, [])
 
   /** 출발을 '내 위치'로(위치를 한 번 잰 뒤). */
   const startFromMyLocation = useCallback(() => {

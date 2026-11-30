@@ -66,4 +66,84 @@ export const routesScript = /* js */ `
       if (fromOverlay) { fromOverlay.setMap(null); fromOverlay = null; }
       if (toOverlay) { toOverlay.setMap(null); toOverlay = null; }
     }
+
+    // 휠·손가락 확대 동안 길찾기 선 잔상(11-30 요청). 네이버는 직접 확대하는 동안 선·마커 층을 display:none 으로 감추고
+    // 타일 층만 CSS zoom 으로 키운다(매 프레임 값이 바뀐다) — 그래서 선이 끊겼다가 새 배율로 다시 나타났다.
+    // 경로가 있으면 선 층만은 계속 보이게 두고(스타일시트 !important 가 네이버의 인라인 display:none 을 이긴다),
+    // 매 프레임 타일 층과 같은 zoom 을 선 층에 준다. 두 층은 같은 자리(0,0)에서 시작해 선이 타일과 똑같이 커진다.
+    // 선 굵기는 그 zoom 으로 나눠 화면에서 같은 굵기로 둔다. 네이버가 선 층을 다시 보이면(새 배율로 다시 그림) 모두 되돌린다.
+    // 여러 단계를 이어 확대해도 저장해 둔 자리 없이 매 프레임 지금 값만 쓴다.
+    (function keepRouteLinesDuringZoom() {
+      var panes = map.getPanes ? map.getPanes() : null;
+      var lineLayer = panes && panes.overlayLayer;
+      if (!lineLayer || typeof MutationObserver !== 'function') return;
+      var css = document.createElement('style');
+      css.textContent = '.hk-route-zooming { display: block !important; }';
+      document.head.appendChild(css);
+      var active = false;
+      var paths = []; // { el, inline }
+
+      function routeShown() { return routePolylines.length > 0 || restrictionOverlays.length > 0; }
+      // 네이버가 확대하는 동안 타일을 담은 상자에 매 프레임 zoom·left·top 을 쓴다(화면 위치 = zoom × (left + x)).
+      // 그 상자를 찾아 같은 세 값을 선 층에 준다. 선 층 상자도 같은 자리(0,0)에서 시작해 선이 타일과 똑같이 움직인다.
+      function tileHost() {
+        var root = map.getElement();
+        var imgs = root.querySelectorAll('img');
+        for (var i = 0; i < imgs.length; i++) {
+          if (imgs[i].width < 128 || imgs[i].height < 128) continue;
+          var el = imgs[i].parentElement;
+          while (el && el !== root) {
+            var z = parseFloat(el.style.zoom);
+            if (z > 0 && z !== 1) return el;
+            el = el.parentElement;
+          }
+        }
+        return null;
+      }
+      var saved = null; // 선 층의 원래 left·top·zoom
+      function frame() {
+        if (!active) return;
+        var host = tileHost();
+        var z = host ? parseFloat(host.style.zoom) || 1 : 1;
+        lineLayer.style.zoom = String(z);
+        lineLayer.style.left = (host ? parseFloat(host.style.left) || 0 : 0) + 'px';
+        lineLayer.style.top = (host ? parseFloat(host.style.top) || 0 : 0) + 'px';
+        paths.forEach(function(p) {
+          var w = parseFloat(p.inline) || parseFloat(p.el.getAttribute('stroke-width')) || 0;
+          if (w > 0) p.el.style.strokeWidth = (w / z) + 'px';
+        });
+        requestAnimationFrame(frame);
+      }
+      function start() {
+        if (active || !routeShown()) return;
+        active = true;
+        saved = { left: lineLayer.style.left, top: lineLayer.style.top, zoom: lineLayer.style.zoom };
+        paths = Array.prototype.map.call(lineLayer.querySelectorAll('path, polyline, line'), function(el) {
+          return { el: el, inline: el.style.strokeWidth };
+        });
+        lineLayer.classList.add('hk-route-zooming');
+        frame();
+      }
+      function stop() {
+        if (!active) return;
+        active = false;
+        lineLayer.classList.remove('hk-route-zooming');
+        if (saved) {
+          lineLayer.style.zoom = saved.zoom;
+          lineLayer.style.left = saved.left;
+          lineLayer.style.top = saved.top;
+        }
+        saved = null;
+        paths.forEach(function(p) { p.el.style.strokeWidth = p.inline; });
+        paths = [];
+      }
+      // 네이버가 인라인 display 를 바꿀 때만 반응한다(우리 zoom 쓰기는 display 를 바꾸지 않아 다시 부르지 않는다).
+      new MutationObserver(function() {
+        if (lineLayer.style.display === 'none') start();
+        else stop();
+      }).observe(lineLayer, { attributes: true, attributeFilter: ['style'] });
+      // 경로를 지우면 되돌린다(다음 확대에서 빈 층을 억지로 보이지 않게).
+      var clearRouteOverlaysBase = clearRouteOverlays;
+      clearRouteOverlays = function() { stop(); clearRouteOverlaysBase(); };
+    })();
 `

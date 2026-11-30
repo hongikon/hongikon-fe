@@ -1,5 +1,7 @@
 export interface MapVisibilityState {
   pickingLocation: boolean
+  /** 길찾기 출발·도착을 가운데 핀으로 고르는 중(11-30). 출발·도착 막대는 그대로 보인다. */
+  routePicking: boolean
   routeMode: boolean
   sheetOpen: boolean
   routeHasFrom: boolean
@@ -26,8 +28,8 @@ export function mapVisibility(s: MapVisibilityState) {
   return {
     /** 검색바·칩. 길찾기 중에는 출발·도착 막대가 그 자리로 올라간다(routeMode). */
     showSearchAndChips: !s.pickingLocation && !s.routeMode,
-    /** 길찾기 출발·도착 막대: 한쪽이라도 정했으면. */
-    showRouteStrip: !s.pickingLocation && (s.routeHasFrom || s.hasTo),
+    /** 길찾기 출발·도착 막대: 한쪽이라도 정했으면. 길찾기 핀으로 고르는 동안에도 보여 이미 정한 쪽을 계속 보인다. */
+    showRouteStrip: (!s.pickingLocation || s.routePicking) && (s.routeHasFrom || s.hasTo),
     /** 길찾기 결과 카드: 두 끝을 다 정했고 아래 시트가 닫혀 있으면. */
     showRouteResultCard: !s.pickingLocation && !s.sheetOpen && s.routeHasFrom && s.hasTo,
     /** 오른쪽 아래 지도 메뉴. 시트가 열려 있으면 시트 가장자리로 삐져나와 숨긴다. */

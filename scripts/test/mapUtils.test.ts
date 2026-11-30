@@ -80,7 +80,7 @@ test('칩 마커 메시지: 시설 종류가 있으면 setFacilities', () => {
 
 test('화면 요소 보임: 위치를 고르는 동안은 안내·메뉴·길찾기 카드가 모두 숨는다', () => {
   const base = {
-    pickingLocation: false, routeMode: false, sheetOpen: false, routeHasFrom: false, hasTo: false,
+    pickingLocation: false, routePicking: false, routeMode: false, sheetOpen: false, routeHasFrom: false, hasTo: false,
     nearbyPicking: false, nearbyOverlayOn: false, reportsOn: false, reportsLoading: false, reportsErrored: false,
     hotOnly: false, reportsMatchHot: false, reportsEmpty: false, reportsLoaded: false, reportSheetOpen: false,
   }
@@ -97,7 +97,7 @@ test('화면 요소 보임: 위치를 고르는 동안은 안내·메뉴·길찾
 
 test('길찾기 카드는 두 끝을 정하고 시트가 닫혔을 때만, 길찾기 중엔 검색바가 숨는다', () => {
   const base = {
-    pickingLocation: false, routeMode: true, sheetOpen: false, routeHasFrom: true, hasTo: false,
+    pickingLocation: false, routePicking: false, routeMode: true, sheetOpen: false, routeHasFrom: true, hasTo: false,
     nearbyPicking: false, nearbyOverlayOn: false, reportsOn: false, reportsLoading: false, reportsErrored: false,
     hotOnly: false, reportsMatchHot: false, reportsEmpty: false, reportsLoaded: false, reportSheetOpen: false,
   }
@@ -109,9 +109,23 @@ test('길찾기 카드는 두 끝을 정하고 시트가 닫혔을 때만, 길�
   assert.equal(mapVisibility({ ...base, sheetOpen: true }).showMapMenu, false)
 })
 
+test('길찾기 핀으로 고르는 동안엔 출발·도착 막대가 그대로 보이고 결과 카드·메뉴는 숨는다(11-30)', () => {
+  const base = {
+    pickingLocation: true, routePicking: true, routeMode: true, sheetOpen: false, routeHasFrom: false, hasTo: true,
+    nearbyPicking: false, nearbyOverlayOn: false, reportsOn: false, reportsLoading: false, reportsErrored: false,
+    hotOnly: false, reportsMatchHot: false, reportsEmpty: false, reportsLoaded: false, reportSheetOpen: false,
+  }
+  const v = mapVisibility(base)
+  assert.equal(v.showRouteStrip, true)
+  assert.equal(v.showRouteResultCard, false)
+  assert.equal(v.showMapMenu, false)
+  // 제보 핀처럼 길찾기가 아닌 고르기는 예전처럼 막대를 숨긴다.
+  assert.equal(mapVisibility({ ...base, routePicking: false }).showRouteStrip, false)
+})
+
 test('제보 안내: 불러오는 중·오류·HOT 목록 조건', () => {
   const base = {
-    pickingLocation: false, routeMode: false, sheetOpen: false, routeHasFrom: false, hasTo: false,
+    pickingLocation: false, routePicking: false, routeMode: false, sheetOpen: false, routeHasFrom: false, hasTo: false,
     nearbyPicking: false, nearbyOverlayOn: false, reportsOn: true, reportsLoading: true, reportsErrored: false,
     hotOnly: true, reportsMatchHot: true, reportsEmpty: false, reportsLoaded: true, reportSheetOpen: false,
   }
