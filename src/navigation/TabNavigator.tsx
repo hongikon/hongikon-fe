@@ -8,6 +8,7 @@ import { RADIUS } from '../constants/spacing'
 import { FONTS } from '../constants/typography'
 import MapScreen from '../screens/MapScreen'
 import NewsStackNavigator, { type NewsStackParamList } from './NewsStackNavigator'
+import CommunityStackNavigator, { type CommunityStackParamList } from './CommunityStackNavigator'
 import SettingsScreen from '../screens/SettingsScreen'
 import AskTabScreen from '../screens/AskTabScreen'
 import { useAdminOverview, useIsAdmin } from '../admin/AdminAccess'
@@ -35,6 +36,8 @@ function AdminTab() {
 export type MainTabParamList = {
   Map: undefined
   News: NavigatorScreenParams<NewsStackParamList> | undefined
+  /** 커뮤니티(11-30 시작) — 게시판 목록. 캠퍼스 말고는 학교 메일 인증한 학생만 들어간다. */
+  Community: NavigatorScreenParams<CommunityStackParamList> | undefined
   /** 물어보기(BETA, 11-01) — 탭은 모두에게, 질문은 로그인한 사용자만. */
   Ask: undefined
   Settings: undefined
@@ -84,6 +87,16 @@ export default function TabNavigator() {
           tabBarLabel: '소식',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'newspaper' : 'newspaper-outline'} size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Community"
+        component={CommunityStackNavigator}
+        options={{
+          tabBarLabel: '커뮤니티',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
           ),
         }}
       />

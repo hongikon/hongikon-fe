@@ -7,11 +7,7 @@ import {
   type MyProfile,
 } from '../../apis/users'
 import { getMyReportCount, isMyReportsApiKnownMissing, type MyReportCount } from '../../apis/myReports'
-import {
-  getSchoolVerification,
-  isSchoolVerificationApiKnownMissing,
-  type SchoolVerificationStatus,
-} from '../../apis/schoolVerification'
+import { useSchoolVerificationStatus } from '../auth/useSchoolVerificationStatus'
 import { useApiResource } from '../query/useApiResource'
 import { getUserIdFromToken } from '../../lib/jwt'
 import { resolveMemberNumber, visibleProfile } from '../../utils/settings/account'
@@ -67,17 +63,8 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     codeApiMissing: isMemberCodeApiKnownMissing(),
   })
 
-  // 학교 메일 인증(커뮤니티 1단계). 회원 번호와 같은 이유로 토큰은 ref 로 읽고, 서버 배포 전이면 줄을 숨긴다.
-  const schoolResource = useApiResource<SchoolVerificationStatus>(
-    (signal) => getSchoolVerification(accessTokenRef.current as string, signal),
-    [isGuest, memberId],
-    { enabled: !isGuest && !!accessToken && !isSchoolVerificationApiKnownMissing(), refetchOnForeground: false },
-  )
-  // 인증 직후 응답을 바로 보여 주고, 다음 조회 결과가 오면 그걸 따른다(닉네임 저장과 같은 방식).
-  const [savedSchool, setSavedSchool] = useState<SchoolVerificationStatus | null>(null)
-  useEffect(() => setSavedSchool(null), [schoolResource.data])
-  const schoolVerification = savedSchool ?? schoolResource.data ?? null
-  const schoolApiMissing = isSchoolVerificationApiKnownMissing()
+  // 학교 메일 인증(커뮤니티 1단계). 게시판 입구와 같은 훅. 서버 배포 전이면 줄을 숨긴다.
+  const school = useSchoolVerificationStatus()
 
   // 내 제보 내역. 개수(승인 대기 배지)를 먼저 받아, 서버에 API 가 없으면(배포 전 404/405/재발급 뒤 401) 줄을 숨긴다.
   const myReportCountResource = useApiResource<MyReportCount>(
@@ -96,10 +83,10 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     accountLoaded,
     memberNumber,
     memberCodeLoading: memberCodeResource.loading,
-    schoolVerification,
-    schoolVerificationLoading: schoolResource.loading,
-    schoolApiMissing,
-    setSavedSchool,
+    schoolVerification: school.status,
+    schoolVerificationLoading: school.loading,
+    schoolApiMissing: school.apiMissing,
+    setSavedSchool: school.setVerified,
     myReportsApiMissing,
     myReportPending,
     refreshMyReportCount: myReportCountResource.retry,

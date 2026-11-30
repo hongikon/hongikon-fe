@@ -17,7 +17,7 @@ import { useSchoolVerificationModal } from '../../hooks/settings/useSchoolVerifi
 export interface SchoolVerificationModalProps {
   visible: boolean
   onClose: () => void
-  /** 지금 인증 상태. 이미 인증했으면 맨 위에 가린 주소를 보여 주고, 다시 인증(다른 메일로 바꾸기)할 수 있다. */
+  /** 지금 인증 상태. 이미 인증했으면 인증한 메일만 보여 준다 — 인증한 계정은 메일을 바꿀 수 없다(서버 409). */
   current: SchoolVerificationStatus | null
   onVerified: (status: SchoolVerificationStatus) => void
 }
@@ -36,7 +36,17 @@ export default function SchoolVerificationModal({ visible, onClose, current, onV
           <ContentColumn>
             <ModalHeader title="학교 인증" onClose={onClose} />
             <ModalPanel>
-              {m.step === 'done' ? (
+              {current?.verified && m.step !== 'done' ? (
+                <View style={styles.successBox}>
+                  <Ionicons name="school-outline" size={44} color={COLORS.primary} />
+                  <Text style={styles.successTitle}>학교 인증을 마친 계정이에요</Text>
+                  <Text style={styles.successText}>
+                    {current.email ? `${current.email}\n` : ''}인증한 메일은 이 계정에 묶여 바꿀 수 없어요. 바꿔야 하면 고객 지원으로 문의해
+                    주세요.
+                  </Text>
+                  <Button label="확인" onPress={onClose} style={styles.successButton} />
+                </View>
+              ) : m.step === 'done' ? (
                 <View style={styles.successBox}>
                   <Ionicons name="checkmark-circle" size={44} color={COLORS.primary} />
                   <Text style={styles.successTitle}>학교 메일을 확인했어요</Text>
@@ -47,15 +57,12 @@ export default function SchoolVerificationModal({ visible, onClose, current, onV
                 <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
                   <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
                     <View style={styles.intro}>
-                      {current?.verified && current.email ? (
-                        <Text style={styles.currentText}>지금 인증한 메일: {current.email}</Text>
-                      ) : null}
                       <Text style={styles.introText}>
                         홍익대 학생인지 학교 메일로 확인해요. 커뮤니티에서 글·댓글을 쓰려면 필요해요.
                       </Text>
                       <Text style={styles.introText}>
-                        메일 주소는 코드를 보내는 데만 쓰고 저장하지 않아요. 같은 메일로 다른 계정이 인증해 두었다면 그 계정의 인증은
-                        풀려요.
+                        한 학교 메일은 한 계정에만 인증할 수 있고, 인증하면 이 계정에 묶여 바꿀 수 없어요(@g.hongik.ac.kr 과
+                        @mail.hongik.ac.kr 은 아이디가 같으면 같은 메일로 봐요). 메일 주소는 코드를 보내는 데만 쓰고 저장하지 않아요.
                       </Text>
                     </View>
 
@@ -159,7 +166,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   body: { paddingHorizontal: SPACING.lg, paddingVertical: 20 },
   intro: { gap: 8, marginBottom: 22, padding: 14, borderRadius: RADIUS.md, backgroundColor: COLORS.fill },
-  currentText: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textPrimary },
   introText: { fontFamily: FONTS.regular, fontSize: 13, lineHeight: 19, color: COLORS.textSecondary },
   domainRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
   emailRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
