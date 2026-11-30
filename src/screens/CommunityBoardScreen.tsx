@@ -6,23 +6,36 @@ import { COLORS } from '../constants/colors'
 import { layoutStyles } from '../constants/layout'
 import { findCommunityBoard } from '../constants/communityBoards'
 import ScreenHeader from '../components/common/ScreenHeader'
-import EmptyState from '../components/common/EmptyState'
+import IconButton from '../components/common/IconButton'
 import StudentOnlyGate from '../components/community/StudentOnlyGate'
+import BoardPostList from '../components/community/BoardPostList'
+import { useSchoolVerificationStatus } from '../hooks/auth/useSchoolVerificationStatus'
 
 type Props = NativeStackScreenProps<CommunityStackParamList, 'CommunityBoard'>
 
-/** 게시판 하나. 학생 전용이면 StudentOnlyGate 로 감싼다. 글 목록·글쓰기는 서버 posts API 를 만든 뒤 채운다. */
+/** 게시판 하나: 학생 전용이라 StudentOnlyGate 를 지나야 글 목록이 보인다. 머리 오른쪽 연필 = 글쓰기(인증한 사람에게만). */
 export default function CommunityBoardScreen({ navigation, route }: Props) {
   const board = findCommunityBoard(route.params.boardId)
-  const content = (
-    <EmptyState icon={board.icon} message="아직 글이 없어요" description="글 목록과 글쓰기는 곧 열려요." />
-  )
+  const verified = useSchoolVerificationStatus().status?.verified === true
+  const write = () => navigation.navigate('CommunityWrite', { boardId: board.id })
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScreenHeader title={board.name} onBack={() => navigation.goBack()} card style={layoutStyles.readable} />
+      <ScreenHeader
+        title={board.name}
+        onBack={() => navigation.goBack()}
+        card
+        style={layoutStyles.readable}
+        right={verified ? <IconButton icon="create-outline" onPress={write} accessibilityLabel="글쓰기" color={COLORS.primary} /> : undefined}
+      />
       <View style={[styles.body, layoutStyles.readable]}>
-        {board.studentOnly ? <StudentOnlyGate boardName={board.name}>{content}</StudentOnlyGate> : content}
+        <StudentOnlyGate boardName={board.name}>
+          <BoardPostList
+            board={board}
+            onWrite={write}
+            onOpenPost={(post) => navigation.navigate('CommunityPost', { boardId: board.id, postId: post.id })}
+          />
+        </StudentOnlyGate>
       </View>
     </SafeAreaView>
   )

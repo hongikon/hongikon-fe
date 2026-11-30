@@ -10,8 +10,8 @@ import { useModerationMenu } from '../../../hooks/map/report/useModerationMenu'
 export interface ModerationMenuProps {
   visible: boolean
   onClose: () => void
-  /** '제보' | '댓글' — 문구에 쓴다. */
-  target: '제보' | '댓글'
+  /** '제보' | '댓글' | '글'(게시판 글) — 문구에 쓴다. */
+  target: '제보' | '댓글' | '글'
   /** 작성자 숨기기(기기에만 저장, 게스트도 가능). authorKey 가 없으면(구서버) 메뉴에서 뺀다. */
   canHide: boolean
   onHide: () => void
@@ -48,7 +48,7 @@ export default function ModerationMenu({
                 <MenuRow
                   icon="eye-off-outline"
                   label="이 사용자 숨기기"
-                  hint="이 사람의 제보와 댓글이 이 기기에서 보이지 않아요"
+                  hint="이 사람의 글과 댓글이 이 기기에서 보이지 않아요"
                   onPress={() => {
                     onClose()
                     onHide()
@@ -58,7 +58,7 @@ export default function ModerationMenu({
               <MenuRow
                 icon="flag-outline"
                 label={flagged ? '신고 접수됨' : '신고하기'}
-                hint={flagged ? '운영진이 확인하고 있어요' : `부적절한 ${target === '댓글' ? '댓글을' : '제보를'} 운영진에게 알려요`}
+                hint={flagged ? '운영진이 확인하고 있어요' : `부적절한 ${target === '제보' ? '제보를' : `${target}을`} 운영진에게 알려요`}
                 danger={!flagged}
                 disabled={flagged}
                 onPress={() => {

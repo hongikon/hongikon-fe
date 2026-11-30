@@ -1,0 +1,56 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { countComments, formatPostTime, withoutHiddenComments } from '../../src/utils/community/posts'
+import type { PostComment } from '../../src/apis/communityPosts'
+
+const NOW = Date.parse('2026-12-01T03:00:00Z') // 한국 12월 1일 정오
+
+test('formatPostTime: 일주일 안은 상대 시각', () => {
+  assert.equal(formatPostTime('2026-12-01T02:59:40', NOW), '방금 전')
+  assert.equal(formatPostTime('2026-12-01T02:48:00', NOW), '12분 전')
+  assert.equal(formatPostTime('2026-11-30T23:00:00', NOW), '4시간 전')
+  assert.equal(formatPostTime('2026-11-28T03:00:00', NOW), '3일 전')
+})
+
+test('formatPostTime: 오래된 글은 한국 날짜, 다른 해는 연도까지', () => {
+  // UTC 11-02 16:00 = 한국 11-03 01:00
+  assert.equal(formatPostTime('2026-11-02T16:00:00', NOW), '11월 3일')
+  assert.equal(formatPostTime('2025-03-04T01:00:00', NOW), '25.03.04')
+  assert.equal(formatPostTime('not-a-date', NOW), '')
+})
+
+const comment = (over: Partial<PostComment>): PostComment => ({
+  id: 1,
+  parentId: null,
+  content: '내용',
+  placeholder: null,
+  authorName: '이름',
+  authorOfficial: false,
+  authorKey: null,
+  isMine: false,
+  byPostAuthor: false,
+  createdAt: '2026-12-01T00:00:00',
+  flaggedByMe: false,
+  replies: [],
+  ...over,
+})
+
+test('withoutHiddenComments: 숨긴 사람의 댓글과 그 아래 답글을 빼고, 익명은 남긴다', () => {
+  const list = [
+    comment({ id: 1, authorKey: 'bad', replies: [comment({ id: 2, parentId: 1, replies: null })] }),
+    comment({ id: 3, authorKey: null, authorName: '익명1', replies: [comment({ id: 4, parentId: 3, authorKey: 'bad', replies: null })] }),
+  ]
+  const result = withoutHiddenComments(list, new Set(['bad']))
+  assert.deepEqual(result.map((c) => c.id), [3])
+  assert.deepEqual(result[0].replies?.map((r) => r.id), [])
+  assert.equal(withoutHiddenComments(list, new Set()), list)
+})
+
+test('countComments: 자리 표시는 빼고 답글은 센다', () => {
+  const list = [
+    comment({ id: 1, placeholder: 'DELETED', content: null, replies: [comment({ id: 2, replies: null })] }),
+    comment({ id: 3, replies: [] }),
+  ]
+  assert.equal(countComments(list), 2)
+})

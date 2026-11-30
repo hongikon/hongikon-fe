@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import type { NavigatorScreenParams } from '@react-navigation/native'
+import { getFocusedRouteNameFromRoute, type NavigatorScreenParams } from '@react-navigation/native'
 import { COLORS } from '../constants/colors'
 import { RADIUS } from '../constants/spacing'
 import { FONTS } from '../constants/typography'
@@ -46,6 +46,9 @@ export type MainTabParamList = {
 }
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
+
+/** 커뮤니티 탭에서 탭 바 없이 화면 전체를 쓰는 화면. */
+const COMMUNITY_FULL_SCREENS = new Set(['CommunityPost', 'CommunityWrite'])
 
 
 export default function TabNavigator() {
@@ -93,12 +96,16 @@ export default function TabNavigator() {
       <Tab.Screen
         name="Community"
         component={CommunityStackNavigator}
-        options={{
+        options={({ route }) => ({
           tabBarLabel: '커뮤니티',
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
           ),
-        }}
+          // 글 상세(아래 댓글 입력줄)·글쓰기에서는 떠 있는 탭 바를 숨긴다 — 입력줄·키보드와 겹치지 않게.
+          tabBarStyle: COMMUNITY_FULL_SCREENS.has(getFocusedRouteNameFromRoute(route) ?? '')
+            ? { display: 'none' }
+            : TAB_BAR_BASE_STYLE,
+        })}
       />
       <Tab.Screen
         name="Ask"
