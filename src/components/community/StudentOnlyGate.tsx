@@ -26,7 +26,8 @@ export default function StudentOnlyGate({ boardName, children }: Props) {
   const school = useSchoolVerificationStatus()
   const [modalVisible, setModalVisible] = useState(false)
 
-  if (school.status?.verified) return <>{children}</>
+  // 입구에서 방금 인증했으면 인증 창의 완료 화면을 닫을 때까지 창을 남겨 두고, 닫으면 게시판을 보인다.
+  if (school.status?.verified && !modalVisible) return <>{children}</>
 
   const title = '홍익대 학생만 쓸 수 있는 게시판이에요'
 
