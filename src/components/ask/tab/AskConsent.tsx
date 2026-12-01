@@ -28,8 +28,10 @@ export default function AskConsent({ topInset, onAccept }: { topInset: number; o
           <View style={styles.card}>
             <Text style={styles.cardTitle}>시작하기 전에 확인해 주세요</Text>
             <Bullet text="학교 홈페이지 안내와 공지를 근거로 AI가 답해요. 시험 중인 기능이라 틀릴 수 있으니, 중요한 일정·조건은 답 아래 원문 링크나 담당 부서로 꼭 확인해 주세요." />
+            <Bullet text="학교 홈페이지 안내·공지, 학식, 지도 정보 같은 공개된 정보만 찾아봐요. 내 제보·문의·계정 정보나 위치는 보지 않아요." />
             <Bullet text="답을 쓰기 위해 질문과 직전 대화가 Anthropic(미국)의 AI 서버로 암호화되어 전송돼요." />
-            <Bullet text="서비스 개선을 위해 질문·답·'해결됐나요' 응답(과 고른 이유)을 1년 동안 보관해요. 계정과 연결하지 않고, 학번·전화번호·이메일 형태는 가려서 저장해요." />
+            <Bullet text="서비스 개선을 위해 질문·답·'해결됐나요' 응답(과 고른 이유)을 1년 동안 보관하고, 운영진이 이 기록을 분석할 때도 Anthropic(미국)의 AI 도구를 써요. 계정과 연결하지 않고, 학번·전화번호·이메일 형태는 가려서 저장해요." />
+            <Bullet text="답이 해결되지 않아 운영진에게 문의를 보내면, 그 문의와 함께 이 대화를 확인해요." />
             <Bullet text="학번·연락처 같은 개인정보는 질문에 적지 말아 주세요." />
             <Bullet text="동의하지 않아도 다른 기능은 그대로 쓸 수 있어요." />
           </View>

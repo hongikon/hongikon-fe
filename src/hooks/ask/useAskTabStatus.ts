@@ -4,7 +4,8 @@ import { useFocusEffect } from '@react-navigation/native'
 import { getAskStatus, type AskStatus } from '../../apis/ask'
 
 /** 처음 쓸 때 받는 동의(국외 이전·대화 기록). 문구가 바뀌면 판을 올려 다시 묻는다. */
-const CONSENT_KEY = 'ask.consent.v1'
+// v2(12-08 처리방침): 조회 범위, 운영진 AI 도구 분석, 운영진 문의와의 연결을 더해 다시 묻는다.
+const CONSENT_KEY = 'ask.consent.v2'
 
 /** 물어보기 첫 사용 동의. null 이면 아직 읽는 중. accept 는 저장까지 한다(저장 실패는 무시 — 다음에 다시 묻는다). */
 export function useAskConsent() {
