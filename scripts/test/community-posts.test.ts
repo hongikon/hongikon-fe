@@ -54,3 +54,8 @@ test('countComments: 자리 표시는 빼고 답글은 센다', () => {
   ]
   assert.equal(countComments(list), 2)
 })
+
+test('POST_MODERATED 알림은 커뮤니티 탭을 연다', async () => {
+  const { notificationTarget } = await import('../../src/utils/settings/notificationRouting')
+  assert.deepEqual(notificationTarget({ type: 'POST_MODERATED', postId: 3, status: 'HIDDEN' }), { kind: 'community' })
+})

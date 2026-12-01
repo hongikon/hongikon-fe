@@ -213,10 +213,44 @@ export interface AdminUserPriorHistory {
   violationReportCount: number
 }
 
+/**
+ * 신고된 게시판 글·댓글 한 줄(`GET /admin/community/flagged`, 서버 `AdminFlaggedPostItem`). 글과 댓글을 kind 로 가른다.
+ * 운영진은 익명이어도 실제 작성자(표시 이름·회원 번호)를 본다. 신고자는 없다.
+ */
+export interface AdminFlaggedCommunityItem {
+  kind: 'POST' | 'COMMENT'
+  /** 글이면 글 id, 댓글이면 댓글 id */
+  id: number
+  postId: number
+  parentId: number | null
+  board: string
+  postTitle: string
+  /** 글 본문 또는 댓글 내용 */
+  content: string
+  status: AdminCommentStatus
+  anonymous: boolean
+  authorId: number
+  authorDisplayName: string
+  authorMemberCode: string | null
+  flagCount: number
+  flagReasons: Partial<Record<FlagReason, number>>
+  /** 마지막 검토 뒤 신고 수. 처리 직후 응답은 0 */
+  pendingFlagCount: number
+  createdAt: string
+  reviewedAt: string | null
+  lastFlaggedAt: string | null
+}
+
+export interface AdminFlaggedCommunityList {
+  items: AdminFlaggedCommunityItem[]
+  total: number
+}
+
 export type AdminSection =
   | 'dashboard'
   | 'reports'
   | 'comments'
+  | 'community'
   | 'users'
   | 'feedback'
   | 'askFeedback'

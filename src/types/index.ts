@@ -585,6 +585,11 @@ export type PushNotificationData =
    * 탭하면 지도에서 그 제보 시트를 연다.
    */
   | { type: 'COMMENT_MODERATED'; reportId: number; commentId?: number; status?: 'HIDDEN' | 'DELETED' }
+  /**
+   * 내 게시판 글·댓글이 운영 정책에 따라 숨겨지거나 삭제됨(서버 PostModerationPushDispatcher) — 사유·이의 제기 안내는 본문에.
+   * 탭하면 커뮤니티 탭을 연다.
+   */
+  | { type: 'POST_MODERATED'; postId: number; commentId?: number; status?: 'HIDDEN' | 'DELETED' }
   /** 내 계정 이용 제한·해제(`AccountStatusPushDispatcher`). 사유는 알림 본문에 있다. 탭하면 설정(정지 안내)을 연다. */
   | { type: 'ACCOUNT_SUSPENDED' }
   | { type: 'ACCOUNT_UNSUSPENDED' }

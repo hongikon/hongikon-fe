@@ -23,6 +23,8 @@ import type {
   AdminCommentStatus,
   AdminFeedback,
   AdminFlaggedCommentList,
+  AdminFlaggedCommunityItem,
+  AdminFlaggedCommunityList,
   AdminLoginName,
   AdminUser,
   AdminUserList,
@@ -315,6 +317,32 @@ export async function fetchFlaggedComments(signal?: AbortSignal): Promise<AdminF
 /** 댓글 관리 API 가 서버에 없는지(배포 전 404·405). 서버가 직접 준 "없는 제보" 404 는 문구가 있어 구별된다. */
 export function isAdminCommentsMissing(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 405 || (error.status === 404 && !error.serverMessage))
+}
+
+// ── 게시판(커뮤니티) 신고 검토 ─────────────────────────────────────────
+
+/** 신고된 게시판 글·댓글(최근 신고 순 최대 200건). 이 기능 전 서버면 404·405 — `isAdminCommentsMissing` 으로 가른다. */
+export async function fetchFlaggedCommunity(signal?: AbortSignal): Promise<AdminFlaggedCommunityList> {
+  const response = await adminRequest<AdminFlaggedCommunityList>('/admin/community/flagged', { signal })
+  return { items: response?.items ?? [], total: response?.total ?? response?.items?.length ?? 0 }
+}
+
+/**
+ * 게시판 글·댓글 숨김·삭제·다시 공개(VISIBLE 은 공개 중이면 검토 완료·유지). 응답은 바뀐 항목.
+ * reason(선택, 200자)은 숨김·삭제 때 작성자 알림에 실린다(이용약관 제10조).
+ */
+export function updateCommunityStatus(
+  kind: AdminFlaggedCommunityItem['kind'],
+  id: number,
+  status: AdminCommentStatus,
+  reason?: string,
+): Promise<AdminFlaggedCommunityItem> {
+  const trimmed = reason?.trim()
+  return adminRequest<AdminFlaggedCommunityItem>(`/admin/community/${kind === 'POST' ? 'posts' : 'comments'}/${id}`, {
+    method: 'PATCH',
+    body: trimmed ? { status, reason: trimmed } : { status },
+    retries: 0,
+  })
 }
 
 // ── 회원(이용 정지) ───────────────────────────────────────────────────

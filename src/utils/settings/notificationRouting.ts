@@ -17,6 +17,8 @@ export type NotificationTarget =
   | { kind: 'myReports'; reportId: number | null }
   | { kind: 'admin'; intent: AdminIntent }
   | { kind: 'settings' }
+  /** 커뮤니티 탭(게시판 목록). 숨겨진 글은 열 수 없어 게시판 목록까지만 간다. */
+  | { kind: 'community' }
   | { kind: 'none' }
 
 const ADMIN_TYPES: ReadonlySet<string> = new Set([
@@ -120,6 +122,9 @@ export function notificationTarget(data: Partial<PushNotificationData> | null | 
     case 'ACCOUNT_SUSPENDED':
     case 'ACCOUNT_UNSUSPENDED':
       return { kind: 'settings' }
+    // 내 게시판 글·댓글이 운영 정책으로 숨겨지거나 삭제됨 — 사유는 알림 본문에 있다. 숨긴 글은 열 수 없어 커뮤니티 탭만 연다.
+    case 'POST_MODERATED':
+      return { kind: 'community' }
     default:
       // 모르는 type(앞으로 생길 알림)은 앱을 기본 화면으로만 연다.
       return { kind: 'map', focusReportId: null }

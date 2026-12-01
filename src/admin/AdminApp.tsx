@@ -8,6 +8,7 @@ import ForbiddenScreen from './screens/ForbiddenScreen'
 import DashboardScreen from './screens/DashboardScreen'
 import ReportsScreen from './screens/ReportsScreen'
 import FlaggedCommentsScreen from './screens/FlaggedCommentsScreen'
+import FlaggedCommunityScreen from './screens/FlaggedCommunityScreen'
 import FeedbackScreen from './screens/FeedbackScreen'
 import AskFeedbackScreen from './screens/AskFeedbackScreen'
 import UsersScreen from './screens/UsersScreen'
@@ -44,6 +45,7 @@ export default function AdminApp() {
   let content
   if (section === 'reports') content = <ReportsScreen onChanged={refreshOverview} overview={overview} />
   else if (section === 'comments') content = <FlaggedCommentsScreen onChanged={refreshOverview} overview={overview} />
+  else if (section === 'community') content = <FlaggedCommunityScreen />
   else if (section === 'users') content = <UsersScreen />
   else if (section === 'feedback') content = <FeedbackScreen onChanged={refreshOverview} overview={overview} />
   else if (section === 'askFeedback') content = <AskFeedbackScreen />
