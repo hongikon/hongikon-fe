@@ -460,15 +460,20 @@ export function useMapScreen() {
   })();
   const routePinKey = routePinSide ? `${routePinSide}|${fromMyLocation ? 'me' : fromBuilding?.id ?? ''}|${toBuilding?.id ?? ''}` : null;
   const dismissedRoutePinRef = useRef<string | null>(null);
+  // 이 자동 핀이 띄운 고르기인지. 둘 다 정해지면 자동으로 띄운 핀만 거둔다 — 사용자가 '지도에서 핀으로 고르기'로
+  // 직접 연 핀(출발·도착을 다 정한 뒤 도착을 바꾸려 할 때)까지 거두면 핀이 켜지자마자 꺼졌다(12-01 사용자).
+  const autoRoutePinRef = useRef(false);
   const routePinPicking = picker.picking && isRoutePurpose(picker.purpose);
   const floorDialOpen = route.floorDial !== null;
   useEffect(() => {
     if (!routePinKey) {
-      if (routePinPicking) picker.stop();
+      if (routePinPicking && autoRoutePinRef.current) picker.stop();
+      if (!routePinPicking) autoRoutePinRef.current = false;
       return;
     }
     if (showRoute || floorDialOpen || picker.picking) return;
     if (dismissedRoutePinRef.current === routePinKey) return;
+    autoRoutePinRef.current = true;
     picker.start(routePinSide === 'from' ? 'routeFrom' : 'routeTo');
     // picker.start·stop 은 바뀌지 않는 함수다. 핀을 띄울지는 아래 값들로만 정한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -502,6 +507,7 @@ export function useMapScreen() {
   /** 도착 검색 창의 "지도에서 핀으로 고르기". 검색 창을 닫고 화면 가운데 핀으로 도착 건물을 고르게 한다. */
   const handlePickRouteDestinationOnMap = useCallback(() => {
     closeRouteSearch();
+    autoRoutePinRef.current = false;
     picker.start("routeTo");
   }, [closeRouteSearch, picker.start]);
 
