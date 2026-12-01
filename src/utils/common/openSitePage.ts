@@ -18,3 +18,16 @@ export function openSitePage(path: string): void {
   }
   WebBrowser.openBrowserAsync(SITE_ORIGIN + path).catch(() => {})
 }
+
+/**
+ * 개인정보 처리방침을 연다. 앱은 hongikon.com/privacy/ 를 인앱 브라우저로 연다 — 처리방침이 바뀌면 웹 배포(main)만으로
+ * 앱 사용자도 바로 새 판을 본다(OTA 를 기다리지 않는다, 12-01). 웹판은 같은 배포라 묶인 원문이 늘 최신이고,
+ * 가입 도중 페이지를 떠나면 흐름이 끊기므로 앱 안 창(showInApp)으로 보여 준다.
+ */
+export function openPrivacyPolicy(showInApp: () => void): void {
+  if (Platform.OS === 'web') {
+    showInApp()
+    return
+  }
+  openSitePage('/privacy/')
+}
