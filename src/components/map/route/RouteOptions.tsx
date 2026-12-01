@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../../constants/colors";
 import { RADIUS } from "../../../constants/spacing";
@@ -29,10 +29,14 @@ function RouteOptions({
   onSelect,
   onClose,
 }: RouteOptionsProps) {
-  const { width, setWidth, scrollRef, texts, page, handleScroll } = useRouteOptions({ routes, selectedIndex, onSelect })
+  const { width, setWidth, scrollRef, texts, page, handleScroll, dragHandlers } = useRouteOptions({ routes, selectedIndex, onSelect })
 
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={routes.length > 1 ? styles.draggable : undefined}
+      {...dragHandlers}
+    >
       {width > 0 ? (
         <ScrollView
           ref={scrollRef}
@@ -157,6 +161,8 @@ function RouteOptions({
 }
 
 const styles = StyleSheet.create({
+  // 웹에서 끌어 넘기는 동안 글자가 드래그 선택되지 않게, 끌 수 있다는 손 모양 커서.
+  draggable: Platform.OS === 'web' ? ({ userSelect: 'none', cursor: 'grab' } as object) : {},
   // 그림자가 잘리지 않게 위아래로 조금 띄운다(ScrollView 는 넘친 그림자를 자른다).
   // 카드 높이가 달라도 아래쪽에 붙게(지도 아래 기준선에 맞춤).
   track: { paddingTop: 2, paddingBottom: 10, alignItems: "flex-end" },
