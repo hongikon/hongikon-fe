@@ -10,6 +10,7 @@ import Button from '../components/common/Button'
 import TermsModal from '../components/settings/TermsModal'
 import DemoLoginModal from '../components/auth/DemoLoginModal'
 import PrivacyModal from '../components/settings/PrivacyModal'
+import { openPrivacyPolicy } from '../utils/common/openSitePage'
 import SignupConsentSheet from '../components/auth/SignupConsentSheet'
 import { useWelcomeScreen } from '../hooks/auth/useWelcomeScreen'
 
@@ -128,7 +129,7 @@ export default function WelcomeScreen() {
           {'  ·  '}
           <Text
             style={[styles.legalLink, styles.legalLinkStrong]}
-            onPress={() => setLegalModal('privacy')}
+            onPress={() => openPrivacyPolicy(() => setLegalModal('privacy'))}
             accessibilityRole="link"
             suppressHighlighting
           >

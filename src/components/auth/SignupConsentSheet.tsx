@@ -7,6 +7,7 @@ import Button from '../common/Button'
 import IconButton from '../common/IconButton'
 import TermsModal from '../settings/TermsModal'
 import PrivacyModal from '../settings/PrivacyModal'
+import { openPrivacyPolicy } from '../../utils/common/openSitePage'
 import ConsentCheckRow from './consent/ConsentCheckRow'
 import PrivacyProcessingNotice from './consent/PrivacyProcessingNotice'
 import { useSignupConsentSheet } from '../../hooks/auth/useSignupConsentSheet'
@@ -68,7 +69,7 @@ export default function SignupConsentSheet({ visible, provider, onAgree, onClose
               label="개인정보 처리방침을 확인했어요"
               checked={checked.privacy}
               onPress={() => toggle('privacy')}
-              onView={() => setLegal('privacy')}
+              onView={() => openPrivacyPolicy(() => setLegal('privacy'))}
               viewLabel="개인정보 처리방침 보기"
             />
             <PrivacyProcessingNotice provider={provider} />
