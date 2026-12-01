@@ -193,5 +193,13 @@
   {"q": "컴공 멀미실", "expect": "ce-multimedia-room"},
   {"q": "멀티실 위치", "expect": "ce-multimedia-room"},
   {"q": "컴공 멀티미디어실", "expect": "ce-multimedia-room"},
-  {"q": "멀티미디어실 어디야", "expect": "ce-multimedia-room"}
+  {"q": "멀티미디어실 어디야", "expect": "ce-multimedia-room"},
+  {"q": "컴공 공결 신청 어떻게 해", "expect": "dept-attendance-ce"},
+  {"q": "컴퓨터공학과 출석인정 증빙서류", "expect": "dept-attendance-ce"},
+  {"q": "컴공 수업공결 처방전 돼?", "expect": "dept-attendance-ce"},
+  {"q": "공결 신청", "expect": "attendance"},
+  {"q": "컴공 기자재 대여", "expect": "ce-multimedia-room"},
+  {"q": "그레이더 문의 어디로 해", "expect": "ce-multimedia-room"},
+  {"q": "컴공 졸프 경비 지원", "expect": "ce-multimedia-room"},
+  {"q": "컴공 과사 전화번호", "expect": "dept-office-ce"}
 ]
