@@ -93,7 +93,8 @@ export function useMapLayout(options: LayoutOptions) {
    * 아래 탭 막대와 위 검색바·칩을 숨긴다. 그 자리를 출발·도착 막대(오른쪽 위 X 로 끝내기)와 아래 경로 카드가 쓴다.
    */
   const routeMode = !pickingLocation && (fromBuilding !== null || fromMyLocation || toBuilding !== null)
-  const tabBarHidden = sheetOpen || routeMode
+  // 지도에서 위치(핀)를 고르는 동안에도 숨긴다(12-01 사용자) — 고르기 카드와 핀에 집중하게, 탭바가 카드 아래를 가렸다.
+  const tabBarHidden = sheetOpen || routeMode || pickingLocation
   // 화면을 그리기 전에(useLayoutEffect) 탭바를 바꾼다. useEffect 면 시트와 탭바가 한 프레임 겹쳐 보여 반짝였다.
   useLayoutEffect(() => {
     navigation.setOptions({ tabBarStyle: tabBarHidden ? MAP_TAB_BAR_HIDDEN_STYLE : MAP_TAB_BAR_STYLE })
