@@ -7,5 +7,9 @@
   {"q": "주세원 누구야", "expect": "about-sewon"},
   {"q": "주세원", "expect": "about-sewon"},
   {"q": "이관진이 누구야", "expect": "about-gwanjin"},
-  {"q": "이관진", "expect": "about-gwanjin"}
+  {"q": "이관진", "expect": "about-gwanjin"},
+{"q": "홍대맛집", "expect": "food-picks"},
+{"q": "학교 근처 맛집 추천해줘", "expect": "food-picks"},
+{"q": "너 ai야?", "expect": "about-team"},
+{"q": "이거 사람이 답하는 거야? 사람이야?", "expect": "about-team"}
 ]
