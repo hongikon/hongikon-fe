@@ -16,15 +16,20 @@ export interface CommunityBoard {
 }
 
 export const COMMUNITY_BOARDS: readonly CommunityBoard[] = [
-  { id: 'campus', name: '캠퍼스', description: '행사·전시·팝업 제보 모음, 지도에서 보기', icon: 'location-outline', studentOnly: false },
-  { id: 'info', name: '정보', description: '학교생활에 도움 되는 정보', icon: 'information-circle-outline', studentOnly: true },
-  { id: 'free', name: '자유', description: '무엇이든 이야기해요', icon: 'chatbubbles-outline', studentOnly: true },
-  { id: 'question', name: '질문', description: '궁금한 것을 물어봐요', icon: 'help-circle-outline', studentOnly: true },
-  { id: 'market', name: '장터', description: '교재·미술 재료 팝니다·삽니다·나눔', icon: 'pricetags-outline', studentOnly: true },
-  { id: 'recruit', name: '모집', description: '팀플·공모전·스터디·동아리', icon: 'people-outline', studentOnly: true },
-  { id: 'lost', name: '분실물', description: '잃어버렸어요·주웠어요', icon: 'search-outline', studentOnly: true },
-  { id: 'works', name: '작업', description: '작업·작품 보여 주고 크리틱 받기', icon: 'color-palette-outline', studentOnly: true },
+  { id: 'campus', name: '캠퍼스', description: '지금 캠퍼스 소식', icon: 'map-outline', studentOnly: false },
+  { id: 'info', name: '정보', description: '꿀팁 나눔', icon: 'bulb-outline', studentOnly: true },
+  { id: 'free', name: '자유', description: '아무 얘기', icon: 'chatbubbles-outline', studentOnly: true },
+  { id: 'question', name: '질문', description: '물어봐요', icon: 'help-circle-outline', studentOnly: true },
+  { id: 'market', name: '장터', description: '사고팔기', icon: 'pricetags-outline', studentOnly: true },
+  { id: 'recruit', name: '모집', description: '팀원 구해요', icon: 'people-outline', studentOnly: true },
+  { id: 'lost', name: '분실물', description: '찾아요·주웠어요', icon: 'search-outline', studentOnly: true },
+  { id: 'works', name: '작업', description: '작품 자랑', icon: 'color-palette-outline', studentOnly: true },
 ]
+
+/** 서버 PostBoard 이름('FREE') → 앱 게시판. 모르는 값이면 null. */
+export function boardFromApi(name: string): CommunityBoard | null {
+  return COMMUNITY_BOARDS.find((board) => board.id === name.toLowerCase()) ?? null
+}
 
 export function findCommunityBoard(id: CommunityBoardId): CommunityBoard {
   return COMMUNITY_BOARDS.find((board) => board.id === id) ?? COMMUNITY_BOARDS[1]

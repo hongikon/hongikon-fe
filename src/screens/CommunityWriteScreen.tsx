@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -6,7 +7,8 @@ import { COLORS } from '../constants/colors'
 import { layoutStyles } from '../constants/layout'
 import { RADIUS, SPACING } from '../constants/spacing'
 import { FONTS, TYPE } from '../constants/typography'
-import { findCommunityBoard, type CommunityBoardId } from '../constants/communityBoards'
+import { COMMUNITY_BOARDS, findCommunityBoard, type CommunityBoardId } from '../constants/communityBoards'
+import Chip from '../components/common/Chip'
 import ScreenHeader from '../components/common/ScreenHeader'
 import TextField from '../components/common/TextField'
 import Button from '../components/common/Button'
@@ -25,18 +27,21 @@ const BOARD_NOTES: Partial<Record<CommunityBoardId, string>> = {
 
 /** 글쓰기·내 글 고치기. 새 글은 올린 뒤 그 글로, 고친 글은 상세로 돌아간다. */
 export default function CommunityWriteScreen({ navigation, route }: Props) {
-  const board = findCommunityBoard(route.params.boardId)
+  // 게시판 안에서 쓰면 그 게시판, 첫 화면 글쓰기 버튼이면 위에서 고른다.
+  const [boardId, setBoardId] = useState<CommunityBoardId | null>(route.params.boardId ?? null)
+  const board = boardId ? findCommunityBoard(boardId) : null
+  const pickBoard = !route.params.boardId && route.params.postId === undefined
   const w = usePostWrite({
-    board: board.id,
+    board: boardId,
     postId: route.params.postId,
     onDone: (post) =>
-      w.editing ? navigation.goBack() : navigation.replace('CommunityPost', { boardId: board.id, postId: post.id }),
+      w.editing || !boardId ? navigation.goBack() : navigation.replace('CommunityPost', { boardId, postId: post.id }),
   })
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScreenHeader
-        title={w.editing ? '글 고치기' : `${board.name} 글쓰기`}
+        title={w.editing ? '글 고치기' : board && !pickBoard ? `${board.name} 글쓰기` : '글쓰기'}
         onBack={() => navigation.goBack()}
         backIcon="close"
         card
@@ -49,6 +54,13 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
       ) : (
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={[styles.body, layoutStyles.readable]} keyboardShouldPersistTaps="handled">
+            {pickBoard ? (
+              <View style={styles.boardPicker} accessibilityRole="radiogroup" accessibilityLabel="게시판 고르기">
+                {COMMUNITY_BOARDS.filter((b) => b.studentOnly).map((b) => (
+                  <Chip key={b.id} label={b.name} icon={b.icon} role="radio" selected={boardId === b.id} onPress={() => setBoardId(b.id)} />
+                ))}
+              </View>
+            ) : null}
             <TextField
               placeholder="제목"
               value={w.title}
@@ -79,7 +91,7 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
               </View>
             ) : null}
             <View style={styles.note}>
-              {BOARD_NOTES[board.id] ? <Text style={styles.noteText}>{BOARD_NOTES[board.id]}</Text> : null}
+              {board && BOARD_NOTES[board.id] ? <Text style={styles.noteText}>{BOARD_NOTES[board.id]}</Text> : null}
               <Text style={styles.noteText}>
                 링크·연락처·욕설은 올릴 수 없고, 다른 사람의 개인정보나 비방은 신고되면 숨겨져요.
               </Text>
@@ -107,6 +119,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   body: { padding: SPACING.lg, gap: SPACING.sm },
+  boardPicker: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginBottom: SPACING.xs },
   title: { fontFamily: FONTS.semibold },
   counter: { ...TYPE.caption, color: COLORS.textTertiary, textAlign: 'right' },
   toggleRow: {

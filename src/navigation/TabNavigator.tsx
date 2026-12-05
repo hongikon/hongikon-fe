@@ -48,7 +48,7 @@ export type MainTabParamList = {
 const Tab = createBottomTabNavigator<MainTabParamList>()
 
 /** 커뮤니티 탭에서 탭 바 없이 화면 전체를 쓰는 화면. */
-const COMMUNITY_FULL_SCREENS = new Set(['CommunityPost', 'CommunityWrite'])
+const COMMUNITY_FULL_SCREENS = new Set(['CommunityPost', 'CommunityWrite', 'CommunitySearch'])
 
 
 export default function TabNavigator() {
@@ -84,16 +84,6 @@ export default function TabNavigator() {
         }}
       />
       <Tab.Screen
-        name="News"
-        component={NewsStackNavigator}
-        options={{
-          tabBarLabel: '소식',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'newspaper' : 'newspaper-outline'} size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
         name="Community"
         component={CommunityStackNavigator}
         options={({ route }) => ({
@@ -106,6 +96,16 @@ export default function TabNavigator() {
             ? { display: 'none' }
             : TAB_BAR_BASE_STYLE,
         })}
+      />
+      <Tab.Screen
+        name="News"
+        component={NewsStackNavigator}
+        options={{
+          tabBarLabel: '소식',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'newspaper' : 'newspaper-outline'} size={size} color={color} />
+          ),
+        }}
       />
       <Tab.Screen
         name="Ask"

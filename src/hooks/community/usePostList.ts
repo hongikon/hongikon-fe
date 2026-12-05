@@ -27,7 +27,7 @@ export function usePostList(board: CommunityBoardId) {
     const gen = ++genRef.current
     setRefreshing(true)
     try {
-      const page = await listPosts(board, null, accessToken)
+      const page = await listPosts({ board }, accessToken)
       if (gen !== genRef.current) return
       setItems(page.items)
       setNextCursor(page.nextCursor)
@@ -48,7 +48,7 @@ export function usePostList(board: CommunityBoardId) {
     const gen = genRef.current
     setLoadingMore(true)
     try {
-      const page = await listPosts(board, nextCursor, accessToken)
+      const page = await listPosts({ board, cursor: nextCursor }, accessToken)
       if (gen !== genRef.current) return
       setItems((prev) => {
         const seen = new Set(prev.map((p) => p.id))

@@ -59,3 +59,28 @@ test('POST_MODERATED 알림은 커뮤니티 탭을 연다', async () => {
   const { notificationTarget } = await import('../../src/utils/settings/notificationRouting')
   assert.deepEqual(notificationTarget({ type: 'POST_MODERATED', postId: 3, status: 'HIDDEN' }), { kind: 'community' })
 })
+
+test('formatLiveRemaining: 분·시간·날짜', async () => {
+  const { formatLiveRemaining } = await import('../../src/utils/community/home')
+  const now = Date.parse('2026-12-05T03:00:00Z')
+  assert.equal(formatLiveRemaining('2026-12-05T03:40:00', now), '40분 남음')
+  assert.equal(formatLiveRemaining('2026-12-05T05:30:00', now), '2시간 남음')
+  assert.equal(formatLiveRemaining('2026-12-07T10:00:00', now), '12월 7일까지')
+  assert.equal(formatLiveRemaining('2026-12-05T02:00:00', now), '')
+})
+
+test('highlightParts: 대소문자 무시, 여러 번', async () => {
+  const { highlightParts } = await import('../../src/utils/community/home')
+  assert.deepEqual(highlightParts('Adobe 라이선스 adobe', 'ADOBE'), [
+    { text: 'Adobe', hit: true },
+    { text: ' 라이선스 ', hit: false },
+    { text: 'adobe', hit: true },
+  ])
+  assert.deepEqual(highlightParts('글', ' '), [{ text: '글', hit: false }])
+})
+
+test('pushRecentSearch: 맨 앞으로, 중복 없이, 최대 개수', async () => {
+  const { pushRecentSearch } = await import('../../src/utils/community/home')
+  assert.deepEqual(pushRecentSearch(['a', 'b', 'c'], 'b', 3), ['b', 'a', 'c'])
+  assert.deepEqual(pushRecentSearch(['a', 'b', 'c'], 'd', 3), ['d', 'a', 'b'])
+})

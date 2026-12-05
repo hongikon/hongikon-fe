@@ -71,9 +71,32 @@ export interface PostComment {
   replies: PostComment[] | null
 }
 
-export function listPosts(board: CommunityBoardId, cursor: number | null, accessToken: string, signal?: AbortSignal): Promise<PostListPage> {
-  const query = `board=${boardApiName(board)}${cursor ? `&cursor=${cursor}` : ''}`
-  return apiRequest<PostListPage>(`/community/posts?${query}`, { accessToken, signal })
+/**
+ * 글 목록(최신 순). board 가 없으면 모든 학생 게시판을 섞고(커뮤니티 첫 화면 '새 글'),
+ * q 가 있으면 모든 게시판의 제목·본문을 찾는다(검색 화면 — 첫 페이지 검색은 서버의 '지금 뜨는 키워드'에 센다).
+ */
+export function listPosts(
+  options: { board?: CommunityBoardId; cursor?: number | null; q?: string; size?: number },
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<PostListPage> {
+  const params = new URLSearchParams()
+  if (options.board) params.set('board', boardApiName(options.board))
+  if (options.cursor) params.set('cursor', String(options.cursor))
+  if (options.q) params.set('q', options.q)
+  if (options.size) params.set('size', String(options.size))
+  return apiRequest<PostListPage>(`/community/posts?${params.toString()}`, { accessToken, signal })
+}
+
+/** `GET /community/trending`(서버 CommunityTrendingService). trend 는 30분 전 순위와 비교. */
+export interface TrendingKeyword {
+  rank: number
+  word: string
+  trend: 'NEW' | 'UP' | 'DOWN' | 'SAME'
+}
+
+export function getTrendingKeywords(accessToken: string, signal?: AbortSignal): Promise<{ keywords: TrendingKeyword[]; updatedAt: string }> {
+  return apiRequest(`/community/trending`, { accessToken, signal })
 }
 
 export function getPost(postId: number, accessToken: string, signal?: AbortSignal): Promise<PostDetail> {

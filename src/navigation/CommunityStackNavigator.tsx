@@ -3,6 +3,7 @@ import CommunityScreen from '../screens/CommunityScreen'
 import CommunityBoardScreen from '../screens/CommunityBoardScreen'
 import CommunityPostScreen from '../screens/CommunityPostScreen'
 import CommunityWriteScreen from '../screens/CommunityWriteScreen'
+import CommunitySearchScreen from '../screens/CommunitySearchScreen'
 import type { CommunityBoardId } from '../constants/communityBoards'
 
 /**
@@ -13,8 +14,10 @@ export type CommunityStackParamList = {
   CommunityHome: undefined
   CommunityBoard: { boardId: CommunityBoardId }
   CommunityPost: { boardId: CommunityBoardId; postId: number }
-  /** postId 가 있으면 내 글 고치기. */
-  CommunityWrite: { boardId: CommunityBoardId; postId?: number }
+  /** postId 가 있으면 내 글 고치기. boardId 가 없으면(첫 화면 글쓰기 버튼) 글쓰기 화면에서 게시판을 고른다. */
+  CommunityWrite: { boardId?: CommunityBoardId; postId?: number }
+  /** q 가 있으면(지금 뜨는 키워드를 누름) 그 말로 바로 찾는다. */
+  CommunitySearch: { q?: string } | undefined
 }
 
 const Stack = createNativeStackNavigator<CommunityStackParamList>()
@@ -26,6 +29,7 @@ export default function CommunityStackNavigator() {
       <Stack.Screen name="CommunityBoard" component={CommunityBoardScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="CommunityPost" component={CommunityPostScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="CommunityWrite" component={CommunityWriteScreen} options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="CommunitySearch" component={CommunitySearchScreen} options={{ animation: 'fade' }} />
     </Stack.Navigator>
   )
 }

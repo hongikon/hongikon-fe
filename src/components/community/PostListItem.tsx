@@ -11,10 +11,12 @@ import OfficialBadge from '../common/OfficialBadge'
 interface Props {
   post: PostSummary
   onPress: (post: PostSummary) => void
+  /** 여러 게시판을 섞어 보일 때(커뮤니티 첫 화면) 제목 위에 게시판 이름. */
+  boardLabel?: string
 }
 
 /** 게시판 목록 한 줄: 제목, 본문 앞부분, 작성자·시각·공감·댓글 수. 배지 대신 글자와 선(community-tab-plan 7장 디자인). */
-function PostListItem({ post, onPress }: Props) {
+function PostListItem({ post, onPress, boardLabel }: Props) {
   return (
     <Pressable
       onPress={() => onPress(post)}
@@ -22,6 +24,7 @@ function PostListItem({ post, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={`${post.title}, ${post.authorName}, 공감 ${post.likeCount}, 댓글 ${post.commentCount}`}
     >
+      {boardLabel ? <Text style={styles.board}>{boardLabel}</Text> : null}
       <Text style={styles.title} numberOfLines={1}>
         {post.title}
       </Text>
@@ -66,6 +69,7 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.border,
   },
   pressed: { backgroundColor: COLORS.fill },
+  board: { fontFamily: FONTS.bold, fontSize: 12, color: COLORS.primary },
   title: { ...TYPE.subhead, fontSize: 16, lineHeight: 22, color: COLORS.textPrimary },
   excerpt: { ...TYPE.callout, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
   meta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
