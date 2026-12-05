@@ -11,7 +11,7 @@ interface Props {
   /** 정한 출발·도착 이름. null 이면 '지도에서 건물을 눌러요' 안내. */
   fromLabel: string | null
   toLabel: string | null
-  /** 출발·도착이 건물이면 누를 때 층을 바꾼다(아니면 검색 창으로 고른다). 읽어 주는 문구가 달라진다. */
+  /** 출발·도착이 건물인지. 읽어 주는 문구가 달라진다(누르면 어느 쪽이든 길찾기 창에서 다시 고른다). */
   fromIsBuilding: boolean
   toIsBuilding: boolean
   /** 출발·도착 바꾸기 버튼(둘 다 건물일 때만). */
@@ -24,9 +24,11 @@ interface Props {
   side: number
   /** 그려진 높이. 경로를 화면에 맞출 때 막대에 가리지 않게 쓴다. */
   onHeight: (height: number) => void
+  /** 지도 가운데 핀으로 고르는 중인 쪽(11-30). 그 줄은 '핀을 맞춰요' 안내를 보인다. */
+  pinSide?: RouteEndpoint | null
 }
 
-/** 길찾기 중 지도 맨 위 출발·도착 막대(검색바 자리). 줄을 누르면 층 바꾸기 또는 그쪽 고르기, 오른쪽은 검색·바꾸기·끝내기. */
+/** 길찾기 중 지도 맨 위 출발·도착 막대(검색바 자리). 줄을 누르면 그쪽을 다시 고르고, 오른쪽은 검색·바꾸기·끝내기. */
 function RouteStrip({
   fromLabel,
   toLabel,
@@ -40,6 +42,7 @@ function RouteStrip({
   top,
   side,
   onHeight,
+  pinSide = null,
 }: Props) {
   return (
     <View
@@ -50,16 +53,16 @@ function RouteStrip({
         <StripRow
           kind="from"
           label={fromLabel}
-          placeholder="출발 — 지도에서 건물을 눌러요"
-          a11y={fromIsBuilding ? `출발 ${fromLabel}, 층 바꾸기` : '출발지 고르기'}
+          placeholder={pinSide === 'from' ? '출발 — 지도를 움직여 핀을 맞춰요' : '출발 — 지도에서 건물을 눌러요'}
+          a11y={fromIsBuilding ? `출발 ${fromLabel}, 다시 고르기` : '출발지 고르기'}
           onPress={onPressEndpoint}
         />
         <View style={styles.divider} />
         <StripRow
           kind="to"
           label={toLabel}
-          placeholder="도착 — 지도에서 건물을 눌러요"
-          a11y={toIsBuilding ? `도착 ${toLabel}, 층 바꾸기` : '도착지 고르기'}
+          placeholder={pinSide === 'to' ? '도착 — 지도를 움직여 핀을 맞춰요' : '도착 — 지도에서 건물을 눌러요'}
+          a11y={toIsBuilding ? `도착 ${toLabel}, 다시 고르기` : '도착지 고르기'}
           onPress={onPressEndpoint}
         />
       </View>
