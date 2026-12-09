@@ -28,6 +28,7 @@ import { captureWebReturnPath, useWebReturnPath } from './src/lib/webReturnPath'
 import { requestAdminIntent } from './src/lib/adminIntents'
 import { initMapData } from './src/lib/mapData'
 import LaunchOverlay from './src/components/common/LaunchOverlay'
+import ForceUpdateScreen from './src/components/common/ForceUpdateScreen'
 
 /** usePushNotifications는 useAuth를 쓰므로 AuthProvider 안, 리스너 등록은
  * NavigationContainer 안(navigationRef가 준비된 뒤)이어야 해서 별도 컴포넌트로 뺐다. */
@@ -177,6 +178,11 @@ export default function App() {
 
   if (!fontsLoaded && !fontError) {
     return null
+  }
+
+  // 12-09 운영진: 1.0.0 앱은 업데이트 안내 화면만 보이고 앱을 쓸 수 없게 막는다(1.0.0 runtime OTA 전용, 웹은 그대로).
+  if (Platform.OS !== 'web') {
+    return <ForceUpdateScreen />
   }
 
   if (isAdminPath && AdminEntry) {
