@@ -550,5 +550,25 @@
  {
   "q": "계절학기에 안 열리는 과목 있어?",
   "expect": "seasonal"
+ },
+ {
+  "q": "다음학기부터 재수강 2개 가능함?",
+  "expect": "course-retake"
+ },
+ {
+  "q": "직계가족의 범위 알려줘",
+  "expect": "family-absence"
+ },
+ {
+  "q": "외조부상 당해서 수업 못 갔는데 필요한 서류",
+  "expect": "family-absence"
+ },
+ {
+  "q": "할머니 장례 때문에 결석했어요",
+  "expect": "family-absence"
+ },
+ {
+  "q": "장례 때문에 결석했어요",
+  "expect": "attendance"
  }
 ]

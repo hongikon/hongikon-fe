@@ -402,5 +402,9 @@
 {
 "q": "교환학생 기숙사",
 "expect": "exchange"
+},
+{
+"q": "엇학기 복학이 뭐야",
+"expect": "return"
 }
 ]
