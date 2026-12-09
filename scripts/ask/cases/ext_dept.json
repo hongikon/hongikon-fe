@@ -29,5 +29,7 @@
   {"q": "경제학과 졸업시험", "expect": "thesis"},
   {"q": "회화과 졸전 언제", "expect": "thesis"},
   {"q": "졸업요건 알려줘", "expect": "graduation-credit"},
-  {"q": "졸업논문 꼭 써야 돼요", "expect": "thesis"}
+  {"q": "졸업논문 꼭 써야 돼요", "expect": "thesis"},
+  {"q": "컴공 헉과사무실 메일", "expect": "dept-office-ce"},
+  {"q": "컴퓨터공학과 학과사무실 이메일 주소", "expect": "dept-office-ce"}
 ]

@@ -306,5 +306,6 @@
  {"q": "학교 조직도 보여줘", "expect": "school-org"},
  {"q": "행정조직 어떻게 돼", "expect": "school-org"},
  {"q": "홍대 근처 맛집 소개해줘", "expect": "food-picks"},
- {"q": "학교에 새 건물 생겼어", "expect": "none"}
+ {"q": "학교에 새 건물 생겼어", "expect": "none"},
+ {"q": "미인센이 뭐야", "expect": "gosi-center"}
 ]
