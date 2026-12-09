@@ -1917,7 +1917,7 @@ export const ASK_PAGE_FLOWS: readonly AskFlow[] = [
       "full": true
      },
      {
-      "title": "복수전공 이수 요건 표 · 학사공지 복수전공 신청 안내문(2026-2 기준)에서 정리",
+      "title": "복수전공 이수 요건 표 · 학사공지 복수전공 신청 안내문(2026-07-01 게시, 2026-2학기 기준)에서 정리",
       "items": [
        "학교 복수전공 안내의 \"학점이수 및 졸업자격: 학생공지 참조\"는 학기마다 학사공지에 올라오는 「복수전공, 부전공, 융합전공, 미세전공 신청 안내」의 첨부파일 「복수전공 신청 안내문」이에요. 마지막 장 「복수전공 이수 요건」 표에 계열별 학점이 있으니, 가장 최근 학기 공지의 첨부를 봐요.",
        "학점은 이 표와 복수전공 학과 교과과정(클래스넷 → 수업정보 → 교과과정안내 → 금년도 교과과정책자)을 함께 봐요. 복수전공 학과 졸업논문에도 합격해야 해요.",
@@ -2054,7 +2054,11 @@ export const ASK_PAGE_FLOWS: readonly AskFlow[] = [
       "url": "https://www.hongik.ac.kr/kr/education/double-major.do"
      },
      {
-      "label": "학사공지에서 '복수전공' 신청 안내 찾기(최신 글의 붙임 '복수전공 신청 안내문') · 학교 홈페이지",
+      "label": "2026학년도 2학기 복수전공, 부전공, 융합전공, 미세전공 신청 안내(2026-07-01 게시, 붙임2-1) · 학교 공지",
+      "url": "https://www.hongik.ac.kr/kr/newscenter/notice.do?mode=view&articleNo=153681"
+     },
+     {
+      "label": "학사공지에서 '복수전공' 최신 신청 안내 찾기 · 학교 홈페이지",
       "url": "https://www.hongik.ac.kr/kr/education/notice-undergrad.do?mode=list&srSearchKey=article_title&srSearchVal=%EB%B3%B5%EC%88%98%EC%A0%84%EA%B3%B5"
      },
      {
@@ -32315,7 +32319,7 @@ export const ASK_PAGE_FLOWS: readonly AskFlow[] = [
        "수업공결(출석인정)은 클래스넷으로 신청하고, 문의는 T703 이에요.",
        "학적, 졸업프로젝트 수강신청, 봉사활동 실적, 졸업 및 시험, 교내 성적 장학 문의는 T704 학과 사무실(02-320-1104)로 해요.",
        "수강신청은 T703 이지만 졸업프로젝트 수강신청은 T704 예요. 장학금도 교외장학금은 T703, 교내 성적 장학은 T704 예요.",
-       "메일 문의는 학과 사무실 메일 icbj007@hongik.ac.kr 로 해요.",
+       "메일 문의는 학과 사무실 메일 icbj007@hongik.ac.kr 로 해요(2026-12-09 학과 공지 기준 — 바뀌면 최신 학과 공지를 따라요).",
        "아래 학과 홈페이지 표(2026-10 기준)와 맡는 일이 다르면 이 정리가 더 최근이에요."
       ],
       "full": true
