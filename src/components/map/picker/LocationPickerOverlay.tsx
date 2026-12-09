@@ -7,14 +7,19 @@ import { COLORS } from '../../../constants/colors'
 import { RADIUS } from '../../../constants/spacing'
 import { FONTS } from '../../../constants/typography'
 import MapCrosshair from './MapCrosshair'
-import { locationText, type PickerPurpose, type PickerCenter } from '../../../utils/map/picker/locationPickerOverlay'
+import { isRoutePurpose, locationText, type PickerPurpose, type PickerCenter } from '../../../utils/map/picker/locationPickerOverlay'
 
 interface Props {
   purpose: PickerPurpose
   /** 지도 가운데 좌표(지도를 움직일 때마다 바뀐다). 아직 모르면 null. */
   center: PickerCenter | null
-  /** routeTo 일 때 핀 아래(또는 가까운) 길찾기할 수 있는 건물 이름. 없으면 null. */
+  /** routeTo·routeFrom 일 때 핀 아래(또는 가까운) 길찾기할 수 있는 건물 이름. 없으면 null. */
   routeBuildingName: string | null
+  /**
+   * 위 안내 줄을 보일지. 길찾기 핀은 그 자리에 출발·도착 막대가 그대로 보여(이미 정한 쪽을 계속 보이게) 안내 줄을 숨긴다.
+   * 기본 true.
+   */
+  showTopBar?: boolean
   /** 위 안내 줄 top(지도 위 막대 아래). */
   top: number
   /** 아래 카드 bottom(떠 있는 탭바 위). */
@@ -28,19 +33,21 @@ interface Props {
 const GUIDE: Record<PickerPurpose, string> = {
   partner: '지도를 움직여 가게 위치에 핀을 맞춰 주세요',
   routeTo: '지도를 움직여 도착할 건물에 핀을 맞춰 주세요',
+  routeFrom: '지도를 움직여 출발할 건물에 핀을 맞춰 주세요',
   report: '지도를 움직여 제보할 위치를 맞춰 주세요',
 }
 
 const CONFIRM: Record<PickerPurpose, string> = {
   partner: '이 위치로 정보 제보',
   routeTo: '여기로 도착',
+  routeFrom: '여기를 출발로',
   report: '이 위치 제보하기',
 }
 
 /**
  * 지도에서 위치 고르기: 가운데 고정 핀 + 위 안내 줄 + 아래 위치·확인 카드. 지도를 움직여 핀 아래로 위치를 맞춘다.
  */
-function LocationPickerOverlay({ purpose, center, routeBuildingName, top, bottom, side, onCancel, onConfirm }: Props) {
+function LocationPickerOverlay({ purpose, center, routeBuildingName, showTopBar = true, top, bottom, side, onCancel, onConfirm }: Props) {
   const inset = { left: 12 + side, right: 12 + side }
   return (
     <>
@@ -49,6 +56,8 @@ function LocationPickerOverlay({ purpose, center, routeBuildingName, top, bottom
           <View style={styles.pinBubble}>
             {purpose === 'routeTo' ? (
               <Ionicons name="flag" size={18} color={COLORS.white} />
+            ) : purpose === 'routeFrom' ? (
+              <Ionicons name="walk" size={18} color={COLORS.white} />
             ) : (
               <ReportMegaphoneIcon size={18} color={COLORS.white} />
             )}
@@ -58,19 +67,21 @@ function LocationPickerOverlay({ purpose, center, routeBuildingName, top, bottom
         <View style={styles.dot} />
       </MapCrosshair>
 
-      <View style={[styles.topBar, inset, { top }]}>
-        <Text style={styles.topText} numberOfLines={2}>
-          {GUIDE[purpose]}
-        </Text>
-        <TouchableOpacity
-          onPress={onCancel}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel="위치 선택 취소"
-        >
-          <Ionicons name="close" size={18} color={COLORS.textPrimary} />
-        </TouchableOpacity>
-      </View>
+      {showTopBar && (
+        <View style={[styles.topBar, inset, { top }]}>
+          <Text style={styles.topText} numberOfLines={2}>
+            {GUIDE[purpose]}
+          </Text>
+          <TouchableOpacity
+            onPress={onCancel}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="위치 선택 취소"
+          >
+            <Ionicons name="close" size={18} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={[styles.bottomBar, inset, { bottom }]}>
         <View style={styles.locationRow}>
@@ -92,7 +103,7 @@ function LocationPickerOverlay({ purpose, center, routeBuildingName, top, bottom
         <Button
           label={CONFIRM[purpose]}
           onPress={onConfirm}
-          disabled={!center || (purpose === 'routeTo' && !routeBuildingName)}
+          disabled={!center || (isRoutePurpose(purpose) && !routeBuildingName)}
         />
       </View>
     </>

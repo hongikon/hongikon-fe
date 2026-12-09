@@ -635,3 +635,8 @@ Xcode 27.1 설치 뒤 preview-simulator 빌드를 iPhone 18 Pro(iOS 27.1)에 깔
 - 훅·유틸 분리 규칙(리팩터링 #78) 그대로: 화면은 `useRoadsAdmin`·`useWalkRestrictionSpots` 를 부르고, 계산은 `utils/roads/roadMap.ts`·`term.ts`.
 - 검증: `tsc` 0, `pnpm test` 294 통과(새 `map-accessRestrictions.test.ts`, `admin-facilityDraft` 기간 테스트). 로컬 서버 8097 + 웹 8081 에서 관리 화면(웹·앱 관리 탭)·시설 시트·길찾기 금지 표시 확인. 휴대폰 기기 확인은 아직.
 - 서버 의존: hongikon-be `feat/map-access-restrictions`(운영 SQL 필요). 서버가 아직 없으면 금지 표시만 빠지고 나머지는 그대로.
+
+## 2026-11-17 — 물어보기: 홍익온 만든 사람 소개(about-team)
+
+- `scripts/ask/topics/ext_about.py`: "홍익온 누가 만들었어", "개발자 누구야", "최석훈" 등 → 개발팀장 소개(운영진 정리, 본인이 준 사실만, 문의는 hongikonsupport@gmail.com). 채용·교수·동아리·학과 등은 빼서 겹치지 않게.
+- `cases/ext_about.json` 5문항, 경로 정답표 2868/2868. 서버 카탈로그·프롬프트는 BE 같은 날 worklog.

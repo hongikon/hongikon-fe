@@ -2,8 +2,16 @@ import { CAMPUS_CENTER } from '../../../constants/map'
 import { REPORT_OFF_CAMPUS_MAX_METERS } from '../../../constants/report'
 import { haversineMeters } from '../../common/geo'
 
-/** report: 제보, partner: 정보 제보(설정의 정보 제보 창), routeTo: 길찾기 도착 건물을 핀으로. */
-export type PickerPurpose = 'report' | 'partner' | 'routeTo'
+/**
+ * report: 제보, partner: 정보 제보(설정의 정보 제보 창), routeTo·routeFrom: 길찾기 도착·출발 건물을 핀으로.
+ * routeFrom(11-30): 길찾기에서 도착만 정했을 때 출발을 가운데 핀으로 고른다(출발만 정했을 땐 routeTo).
+ */
+export type PickerPurpose = 'report' | 'partner' | 'routeTo' | 'routeFrom'
+
+/** 길찾기 건물을 고르는 핀인지(핀 아래 건물이 있어야 정할 수 있다). */
+export function isRoutePurpose(purpose: PickerPurpose): purpose is 'routeTo' | 'routeFrom' {
+  return purpose === 'routeTo' || purpose === 'routeFrom'
+}
 
 export interface PickerCenter {
   lat: number
@@ -14,7 +22,10 @@ export interface PickerCenter {
 /** 아래 카드의 위치 문구. */
 export function locationText(purpose: PickerPurpose, center: PickerCenter | null, routeBuildingName: string | null): string {
   if (!center) return '위치 확인 중...'
-  if (purpose === 'routeTo') return routeBuildingName ? `도착: ${routeBuildingName}` : '근처에 길찾기할 수 있는 건물이 없어요'
+  if (isRoutePurpose(purpose)) {
+    if (!routeBuildingName) return '근처에 길찾기할 수 있는 건물이 없어요'
+    return `${purpose === 'routeTo' ? '도착' : '출발'}: ${routeBuildingName}`
+  }
   if (center.buildingName) return `${center.buildingName} 근처`
   if (purpose === 'report') {
     // 캠퍼스 밖 제보(10-27): 홍대 생활권 안이면 장소를 직접 적어 올리고, 더 멀면 올릴 수 없다고 미리 알린다.
