@@ -640,3 +640,66 @@ Xcode 27.1 설치 뒤 preview-simulator 빌드를 iPhone 18 Pro(iOS 27.1)에 깔
 
 - `scripts/ask/topics/ext_about.py`: "홍익온 누가 만들었어", "개발자 누구야", "최석훈" 등 → 개발팀장 소개(운영진 정리, 본인이 준 사실만, 문의는 hongikonsupport@gmail.com). 채용·교수·동아리·학과 등은 빼서 겹치지 않게.
 - `cases/ext_about.json` 5문항, 경로 정답표 2868/2868. 서버 카탈로그·프롬프트는 BE 같은 날 worklog.
+
+---
+
+## 2026-12-13 · 구글 로그인 PR 1(기능 구현, 사용자 요청)
+
+**목표**: 앱(iOS·Android)에 구글 로그인 추가. 서버 `POST /auth/google { idToken, nonce }`(이미 dev)에 붙인다. 개인정보처리방침·약관 본문(`legalText.ts`, `scripts/static-pages.mjs`)과 `TERMS_VERSION` 은 PR 2 에서 따로 한다.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/lib/googleAuth.ts` | 신규 | 네이티브 모듈 판별·공식 버튼·`requestGoogleSignIn`(configure → presentExplicitSignIn) |
+| `src/lib/googleSignInFlow.ts` | 신규 | nonce(`createAppleNonce` 재사용)·configure 인자·응답 해석(취소 → `GoogleSignInCanceledError`) 순수 함수 |
+| `src/constants/googleAuth.ts` | 신규 | 웹·iOS(번들 ID 별) 클라이언트 ID, 뒤집은 URL scheme |
+| `src/utils/auth/loginProvider.ts` | 신규 | `LoginProvider`(+`google`), `toLoginProvider` 를 RN 의존 없는 파일로 |
+| `src/apis/auth.ts` | +13 | `loginWithGoogleRequest`(retries 0) |
+| `src/hooks/auth/useAuthProvider.ts` | +33 / -2 | `loginWithGoogle`(Apple 과 같은 오류 구조, 404 는 "꺼져 있어요") |
+| `src/hooks/auth/useWelcomeScreen.ts` · `src/utils/auth/welcomeScreen.ts` | 수정 | `googleAvailable`, `handleGoogleLogin`, `pickLoginHandler`(종류별 명시 분기) |
+| `src/screens/WelcomeScreen.tsx` | +25 / -2 | 카카오 아래 공식 구글 버튼(웹·옛 바이너리 숨김) |
+| `src/contexts/AuthContext.tsx` · `src/utils/auth/authContext.ts` | 수정 | `loginWithGoogle` 타입, `LoginProvider` 다시 내보내기 |
+| 동의 시트 3개 파일 | 수정 | provider 에 google, 안내 "구글 계정 식별자와 닉네임(이름이 있으면)" |
+| `src/utils/settings/account.ts` · `src/apis/users.ts` · `useNicknameModal.ts` · `WithdrawConfirmDialog.tsx` · `SupportModal.tsx` | 수정 | Google 표기, "카카오·Apple·Google" |
+| `app.json` · `app.config.ts` · `package.json` · `tsconfig.json` | 수정 | 플러그인(`iosUrlScheme` 변형별), `extra.googleIosClientId`, 패키지 2개, `allowImportingTsExtensions` |
+| `scripts/test/auth-googleLogin.test.ts` · `settings-screen.test.ts` | 신규·+3 | 11개 + 표기 3줄 |
+| `docs/release-build.md` | +35 / -2 | 1-4 구글 로그인(새 빌드 필요, 공개 설정값, 콘솔 체크리스트) |
+
+### 1. 라이브러리와 버전
+
+`react-native-nitro-google-signin` 2.3.1 + `react-native-nitro-modules` 0.37.2(정확한 버전 고정). 패키지의 peerDependencies 는 `expo >=49`, `react-native >=0.76`, `react-native-nitro-modules >=0.36.0` 이고, 패키지에 든 `compatibility.json` 의 2.x 줄이 RN 0.76~0.87·Nitro 0.36.x/0.37.x 다. 설치 때 peer 경고 없음. 이름이 비슷한 `react-native-nitro-google-sso` 는 쓰지 않았다.
+
+### 2. signIn() 대신 presentExplicitSignIn()
+
+처음 지시는 `configure({ nonce })` 뒤 `signIn()` 이었지만, 패키지 네이티브 코드(2.3.1)를 읽어 보니 `signIn()` 은 '조용한 복원'이다. iOS 는 `currentUser` 나 `restorePreviousSignIn` 을 그대로 돌려줘 **configure 의 nonce 가 들어가지 않고**(이전 로그인 때의 ID 토큰 → 서버 nonce 검증 401), 처음 쓰는 사용자는 iOS·Android 모두 `noSavedCredentialFound` 를 받는다. nonce 가 실제로 쓰이는 건 대화형인 `createAccount()`·`presentExplicitSignIn()` 뿐이라, 사용자 확인을 받아 `presentExplicitSignIn()`(Android: `GetSignInWithGoogleOption` 버튼 흐름, iOS: `signIn(withPresenting:…nonce:)`)으로 했다. 시도할 때마다 새 nonce 로 configure 를 다시 부른다.
+
+취소 처리(이 함수 기준으로 네이티브 코드에서 확인): iOS 는 `GIDSignInError.canceled` 이거나 user 가 없으면 `{ type: 'cancelled' }`, Android 는 `GetCredentialCancellationException` 이면 `{ type: 'cancelled' }`(단 오류 문구가 개발자 설정 오류처럼 보이면 `DEVELOPER_ERROR` 로 던짐). 던지지 않고 돌려주므로 `buildGoogleLoginRequest` 가 이를 `GoogleSignInCanceledError` 로 바꿔 던지고, 웰컴 화면이 Apple·카카오와 같은 자리에서 `isGoogleSignInCanceled` 로 걸러 조용히 넘긴다. `noSavedCredentialFound` 와 빈 토큰은 일반 실패.
+
+### 3. 범위(scope)와 수집 항목
+
+`configure` 의 `scopes` 는 **추가** 범위라 기본 범위를 줄일 수 없다. iOS 는 GoogleSignIn SDK 기본(openid·email·profile), Android 는 Credential Manager 의 ID 토큰(이메일·이름·사진 클레임 포함)이다. 그래서 scopes·offlineAccess 는 넘기지 않았다(넘기면 Android 가 로그인 뒤 추가 권한 창을 띄운다). 서버는 이메일을 저장하지 않으니 앱 안내도 "구글 계정 식별자와 닉네임(이름이 있으면)"만 적었다.
+
+### 4. 옛 바이너리 보호
+
+두 패키지 모두 불러오는 순간 네이티브 쪽을 찾다가 없으면 throw 한다(Nitro 는 `TurboModuleRegistry.getEnforcing('NitroModules')`, 구글 패키지는 모듈 맨 위 `createHybridObject`). `googleAuth.ts` 는 iOS·Android 일 때만 `TurboModuleRegistry.get('NitroModules')`(없으면 null) → `require('react-native-nitro-modules')` → `hasHybridObject('NitroGoogleSignin')` → `require` 패키지 순으로 보고, 전체를 try/catch 로 감싸 어떤 오류든 '없음'(버튼 숨김)이다. iOS 는 `extra.googleIosClientId` 가 없어도 숨긴다.
+
+> **미결**: 이 판별이 실제 옛 바이너리(OTA 로 이 JS 를 받은 1.1.0)에서 앱을 죽이지 않고 버튼만 숨기는지는 이 환경에서 확인할 수 없다 — 기기에서 확인 필요.
+
+### 5. 변형별 설정
+
+iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARIANT` 로 골라 플러그인 `iosUrlScheme`(뒤집은 값)과 `extra.googleIosClientId` 에 넣는다. 웹 클라이언트 ID 는 세 변형 공통이라 JS 가 상수로 바로 쓴다. app.config.ts 가 `src/constants/googleAuth.ts` 를 불러오는데, Expo 설정 로더(Node)는 확장자 없는 `.ts` 를 찾지 못해(`Cannot find module`) `./src/constants/googleAuth.ts` 로 적고 tsconfig 에 `allowImportingTsExtensions`(noEmit 이라 가능)를 켰다. `expo config` 로 세 변형 모두 번들 ID·클라이언트 ID·scheme 이 맞고, preview introspect 의 `CFBundleURLTypes` 에 `com.googleusercontent.apps.504827089481-31u7…` 가 들어가는 것을 확인했다.
+
+### 6. toLoginProvider
+
+예전엔 저장 값이 'apple'·'demo' 가 아니면 모두 'kakao' 였다. 'google' 을 더하고, 값이 없을 때만 'kakao'(Apple 전 사용자, 기존 동작), 모르는 값은 null 을 돌려주게 했다.
+
+> **미결**: 설정 화면 표기 `loginProviderName(null)` 은 기존 테스트대로 여전히 '카카오'라, 모르는 값의 표기까지 바꾸려면 null 일 때 문구를 정해야 한다.
+
+### 7. 확인
+
+- `npx tsc --noEmit -p .` 0 오류. `pnpm test` 316/316(기존 305 + 새 11). 린트 스크립트는 package.json 에 없다.
+- `npx expo export -p web`, `-p android -p ios`(scratchpad 로) 성공. 웹 번들에도 패키지 코드는 들어가지만 `Platform.OS` 검사 뒤의 `require` 라 평가되지 않는다(Apple 패키지와 같은 방식).
+- EAS 빌드·스토어 제출·`eas.json` 자격 증명은 건드리지 않았다.
+
+> **미결(기기 확인)**: 옛 바이너리 버튼 숨김, ID 토큰 `aud` 가 웹 클라이언트 ID 인지(디코드), `nonce` 클레임이 sha256(원본)인지, 취소 시 아무 창도 안 뜨는지, 이름 클레임 유무(없으면 서버 닉네임), Android SHA-1(Play 앱 서명 포함) 등록 뒤 계정 고르기, 공식 버튼의 글자(언어)·너비 100% 모양, iOS prebuild 의 Podfile 패치(플러그인이 AppCheckCore 등 modular_headers 추가)와 `pod install`, GoogleSignIn 의존 pod 의 privacy manifest.
