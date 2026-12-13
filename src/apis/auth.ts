@@ -1,5 +1,6 @@
 import { apiRequest, API_BASE_URL } from './client'
 import type { AppleLoginRequestBody } from '../lib/appleNonce'
+import type { GoogleLoginRequestBody } from '../lib/googleSignInFlow'
 
 /** 백엔드 OAuth2SuccessHandler 가 되돌아오는 주소. app.json 의 scheme(hongikon)과 정확히 일치해야 한다. */
 export const AUTH_REDIRECT_URI = 'hongikon://auth/callback'
@@ -67,6 +68,18 @@ export function exchangeAuthCode(code: string, codeVerifier?: string): Promise<T
  */
 export function loginWithAppleRequest(body: AppleLoginRequestBody): Promise<TokenResponse> {
   return apiRequest<TokenResponse>('/auth/apple', {
+    method: 'POST',
+    body,
+    retries: 0,
+  })
+}
+
+/**
+ * 구글 로그인(iOS·Android) 결과(ID 토큰 + 원본 nonce)를 서버에 보내 액세스/리프레시 토큰을 받는다.
+ * 서버: 200 토큰, 401 검증 실패, 404 기능 꺼짐, 400 요청 오류. nonce 가 묶인 1회용 토큰이라 자동 재시도하지 않는다.
+ */
+export function loginWithGoogleRequest(body: GoogleLoginRequestBody): Promise<TokenResponse> {
+  return apiRequest<TokenResponse>('/auth/google', {
     method: 'POST',
     body,
     retries: 0,

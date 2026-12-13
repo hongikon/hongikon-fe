@@ -1,7 +1,9 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    // app.config.ts 는 Node(Expo 설정 로더)가 읽어 './x.ts' 처럼 확장자를 붙여야 다른 .ts 를 불러올 수 있다(noEmit 이라 켜도 된다).
+    "allowImportingTsExtensions": true
   },
   "exclude": ["scripts"]
 }

@@ -1,5 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config'
 import { withInfoPlist, type ConfigPlugin } from 'expo/config-plugins'
+import { GOOGLE_IOS_CLIENT_IDS, googleIosUrlScheme } from './src/constants/googleAuth.ts'
 
 /**
  * 실행 환경(개발/테스트/운영)별로 앱 이름과 패키지 id 를 갈라준다.
@@ -114,6 +115,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const id = `${baseId}${ID_SUFFIX[VARIANT]}`
 
   let plugins = config.plugins as PluginEntry[] | undefined
+  // 구글 로그인: iOS 클라이언트 ID 는 번들 ID(변형)마다 달라, 로그인 창이 돌아올 URL scheme 도 변형별로 고른다
+  // (app.json 의 값은 운영용 기본값). 웹 클라이언트 ID 는 세 변형이 같이 쓴다(src/constants/googleAuth.ts).
+  const googleIosClientId = GOOGLE_IOS_CLIENT_IDS[VARIANT]
+  plugins = withPluginOptions(plugins, 'react-native-nitro-google-signin', {
+    iosUrlScheme: googleIosUrlScheme(googleIosClientId),
+  })
   if (NEARBY_ALERTS_BUILD) {
     plugins = withPluginOptions(plugins, 'expo-location', {
       // 기본(app.json) 문구는 "위치를 한 번 사용해요"라 근처 알림 빌드에서는 맞지 않는다(10-31).
@@ -175,6 +182,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       nearbyAlerts: NEARBY_ALERTS_BUILD,
       /** 근처 알림 현장 테스트 빌드인지(`lib/nearbyPartners/debug.ts`). */
       nearbyFieldTest: NEARBY_FIELD_TEST,
+      /** 구글 로그인 iOS 클라이언트 ID(변형별, `lib/googleAuth.ts`). 공개 값이다. */
+      googleIosClientId,
     },
   })
 }
