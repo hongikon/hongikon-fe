@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { Animated, Modal, Platform, StyleSheet, View } from 'react-native'
 import { COLORS } from '../../constants/colors'
+import { useWebBack } from '../../hooks/common/useWebBack'
 import { useSwipeBackModal } from '../../hooks/common/useSwipeBackModal'
 
 /** 왼쪽 가장자리에서 이만큼 안에서 시작한 끌기만 "뒤로"로 본다(본문의 가로 스크롤·칩과 겹치지 않게). */
@@ -27,6 +28,7 @@ export default function SwipeBackModal({
   edgeDisabled?: boolean
   children: ReactNode
 }) {
+  useWebBack(visible, onRequestClose)
   const { x, mounted, pan } = useSwipeBackModal({ visible, onRequestClose })
 
   return (

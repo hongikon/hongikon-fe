@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../constants/colors'
 import { FONTS } from '../../../constants/typography'
@@ -39,7 +40,13 @@ export default function ModerationMenu({
   const { insets, step, setStep } = useModerationMenu({ visible })
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal
+      visible={visible}
+      transparent
+      animationType="fade"
+      // 뒤로가기는 한 단계씩: 신고 사유 목록 → 메뉴 → 닫기.
+      onRequestClose={step === 'menu' ? onClose : () => setStep('menu')}
+    >
       <Pressable style={menuStyles.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel="메뉴 닫기">
         <Pressable style={[menuStyles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]} onPress={() => {}}>
           {step === 'menu' ? (
@@ -96,7 +103,7 @@ export default function ModerationMenu({
           </TouchableOpacity>
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -1,5 +1,4 @@
 import {
-  Modal,
   View,
   Text,
   Pressable,
@@ -7,6 +6,7 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context'
 import { COLORS } from '../../../constants/colors'
 import { SHEET_MAX_WIDTH } from '../../../constants/layout'
@@ -84,7 +84,7 @@ export default function ReportComposerModal({
   const { title, content, missing } = form
 
   return (
-    <Modal transparent visible={target !== null} animationType="slide" onRequestClose={handleClose}>
+    <AppModal transparent visible={target !== null} animationType="slide" onRequestClose={handleClose}>
       {/* Modal 은 별도 화면으로 떠서 바깥 SafeAreaProvider 의 inset 이 맞지 않는다(노치·홈 인디케이터와 겹침). */}
       <SafeAreaProvider>
       <View style={styles.backdrop}>
@@ -243,7 +243,7 @@ export default function ReportComposerModal({
       {/* Modal 은 루트 위에 따로 떠서 루트 토스트가 가려진다 — 여기 하나 둔다(구서버 "1장만 첨부" 안내). */}
       <ToastViewport />
       </SafeAreaProvider>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -1,4 +1,5 @@
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../constants/colors'
@@ -65,7 +66,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
   if (!report) return null
 
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={onClose}>
+    <AppModal transparent visible animationType="slide" onRequestClose={onClose}>
       <SafeAreaProvider>
         <View style={styles.backdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="수정 닫기" />
@@ -207,7 +208,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
           }}
         />
       </SafeAreaProvider>
-    </Modal>
+    </AppModal>
   )
 }
 

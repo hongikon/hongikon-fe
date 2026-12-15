@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../constants/colors'
 import { FONTS } from '../../../constants/typography'
@@ -41,7 +42,7 @@ export default function ReportScheduleEditModal({
   const { insets, startMs, setStartMs, endMs, setEndMs, picker, setPicker, daily, setDaily, editedDays, setEditedDays, started, startChanged, todayMidnight, firstValidStart, startValid, endBase, endValid, startDayLabel, endDayLabel, problem, nextDays, unchanged } = useReportScheduleEditModal({ visible, startsAt, endsAt, days })
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={menuStyles.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel="시간 수정 닫기">
         <Pressable style={[menuStyles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]} onPress={() => {}}>
           <Text style={styles.title} accessibilityRole="header">
@@ -133,7 +134,7 @@ export default function ReportScheduleEditModal({
           />
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 
