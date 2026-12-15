@@ -101,3 +101,18 @@ export function getNews(options: GetNewsOptions = {}): Promise<NewsPage> {
 export function getNewsById(id: number, signal?: AbortSignal): Promise<BackendNewsDetail> {
   return apiRequest<BackendNewsDetail>(`/news/${id}`, { signal })
 }
+
+export interface PopularNotice {
+  id: string
+  title: string
+}
+
+/** 많이 본 공지(최근 7일, 학교 홈페이지 조회수 순 최대 10개). 못 받으면(예전 서버 포함) 빈 목록 — 인사에서 그 칸만 빠진다. */
+export async function getPopularNotices(signal?: AbortSignal): Promise<PopularNotice[]> {
+  try {
+    const rows = await apiRequest<{ id: number; title: string }[]>('/news/popular', { signal })
+    return rows.map(({ id, title }) => ({ id: String(id), title }))
+  } catch {
+    return []
+  }
+}

@@ -69,7 +69,7 @@ export type ChatMessage =
     }
   | { id: number; role: 'text'; text: string }
   /** 인사(하이·ㅎㅇ)에 앱이 바로 하는 답 — 요즘 많이 찾는 안내(없으면 기본 안내) 칩. 누르면 앱 안 안내를 연다(서버·한도 안 씀). */
-  | { id: number; role: 'greeting'; guides: GreetingGuide[]; popular: boolean; chosen: string | null }
+  | { id: number; role: 'greeting'; guides: GreetingGuide[]; popular: boolean; trending?: boolean; notices?: { id: string; title: string }[]; chosen: string | null }
   /**
    * 앱 설정 바꾸기·화면 열기(11-09 — '화학공학과 구독해줘', '알림 설정 어떻게 해'). 앱이 알아듣고(서버·한도 안 씀) 확인 버튼을 띄운다 —
    * 학생이 눌러야만 바뀐다. done: 누른 뒤 결과 한 줄.

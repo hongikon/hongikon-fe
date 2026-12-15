@@ -1,3 +1,4 @@
+import type { GreetingSources } from "./usePopularGuides";
 import { useCallback, useRef, useState, type MutableRefObject } from "react";
 import { routeAsk, streamAsk, type AskAuth, type AskRouteResult } from "../../apis/ask";
 import type { useOptionalSettings } from "../../contexts/SettingsContext";
@@ -20,7 +21,7 @@ interface Options {
   appMode: boolean;
   /** 설정 공급자 밖(웹 /dev/ask 미리보기)이면 null — 설정 명령을 알아듣지 않는다. */
   appSettings: ReturnType<typeof useOptionalSettings>;
-  popularRef: MutableRefObject<GreetingGuide[]>;
+  popularRef: MutableRefObject<GreetingSources>;
   /** 물으면 입력칸을 비운다. */
   setInput: (text: string) => void;
   atBottomRef: MutableRefObject<boolean>;
@@ -55,11 +56,10 @@ export function useAskStream({ chat, auth, appMode, appSettings, popularRef, set
     atBottomRef.current = true;
     if (isGreeting(question)) {
       // 인사만 왔으면 서버에 묻지 않는다(학교 안내에 걸릴 말이 없어 '못 찾았어요'가 나왔다, 11-07).
-      const popular = popularRef.current;
-      push(
-        { role: "user", text: question },
-        { role: "greeting", guides: popular.length > 0 ? popular : defaultGuides(), popular: popular.length > 0, chosen: null },
-      );
+      const { popular, trending, notices } = popularRef.current;
+      const hot = trending.length > 0;
+      const guides = hot ? trending : popular.length > 0 ? popular : defaultGuides();
+      push({ role: "user", text: question }, { role: "greeting", guides, popular: hot || popular.length > 0, trending: hot, notices, chosen: null });
       return;
     }
     const command = appSettings ? parseAskAppCommand(question) : null;

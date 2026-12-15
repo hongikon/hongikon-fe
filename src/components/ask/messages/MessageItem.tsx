@@ -45,7 +45,7 @@ function MessageItem({ item, env, actions }: Props) {
     case "command":
       return <CommandMessage item={item} env={env} actions={actions} />;
     case "greeting":
-      return <GreetingMessage item={item} appMode={appMode} actions={actions} />;
+      return <GreetingMessage item={item} env={env} actions={actions} />;
     case "question":
       return <QuestionMessage item={item} appMode={appMode} actions={actions} />;
     case "answer":
