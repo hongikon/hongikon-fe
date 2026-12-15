@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import AppModal from '../common/AppModal'
 import { COLORS } from '../../constants/colors'
 import { RADIUS, SPACING } from '../../constants/spacing'
 import { TYPE } from '../../constants/typography'
@@ -22,7 +23,7 @@ export default function DemoLoginModal({ visible, onClose, onSubmit }: DemoLogin
   const { username, setUsername, password, setPassword, pending, error, close, submit } = useDemoLoginModal({ onClose, onSubmit })
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="닫기" accessibilityRole="button" />
         <View style={styles.card}>
@@ -61,7 +62,7 @@ export default function DemoLoginModal({ visible, onClose, onSubmit }: DemoLogin
           <Button label="닫기" variant="ghost" size="md" onPress={close} disabled={pending} />
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </AppModal>
   )
 }
 

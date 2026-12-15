@@ -1,4 +1,5 @@
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import Button from '../../common/Button'
 import { COLORS } from '../../../constants/colors'
@@ -18,7 +19,7 @@ export default function NearbyFilterIntro({ active }: { active: boolean }) {
   if (!show || !focused) return null
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={close}>
+    <AppModal visible transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <View style={styles.iconWrap}>
@@ -36,7 +37,7 @@ export default function NearbyFilterIntro({ active }: { active: boolean }) {
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 
