@@ -2,12 +2,13 @@ import { lazy, Suspense } from 'react'
 import { ActivityIndicator, StyleSheet, Text, View, Platform } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import type { NavigatorScreenParams } from '@react-navigation/native'
+import { getFocusedRouteNameFromRoute, type NavigatorScreenParams } from '@react-navigation/native'
 import { COLORS } from '../constants/colors'
 import { RADIUS } from '../constants/spacing'
 import { FONTS } from '../constants/typography'
 import MapScreen from '../screens/MapScreen'
 import NewsStackNavigator, { type NewsStackParamList } from './NewsStackNavigator'
+import CommunityStackNavigator, { type CommunityStackParamList } from './CommunityStackNavigator'
 import SettingsScreen from '../screens/SettingsScreen'
 import AskTabScreen from '../screens/AskTabScreen'
 import { useAdminOverview, useIsAdmin } from '../admin/AdminAccess'
@@ -35,6 +36,8 @@ function AdminTab() {
 export type MainTabParamList = {
   Map: undefined
   News: NavigatorScreenParams<NewsStackParamList> | undefined
+  /** 커뮤니티(11-30 시작) — 게시판 목록. 캠퍼스 말고는 학교 인증한 학생만 들어간다. */
+  Community: NavigatorScreenParams<CommunityStackParamList> | undefined
   /** 물어보기(BETA, 11-01) — 탭은 모두에게, 질문은 로그인한 사용자만. */
   Ask: undefined
   Settings: undefined
@@ -43,6 +46,9 @@ export type MainTabParamList = {
 }
 
 const Tab = createBottomTabNavigator<MainTabParamList>()
+
+/** 커뮤니티 탭에서 탭 바 없이 화면 전체를 쓰는 화면. */
+const COMMUNITY_FULL_SCREENS = new Set(['CommunityPost', 'CommunityWrite', 'CommunitySearch'])
 
 
 export default function TabNavigator() {
@@ -78,6 +84,20 @@ export default function TabNavigator() {
           // 지도가 그대로 보인다. 소식·설정은 원래 방식(탭바가 자기 자리를 차지)을 쓴다.
           tabBarStyle: MAP_TAB_BAR_STYLE,
         }}
+      />
+      <Tab.Screen
+        name="Community"
+        component={CommunityStackNavigator}
+        options={({ route }) => ({
+          tabBarLabel: '커뮤니티',
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
+          ),
+          // 글 상세(아래 댓글 입력줄)·글쓰기에서는 떠 있는 탭 바를 숨긴다 — 입력줄·키보드와 겹치지 않게.
+          tabBarStyle: COMMUNITY_FULL_SCREENS.has(getFocusedRouteNameFromRoute(route) ?? '')
+            ? { display: 'none' }
+            : TAB_BAR_BASE_STYLE,
+        })}
       />
       <Tab.Screen
         name="News"

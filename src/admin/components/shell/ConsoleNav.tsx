@@ -12,6 +12,7 @@ const NAV_ITEMS: { section: AdminSection; label: string; icon: ComponentProps<ty
   { section: 'dashboard', label: '대시보드', icon: 'speedometer-outline' },
   { section: 'reports', label: '제보 검토', icon: 'flag-outline' },
   { section: 'comments', label: '신고 댓글', icon: 'chatbubbles-outline' },
+  { section: 'community', label: '신고 게시글', icon: 'newspaper-outline' },
   { section: 'users', label: '회원', icon: 'people-outline' },
   { section: 'feedback', label: '문의', icon: 'chatbox-ellipses-outline' },
   { section: 'askFeedback', label: '물어보기 피드백', icon: 'thumbs-down-outline' },

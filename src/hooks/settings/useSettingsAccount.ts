@@ -7,6 +7,7 @@ import {
   type MyProfile,
 } from '../../apis/users'
 import { getMyReportCount, isMyReportsApiKnownMissing, type MyReportCount } from '../../apis/myReports'
+import { useSchoolVerificationStatus } from '../auth/useSchoolVerificationStatus'
 import { useApiResource } from '../query/useApiResource'
 import { getUserIdFromToken } from '../../lib/jwt'
 import { resolveMemberNumber, visibleProfile } from '../../utils/settings/account'
@@ -17,7 +18,7 @@ interface Options {
 }
 
 /**
- * 설정 > 계정 묶음에 보일 값: 프로필(닉네임·정지 여부), 회원 번호, 내 제보 개수(승인 대기 배지).
+ * 설정 > 계정 묶음에 보일 값: 프로필(닉네임·정지 여부), 회원 번호, 학교 인증, 내 제보 개수(승인 대기 배지).
  */
 export function useSettingsAccount({ isGuest, accessToken }: Options) {
   // 회원 번호. 서버가 주는 공개 번호(K7Q2M9XA4D)를 보여 주고, 서버 배포 전에는 예전처럼 토큰 sub(= userId)를 #123 으로 보여 준다.
@@ -62,6 +63,9 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     codeApiMissing: isMemberCodeApiKnownMissing(),
   })
 
+  // 학교 인증(커뮤니티 1단계). 게시판 입구와 같은 훅. 서버 배포 전이면 줄을 숨긴다.
+  const school = useSchoolVerificationStatus()
+
   // 내 제보 내역. 개수(승인 대기 배지)를 먼저 받아, 서버에 API 가 없으면(배포 전 404/405/재발급 뒤 401) 줄을 숨긴다.
   const myReportCountResource = useApiResource<MyReportCount>(
     (signal) => getMyReportCount(accessTokenRef.current as string, signal),
@@ -79,6 +83,10 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     accountLoaded,
     memberNumber,
     memberCodeLoading: memberCodeResource.loading,
+    schoolVerification: school.status,
+    schoolVerificationLoading: school.loading,
+    schoolApiMissing: school.apiMissing,
+    setSavedSchool: school.setVerified,
     myReportsApiMissing,
     myReportPending,
     refreshMyReportCount: myReportCountResource.retry,

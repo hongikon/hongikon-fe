@@ -5,6 +5,7 @@ import { PARTNER_CATEGORIES } from '../constants/partnerCategories'
 import { FACILITY_KINDS } from '../constants/facilityKinds'
 import { kstTodayIndex, ymdToDayIndex } from '../utils/map/exhibitions'
 import type {
+  AdminFlaggedCommunityItem,
   AdminAskFeedbackItem,
   AdminAskNote,
   AdminBuildingOption,
@@ -246,6 +247,22 @@ const comments: AdminComment[] = [
  * 마지막 관리자 검토 뒤 들어온 신고(댓글 id → 수·마지막 신고 시각). 서버의 "신고된 댓글" 조건과 같게 쓴다 —
  * 하나라도 있으면 목록에 오르고, PATCH(어떤 상태든)로 검토하면 비운다.
  */
+/** 신고된 게시판 글·댓글(`GET /admin/community/flagged`). 처리하면 pendingFlagCount 를 0 으로(서버처럼 목록에서 빠진다). */
+const communityItems: AdminFlaggedCommunityItem[] = [
+  {
+    kind: 'POST', id: 41, postId: 41, parentId: null, board: 'MARKET', postTitle: '전공책 팝니다(연락 주세요)',
+    content: '경영학원론 새 책 팝니다. 카톡 아이디로 연락 주세요.', status: 'VISIBLE', anonymous: true,
+    authorId: 12, authorDisplayName: '와우산다람쥐', authorMemberCode: 'K7Q2M9XA4D', flagCount: 2,
+    flagReasons: { SPAM: 2 }, pendingFlagCount: 2, createdAt: at(-300), reviewedAt: null, lastFlaggedAt: at(-20),
+  },
+  {
+    kind: 'COMMENT', id: 87, postId: 39, parentId: null, board: 'FREE', postTitle: '오늘 학식 어땠어요?',
+    content: '(욕설이 섞인 댓글 예시)', status: 'HIDDEN', anonymous: false,
+    authorId: 15, authorDisplayName: 'g***', authorMemberCode: 'P3D8WQ2L7M', flagCount: 3,
+    flagReasons: { INAPPROPRIATE: 3 }, pendingFlagCount: 3, createdAt: at(-90), reviewedAt: null, lastFlaggedAt: at(-45),
+  },
+]
+
 const pendingCommentFlags: Record<number, { count: number; lastAt: string }> = {
   103: { count: 3, lastAt: at(-12) },
   106: { count: 1, lastAt: at(-2) },
@@ -763,6 +780,24 @@ export async function handleMockRequest(path: string, options: MockOptions, mode
   if (method === 'GET' && commentListMatch) {
     const reportId = Number(commentListMatch[1])
     return { comments: comments.filter((comment) => comment.reportId === reportId).map(commentResponse) }
+  }
+
+  if (method === 'GET' && pathname === '/admin/community/flagged') {
+    const pending = communityItems.filter((item) => item.pendingFlagCount > 0 && item.status !== 'DELETED')
+    return { items: pending.map((item) => ({ ...item })), total: pending.length }
+  }
+
+  const communityMatch = pathname.match(/^\/admin\/community\/(posts|comments)\/(\d+)$/)
+  if (method === 'PATCH' && communityMatch) {
+    const kind = communityMatch[1] === 'posts' ? 'POST' : 'COMMENT'
+    const item = communityItems.find((it) => it.kind === kind && it.id === Number(communityMatch[2]))
+    if (!item) throw notFound()
+    const status = body.status as AdminCommentStatus
+    if (!['VISIBLE', 'HIDDEN', 'DELETED'].includes(status)) throw new ApiError(400, '요청 내용을 확인한 뒤 다시 시도해주세요.')
+    item.status = status
+    item.reviewedAt = at(0)
+    item.pendingFlagCount = 0
+    return { ...item, lastFlaggedAt: null }
   }
 
   if (method === 'GET' && pathname === '/admin/comments') {

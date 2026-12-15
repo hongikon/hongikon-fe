@@ -23,6 +23,18 @@ export const WEB_LINKING: LinkingOptions<RootStackParamList> = {
       Main: {
         screens: {
           Map: 'map',
+          Community: {
+            path: 'community',
+            // 게시판·글 주소로 바로 들어와도 아래에 커뮤니티 첫 화면을 깔아 뒤로가기가 갈 곳이 있게 한다(News 와 같다).
+            initialRouteName: 'CommunityHome' as never,
+            screens: {
+              CommunityHome: '',
+              CommunityBoard: 'board/:boardId',
+              CommunityPost: { path: 'post/:boardId/:postId', parse: { postId: Number } },
+              CommunityWrite: { path: 'write', parse: { postId: Number } },
+              CommunitySearch: 'search',
+            },
+          },
           News: {
             path: 'news',
             // `/news/dept/{id}` 로 새로고침·진입해도 소식 탭 스택에 소식 목록을 깔아 둔다. 없으면 학과 소식 하나만 남아
