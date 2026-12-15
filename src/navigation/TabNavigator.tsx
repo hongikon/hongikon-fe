@@ -85,20 +85,23 @@ export default function TabNavigator() {
           tabBarStyle: MAP_TAB_BAR_STYLE,
         }}
       />
-      <Tab.Screen
-        name="Community"
-        component={CommunityStackNavigator}
-        options={({ route }) => ({
-          tabBarLabel: '커뮤니티',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
-          ),
-          // 글 상세(아래 댓글 입력줄)·글쓰기에서는 떠 있는 탭 바를 숨긴다 — 입력줄·키보드와 겹치지 않게.
-          tabBarStyle: COMMUNITY_FULL_SCREENS.has(getFocusedRouteNameFromRoute(route) ?? '')
-            ? { display: 'none' }
-            : TAB_BAR_BASE_STYLE,
-        })}
-      />
+      {/* 커뮤니티는 아직 내지 않는다(1.1.1). 관리자 계정에만 보여 먼저 써 본다 — 일반 사용자에게 열 때 이 조건을 지운다. */}
+      {isAdmin ? (
+        <Tab.Screen
+          name="Community"
+          component={CommunityStackNavigator}
+          options={({ route }) => ({
+            tabBarLabel: '커뮤니티',
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons name={focused ? 'people' : 'people-outline'} size={size} color={color} />
+            ),
+            // 글 상세(아래 댓글 입력줄)·글쓰기에서는 떠 있는 탭 바를 숨긴다 — 입력줄·키보드와 겹치지 않게.
+            tabBarStyle: COMMUNITY_FULL_SCREENS.has(getFocusedRouteNameFromRoute(route) ?? '')
+              ? { display: 'none' }
+              : TAB_BAR_BASE_STYLE,
+          })}
+        />
+      ) : null}
       <Tab.Screen
         name="News"
         component={NewsStackNavigator}

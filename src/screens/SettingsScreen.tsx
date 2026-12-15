@@ -17,6 +17,7 @@ import SupportGroup from '../components/settings/screen/SupportGroup'
 import PoliciesGroup from '../components/settings/screen/PoliciesGroup'
 import SettingsModals from '../components/settings/screen/SettingsModals'
 import { settingsStyles } from '../components/settings/screen/styles'
+import { useIsAdmin } from '../admin/AdminAccess'
 import { useSettingsScreen } from '../hooks/settings/useSettingsScreen'
 
 /**
@@ -24,6 +25,8 @@ import { useSettingsScreen } from '../hooks/settings/useSettingsScreen'
  * 상태와 동작은 hooks/settings/*, 묶음별 화면은 components/settings/screen/* 에 있다.
  */
 export default function SettingsScreen() {
+  // 학교 인증은 커뮤니티용이라 커뮤니티를 여는 대상(지금은 관리자)에게만 보인다.
+  const isAdmin = useIsAdmin()
   const { tabInset, appNotices, scrollRef, toggleAlertCategory, toggleSubscribedDept, toggleReportStatusAlert, toggleNewReportAlert, hiddenAuthors, status, loginProvider, navigation, activeModal, setActiveModal, expanded, toggleGroup, subManagerVisible, setSubManagerVisible, boardAlertsVisible, setBoardAlertsVisible, actions, isGuest, alerts, account, profile, highlightReportId, openMyReports, nearby, navigateToMap, subscribedDepts } = useSettingsScreen()
 
   return (
@@ -58,7 +61,7 @@ export default function SettingsScreen() {
             memberCodeLoading={account.memberCodeLoading}
             schoolVerification={account.schoolVerification}
             schoolVerificationLoading={account.schoolVerificationLoading}
-            showSchoolVerification={!account.schoolApiMissing}
+            showSchoolVerification={isAdmin && !account.schoolApiMissing}
             onOpenSchoolVerification={() => setActiveModal('schoolVerification')}
             showMyReports={account.accountLoaded && !account.myReportsApiMissing}
             myReportPending={account.myReportPending}
