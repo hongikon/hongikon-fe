@@ -9,7 +9,7 @@ import { useApiResource } from '../query/useApiResource'
 import { getUserIdFromToken } from '../../lib/jwt'
 
 /**
- * 내 학교 메일 인증 상태(커뮤니티 1단계). 설정 > 계정 줄과 학생 전용 게시판 입구(StudentOnlyGate)가 같이 쓴다.
+ * 내 학교 인증 상태(커뮤니티 1단계). 설정 > 계정 줄과 학생 전용 게시판 입구(StudentOnlyGate)가 같이 쓴다.
  * 게스트면 부르지 않는다. 서버 배포 전(API 없음)이면 apiMissing.
  * 토큰은 ref 로 읽는다 — deps 에 넣으면 재발급마다 다시 부른다(useSettingsAccount 의 회원 번호와 같은 이유).
  */

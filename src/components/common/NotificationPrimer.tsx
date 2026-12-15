@@ -1,4 +1,5 @@
-import { Modal, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
+import AppModal from './AppModal'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import NotificationStep from '../onboarding/NotificationStep'
 import { COLORS } from '../../constants/colors'
@@ -19,13 +20,13 @@ export default function NotificationPrimer() {
 
   if (!showGuide) return null
   return (
-    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={handleDone}>
+    <AppModal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={handleDone}>
       <SafeAreaProvider>
         <SafeAreaView style={styles.guide} edges={['top', 'bottom']}>
           <NotificationStep onDone={handleDone} />
         </SafeAreaView>
       </SafeAreaProvider>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import { useAuth } from '../../contexts/AuthContext'
 import { getLiveReports } from '../../apis/reports'
-import { getTrendingKeywords, listPosts, type PostSummary, type TrendingKeyword } from '../../apis/communityPosts'
+import { getHotPosts, getTrendingKeywords, listPosts, type PostSummary, type TrendingKeyword } from '../../apis/communityPosts'
 import { useHiddenAuthorKeys, withoutHiddenAuthors } from '../../lib/hiddenAuthors'
 import { parseServerTime } from '../../utils/common/serverTime'
 import type { ReportListItem } from '../../types'
@@ -20,6 +20,7 @@ export function useCommunityHome() {
   const [live, setLive] = useState<ReportListItem[] | null>(null)
   const [trending, setTrending] = useState<TrendingKeyword[]>([])
   const [recent, setRecent] = useState<PostSummary[] | null>(null)
+  const [hot, setHot] = useState<PostSummary[]>([])
   const [refreshing, setRefreshing] = useState(false)
   const genRef = useRef(0)
 
@@ -40,6 +41,11 @@ export function useCommunityHome() {
             .then((page) => !stale() && setRecent(page.items))
             .catch(() => !stale() && setRecent((prev) => prev ?? []))
         : Promise.resolve(setRecent(null)),
+      accessToken && verified
+        ? getHotPosts(accessToken)
+            .then((res) => !stale() && setHot(res.items))
+            .catch(() => undefined)
+        : Promise.resolve(setHot([])),
     ])
   }, [accessToken, verified])
 
@@ -65,6 +71,7 @@ export function useCommunityHome() {
   }, [live, hidden])
   const recentVisible = useMemo(() => (recent ? withoutHiddenAuthors(recent, hidden) : null), [recent, hidden])
 
+  const hotVisible = useMemo(() => withoutHiddenAuthors(hot, hidden), [hot, hidden])
   return {
     isGuest: status !== 'authenticated',
     verified,
@@ -72,6 +79,7 @@ export function useCommunityHome() {
     live: liveVisible,
     trending,
     recent: recentVisible,
+    hot: hotVisible,
     refreshing,
     refresh,
   }

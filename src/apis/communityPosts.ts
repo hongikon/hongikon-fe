@@ -3,7 +3,7 @@ import type { CommunityBoardId } from '../constants/communityBoards'
 import type { ReportFlagReason } from '../types'
 
 /**
- * 학생 게시판 API(hongikon-be `PostController`). 모든 요청은 로그인 + 학교 메일 인증 필요 — 아니면 403.
+ * 학생 게시판 API(hongikon-be `PostController`). 모든 요청은 로그인 + 학교 인증 필요 — 아니면 403.
  * 화면은 StudentOnlyGate 를 지난 뒤에만 부른다.
  */
 
@@ -97,6 +97,11 @@ export interface TrendingKeyword {
 
 export function getTrendingKeywords(accessToken: string, signal?: AbortSignal): Promise<{ keywords: TrendingKeyword[]; updatedAt: string }> {
   return apiRequest(`/community/trending`, { accessToken, signal })
+}
+
+/** 지금 뜨는 게시글(최근 3일, 공감·댓글 많은 순 최대 5개). 학교 인증 필요. */
+export function getHotPosts(accessToken: string, signal?: AbortSignal): Promise<{ items: PostSummary[] }> {
+  return apiRequest(`/community/posts/hot`, { accessToken, signal })
 }
 
 export function getPost(postId: number, accessToken: string, signal?: AbortSignal): Promise<PostDetail> {

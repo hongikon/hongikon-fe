@@ -28,7 +28,7 @@ export default function CommunityStackNavigator() {
       <Stack.Screen name="CommunityHome" component={CommunityScreen} />
       <Stack.Screen name="CommunityBoard" component={CommunityBoardScreen} options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="CommunityPost" component={CommunityPostScreen} options={{ animation: 'slide_from_right' }} />
-      <Stack.Screen name="CommunityWrite" component={CommunityWriteScreen} options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="CommunityWrite" component={CommunityWriteScreen} initialParams={{}} options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="CommunitySearch" component={CommunitySearchScreen} options={{ animation: 'fade' }} />
     </Stack.Navigator>
   )

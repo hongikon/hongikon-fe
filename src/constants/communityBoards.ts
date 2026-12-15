@@ -9,7 +9,7 @@ export interface CommunityBoard {
   description: string
   icon: keyof typeof Ionicons.glyphMap
   /**
-   * 홍익대 학생(학교 메일 인증)만 들어가는 게시판. 캠퍼스 게시판은 지도에 이미 공개된 제보 모음이라 누구나 본다.
+   * 홍익대 학생(학교 인증)만 들어가는 게시판. 캠퍼스 게시판은 지도에 이미 공개된 제보 모음이라 누구나 본다.
    * 서버도 글 목록·글쓰기 API 에서 같은 기준으로 막아야 한다(앱 안내만으로는 막히지 않는다).
    */
   studentOnly: boolean

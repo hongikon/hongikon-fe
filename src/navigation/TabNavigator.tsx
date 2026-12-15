@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, View, Platform } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { getFocusedRouteNameFromRoute, type NavigatorScreenParams } from '@react-navigation/native'
@@ -36,7 +36,7 @@ function AdminTab() {
 export type MainTabParamList = {
   Map: undefined
   News: NavigatorScreenParams<NewsStackParamList> | undefined
-  /** 커뮤니티(11-30 시작) — 게시판 목록. 캠퍼스 말고는 학교 메일 인증한 학생만 들어간다. */
+  /** 커뮤니티(11-30 시작) — 게시판 목록. 캠퍼스 말고는 학교 인증한 학생만 들어간다. */
   Community: NavigatorScreenParams<CommunityStackParamList> | undefined
   /** 물어보기(BETA, 11-01) — 탭은 모두에게, 질문은 로그인한 사용자만. */
   Ask: undefined
@@ -58,6 +58,8 @@ export default function TabNavigator() {
     <Tab.Navigator
       // 네이버 지도처럼 화면 아래에 떠 있는 둥근 캡슐(아이콘만) 탭 바. 지도 탭에선 지도 위에 뜬다.
       tabBar={(props) => <FloatingTabBar {...props} />}
+      // 웹은 브라우저 뒤로가기가 직전에 본 탭으로 가게 방문한 순서를 남긴다. 네이티브는 기본(첫 탭으로) 그대로.
+      backBehavior={Platform.OS === 'web' ? 'history' : 'firstRoute'}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,

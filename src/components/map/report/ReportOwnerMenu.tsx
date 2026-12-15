@@ -1,4 +1,5 @@
-import { ActivityIndicator, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, TouchableOpacity, View } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { COLORS } from '../../../constants/colors'
 import { MenuRow, menuStyles } from './ModerationMenu'
 import { useReportOwnerMenu } from '../../../hooks/map/report/useReportOwnerMenu'
@@ -39,7 +40,7 @@ export default function ReportOwnerMenu({
 }: ReportOwnerMenuProps) {
   const { insets, confirmDelete, setConfirmDelete } = useReportOwnerMenu({ visible })
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={menuStyles.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel="메뉴 닫기">
         <Pressable style={[menuStyles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]} onPress={() => {}}>
           {confirmDelete && onDelete ? (
@@ -131,6 +132,6 @@ export default function ReportOwnerMenu({
           )}
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }

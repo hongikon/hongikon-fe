@@ -15,7 +15,7 @@ interface Props {
   /** 보일 회원 번호(공개 번호 또는 #id). 아직 없으면 null. */
   memberNumber: string | null
   memberCodeLoading: boolean
-  /** 학교 메일 인증 상태. 아직 못 받았으면 null. */
+  /** 학교 인증 상태. 아직 못 받았으면 null. */
   schoolVerification: SchoolVerificationStatus | null
   schoolVerificationLoading: boolean
   /** 서버에 학교 인증 API 가 없으면(배포 전) 줄을 숨긴다. */
@@ -69,14 +69,14 @@ export default function AccountGroup({
               accessibilityLabel={memberNumber ? `회원 번호 ${memberNumber.replace(/^#/, '')}` : '회원 번호'}
             />
           )}
-          {/* 학교 메일 인증(커뮤니티 글·댓글에 필요). 누르면 SchoolVerificationModal. */}
+          {/* 학교 인증(커뮤니티 글·댓글에 필요). 누르면 SchoolVerificationModal. */}
           {showSchoolVerification && (
             <ListRow
               icon="school-outline"
               label="학교 인증"
               value={
                 schoolVerification?.verified
-                  ? '학교 메일 확인됨'
+                  ? '학교 계정 확인됨'
                   : schoolVerification
                     ? '인증하기'
                     : schoolVerificationLoading
@@ -84,7 +84,7 @@ export default function AccountGroup({
                       : '불러오지 못함'
               }
               onPress={onOpenSchoolVerification}
-              accessibilityLabel={schoolVerification?.verified ? '학교 인증, 학교 메일 확인됨' : '학교 인증하기'}
+              accessibilityLabel={schoolVerification?.verified ? '학교 인증, 학교 계정 확인됨' : '학교 인증하기'}
             />
           )}
           {/* 공식 계정(학생회 등)의 이름·신청은 닉네임 창 안에 있다(NicknameModal). */}

@@ -16,9 +16,9 @@ interface Props {
 }
 
 /**
- * 학생 전용 게시판 입구. 학교 메일 인증을 마친 사람만 children(게시판)을 보고, 아니면 "홍익대 학생만" 안내를 띄운다.
+ * 학생 전용 게시판 입구. 학교 인증을 마친 사람만 children(게시판)을 보고, 아니면 "홍익대 학생만" 안내를 띄운다.
  * - 게스트: 로그인하러 가기(웰컴 화면 — logout() 이 게스트 상태를 지운다, 물어보기 탭과 같은 방식)
- * - 로그인·미인증: 학교 메일로 인증하기 → 인증 창 → 끝나면 바로 게시판
+ * - 로그인·미인증: 학교 계정으로 인증하기 → 인증 창 → 끝나면 바로 게시판
  * 앱 안내일 뿐이라 서버의 글 API 도 같은 기준으로 막아야 한다.
  */
 export default function StudentOnlyGate({ boardName, children }: Props) {
@@ -36,7 +36,7 @@ export default function StudentOnlyGate({ boardName, children }: Props) {
       <EmptyState
         icon="school-outline"
         message={title}
-        description={`${boardName} 게시판은 학교 메일로 홍익대 학생임을 확인한 분만 보고 쓸 수 있어요. 먼저 로그인해 주세요.`}
+        description={`${boardName} 게시판은 학교 계정으로 홍익대 학생임을 확인한 분만 보고 쓸 수 있어요. 먼저 로그인해 주세요.`}
         action={<Button label="로그인하러 가기" onPress={() => void logout()} />}
       />
     )
@@ -70,8 +70,8 @@ export default function StudentOnlyGate({ boardName, children }: Props) {
       <EmptyState
         icon="school-outline"
         message={title}
-        description={`${boardName} 게시판은 홍익대 학생만 보고 쓸 수 있어요. 학교 메일(@g.hongik.ac.kr 또는 @mail.hongik.ac.kr)로 한 번만 인증하면 모든 게시판을 쓸 수 있어요.`}
-        action={<Button label="학교 메일로 인증하기" onPress={() => setModalVisible(true)} />}
+        description={`${boardName} 게시판은 홍익대 학생만 보고 쓸 수 있어요. 학교 Gmail(@g.hongik.ac.kr)로 한 번만 인증하면 모든 게시판을 쓸 수 있어요.`}
+        action={<Button label="학교 계정으로 인증하기" onPress={() => setModalVisible(true)} />}
       />
       <SchoolVerificationModal
         visible={modalVisible}

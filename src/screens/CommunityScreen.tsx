@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { CommunityStackParamList } from '../navigation/CommunityStackNavigator'
 import { COLORS } from '../constants/colors'
+import { GLASS_BASE, GLASS_SURFACE } from '../constants/glass'
 import { layoutStyles } from '../constants/layout'
 import { RADIUS, SPACING } from '../constants/spacing'
 import { FONTS, TYPE } from '../constants/typography'
@@ -15,6 +16,7 @@ import { useMapData } from '../lib/mapData'
 import { requestMapIntent } from '../lib/mapIntents'
 import { reportPlaceText } from '../utils/map/report/shareReport'
 import { useTabBarInset } from '../hooks/common/useTabBarInset'
+import type { PostSummary } from '../apis/communityPosts'
 import { useCommunityHome } from '../hooks/community/useCommunityHome'
 import TrendingTicker from '../components/community/home/TrendingTicker'
 import LiveCampusCard from '../components/community/home/LiveCampusCard'
@@ -28,7 +30,7 @@ type Props = NativeStackScreenProps<CommunityStackParamList, 'CommunityHome'>
 
 /**
  * 커뮤니티 첫 화면(시안 v2 A + 색 v3 A1, 12-05). 옅은 라벤더 머리에 검색창·지금 뜨는 키워드(한 줄씩 넘어감)·
- * 지금 진행 중인 캠퍼스 제보 카드, 아래는 게시판 타일과 모든 게시판 새 글(학교 인증 전이면 인증 안내).
+ * 지금 진행 중인 캠퍼스 제보 카드, 아래는 게시판 타일과 모든 게시판 새 글. 학교 인증 전이면 게시판 위에 안내 카드를 두고 새 글은 숨긴다.
  */
 export default function CommunityScreen({ navigation }: Props) {
   const { logout } = useAuth()
@@ -45,6 +47,18 @@ export default function CommunityScreen({ navigation }: Props) {
   const openBoard = (board: CommunityBoard) =>
     board.studentOnly ? navigation.navigate('CommunityBoard', { boardId: board.id }) : goMap()
   const search = (q?: string) => navigation.navigate('CommunitySearch', q ? { q } : undefined)
+
+  const postRow = (post: PostSummary) => (
+    <PostListItem
+      key={post.id}
+      post={post}
+      boardLabel={boardFromApi(post.board)?.name}
+      onPress={(p) => {
+        const board = boardFromApi(p.board)
+        if (board) navigation.navigate('CommunityPost', { boardId: board.id, postId: p.id })
+      }}
+    />
+  )
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -79,41 +93,45 @@ export default function CommunityScreen({ navigation }: Props) {
           ) : (
             <View style={styles.liveEmpty}>
               <Text style={styles.liveEmptyText}>
-                {home.live === null ? '불러오는 중…' : '지금 진행 중인 캠퍼스 제보가 없어요. 행사·전시·팝업을 보면 지도에서 알려 주세요.'}
+                {home.live === null ? '불러오는 중…' : '지금 진행 중인 제보가 없어요'}
               </Text>
             </View>
           )}
         </View>
 
         <View style={styles.body}>
+          {!home.verified ? (
+            <View style={styles.join}>
+              <JoinStudentCard guest={home.isGuest} onPress={() => (home.isGuest ? void logout() : setVerifyVisible(true))} />
+            </View>
+          ) : null}
           <Text style={styles.sectionTitle}>게시판</Text>
           <BoardTiles locked={!home.verified} onOpen={openBoard} />
-
           <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>새 글</Text>
-            {home.verified ? <Text style={styles.sectionHint}>모든 게시판</Text> : null}
+            <Text style={styles.sectionTitle}>지금 뜨는 게시글</Text>
+            <Text style={styles.sectionHint}>최근 3일</Text>
           </View>
-          {home.verified ? (
-            home.recent && home.recent.length > 0 ? (
-              <View style={styles.feed}>
-                {home.recent.map((post) => (
-                  <PostListItem
-                    key={post.id}
-                    post={post}
-                    boardLabel={boardFromApi(post.board)?.name}
-                    onPress={(p) => {
-                      const board = boardFromApi(p.board)
-                      if (board) navigation.navigate('CommunityPost', { boardId: board.id, postId: p.id })
-                    }}
-                  />
-                ))}
-              </View>
-            ) : (
-              <Text style={styles.empty}>{home.recent === null ? '불러오는 중…' : '아직 글이 없어요. 첫 글을 남겨 보세요.'}</Text>
-            )
+          {home.hot.length > 0 ? (
+            <View style={styles.feed}>{home.hot.map(postRow)}</View>
           ) : (
-            <JoinStudentCard guest={home.isGuest} onPress={() => (home.isGuest ? void logout() : setVerifyVisible(true))} />
+            <Text style={styles.empty}>{home.verified ? '아직 뜨는 글이 없어요.' : '학교 인증하면 볼 수 있어요.'}</Text>
           )}
+
+          {home.verified ? (
+            <>
+              <View style={styles.sectionHead}>
+                <Text style={styles.sectionTitle}>새 글</Text>
+                <Text style={styles.sectionHint}>모든 게시판</Text>
+              </View>
+              {home.recent && home.recent.length > 0 ? (
+                <View style={styles.feed}>
+                  {home.recent.map(postRow)}
+                </View>
+              ) : (
+                <Text style={styles.empty}>{home.recent === null ? '불러오는 중…' : '아직 글이 없어요. 첫 글을 남겨 보세요.'}</Text>
+              )}
+            </>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -143,30 +161,23 @@ export default function CommunityScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: HOME_COLORS.heroBg },
-  scroll: { flex: 1, backgroundColor: COLORS.white },
+  scroll: { flex: 1, backgroundColor: GLASS_BASE },
   hero: {
     backgroundColor: HOME_COLORS.heroBg,
     paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.sm,
-    paddingBottom: SPACING.xl,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    paddingBottom: SPACING.xs,
   },
   title: { fontFamily: FONTS.bold, fontSize: 28, lineHeight: 36, letterSpacing: -0.5, color: HOME_COLORS.heroText },
   search: {
     marginTop: SPACING.md,
     height: 46,
     borderRadius: 23,
-    backgroundColor: HOME_COLORS.searchBg,
+    ...GLASS_SURFACE,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
     paddingHorizontal: SPACING.lg,
-    shadowColor: '#05014A',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
   },
   searchText: { ...TYPE.body, color: COLORS.textTertiary },
   liveHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: SPACING.lg },
@@ -176,13 +187,14 @@ const styles = StyleSheet.create({
   link: { ...TYPE.caption, fontSize: 13, color: HOME_COLORS.heroSub },
   cardsScroll: { marginHorizontal: -SPACING.xl, marginTop: SPACING.md },
   cards: { gap: SPACING.sm + 2, paddingHorizontal: SPACING.xl },
-  liveEmpty: { marginTop: SPACING.md, padding: SPACING.lg, borderRadius: 20, backgroundColor: COLORS.white },
+  liveEmpty: { marginTop: SPACING.sm, paddingVertical: SPACING.md, paddingHorizontal: SPACING.lg, borderRadius: 18, ...GLASS_SURFACE },
   liveEmptyText: { ...TYPE.callout, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
-  body: { paddingHorizontal: SPACING.xl, paddingTop: SPACING.xl },
+  body: { paddingHorizontal: SPACING.xl, paddingTop: SPACING.lg },
+  join: { marginBottom: SPACING.lg },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: SPACING.xxl, marginBottom: SPACING.xs },
   sectionTitle: { fontFamily: FONTS.bold, fontSize: 17, color: COLORS.textPrimary, marginBottom: SPACING.md },
   sectionHint: { ...TYPE.caption, fontSize: 13, color: COLORS.textTertiary },
-  feed: { marginHorizontal: -SPACING.lg },
+  feed: { borderRadius: RADIUS.lg, overflow: 'hidden', ...GLASS_SURFACE },
   empty: { ...TYPE.callout, color: COLORS.textTertiary, paddingVertical: SPACING.lg },
   fab: {
     position: 'absolute',

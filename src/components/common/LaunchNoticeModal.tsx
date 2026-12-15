@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Modal, Pressable, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import AppModal from './AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
@@ -25,7 +26,7 @@ export default function LaunchNoticeModal() {
   return (
     <>
       {showPopup && popup && (
-        <Modal visible transparent animationType="fade" onRequestClose={detailOpen ? closeDetail : closeForNow}>
+        <AppModal visible transparent animationType="fade" onRequestClose={detailOpen ? closeDetail : closeForNow}>
           {detailOpen && popupNotice ? (
             <SafeAreaProvider>
               <SafeAreaView style={styles.detail} edges={['top']}>
@@ -87,7 +88,7 @@ export default function LaunchNoticeModal() {
             </View>
           </View>
           )}
-        </Modal>
+        </AppModal>
       )}
     </>
   )

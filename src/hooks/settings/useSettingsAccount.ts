@@ -63,7 +63,7 @@ export function useSettingsAccount({ isGuest, accessToken }: Options) {
     codeApiMissing: isMemberCodeApiKnownMissing(),
   })
 
-  // 학교 메일 인증(커뮤니티 1단계). 게시판 입구와 같은 훅. 서버 배포 전이면 줄을 숨긴다.
+  // 학교 인증(커뮤니티 1단계). 게시판 입구와 같은 훅. 서버 배포 전이면 줄을 숨긴다.
   const school = useSchoolVerificationStatus()
 
   // 내 제보 내역. 개수(승인 대기 배지)를 먼저 받아, 서버에 API 가 없으면(배포 전 404/405/재발급 뒤 401) 줄을 숨긴다.
