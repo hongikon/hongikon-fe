@@ -1,4 +1,5 @@
-import { Modal, Pressable, View, Text, StyleSheet } from 'react-native'
+import { Pressable, View, Text, StyleSheet } from 'react-native'
+import AppModal from '../../common/AppModal'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { COLORS } from '../../../constants/colors'
 import { FONTS, TYPE } from '../../../constants/typography'
@@ -33,10 +34,10 @@ export interface ReportTimeSheetProps {
 export default function ReportTimeSheet(props: ReportTimeSheetProps) {
   useReportTimeSheet(props)
   return (
-    <Modal transparent visible={props.visible} animationType="fade" onRequestClose={props.onCancel}>
+    <AppModal transparent visible={props.visible} animationType="fade" onRequestClose={props.onCancel}>
       {/* 바깥 작성창 Modal 위에 따로 뜨므로 inset 을 새로 잡는다. */}
       <SafeAreaProvider>{props.visible ? <SheetBody {...props} /> : null}</SafeAreaProvider>
-    </Modal>
+    </AppModal>
   )
 }
 

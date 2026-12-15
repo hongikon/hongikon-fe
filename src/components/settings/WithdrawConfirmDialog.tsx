@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import AppModal from '../common/AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
@@ -44,7 +45,7 @@ export default function WithdrawConfirmDialog({ visible, onCancel, onConfirm }: 
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleCancel}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={handleCancel}>
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal>
           <View style={styles.iconWrap}>
@@ -72,7 +73,7 @@ export default function WithdrawConfirmDialog({ visible, onCancel, onConfirm }: 
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

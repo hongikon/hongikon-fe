@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Modal } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
+import AppModal from '../common/AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
@@ -21,7 +22,7 @@ export default function PartnerNoticeModal() {
   if (!visible || !focused) return null
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={handleConfirm}>
+    <AppModal visible transparent animationType="fade" onRequestClose={handleConfirm}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <View style={styles.iconWrap}>
@@ -32,7 +33,7 @@ export default function PartnerNoticeModal() {
           <Button label="확인했어요" onPress={handleConfirm} size="md" />
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

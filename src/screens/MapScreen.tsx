@@ -1,4 +1,6 @@
 import { View, StyleSheet } from "react-native";
+import { useIsFocused } from '@react-navigation/native'
+import { useWebBack } from '../hooks/common/useWebBack'
 import NaverMapView from "../components/map/NaverMapView";
 import BuildingSheet from "../components/map/BuildingSheet";
 import FacilitySheet from "../components/map/FacilitySheet";
@@ -47,6 +49,21 @@ import { useMapScreen } from '../hooks/map/useMapScreen'
 
 export default function MapScreen() {
   const { webViewRef, headerHeight, setHeaderHeight, headerCovered, headerFade, sheetHeaderCtx, reportsResource, reports, refetchReports, menuFilter, buildings, exhibitions, mapData, mapDataStatus, reloadMapData, filters, layer, facilityKind, selectedAffiliation, selectedCategory, selectedBuilding, selectedPartner, selectedReport, selectedFacilityBuilding, handleRecenter, reportComposer, reportTarget, preview, search, infoSuggest, facilityNav, picker, pickingLocation, route, fromBuilding, toBuilding, fromMyLocation, routeAlternatives, selectedRouteIndex, showRoute, routeTarget, searchQuery, setSearchQuery, selectedBuildingFacilities, selectedFacilityItems, highlightedFacilityId, facilitySheetBuilding, routeNext, handleSetFrom, handleSetTo, handleFacilitySetFrom, handleFacilitySetTo, reportSheetBuilding, handleReportSetFrom, handleReportSetTo, handleCloseBuilding, handleClosePartner, handleCloseReportSheet, nearbyDebug, mapHTML, offscreenPartners, unresolvedCount, mapAuthFailed, dismissMapAuthError, dismissedNotices, dismissNotice, offscreenCount, insets, sideGutter, bottomInset, sheetBottom, mapMenuStyle, mapMenuMaxItemsHeight, handleWebViewMessage, myLocation, handleSelectFacilityKind, handleSelectLayer, resyncMap, handleCancelReportPicker, handlePickRouteDestinationOnMap, handleConfirmReportPicker, handleSwapRoute, handleClearRoute, handleSelectRouteBuilding, handleRouteEndpointPress, handleRouteStripHeight, canShowMyLocationButton, handleSelectHotReport, handleShowOffscreenPartners, handleSelectMyLocationPress, handleChangeRouteTarget, routeFromLabel, routeToLabel, handleCloseRoute, showSearchAndChips, showRouteStrip, routePinSide, showRouteResultCard, showMapMenu, showOverlayNotices, showReportsLoadingNotice, showReportsError, showHotReportList, showNearbyOverlayNote } = useMapScreen()
+
+  // 웹 뒤로가기: 지도 위 시트·길찾기를 한 단계씩 닫는다(편의시설 목록 → 왔던 건물 → 닫기). 다른 탭에 있을 때는 끼어들지 않는다.
+  const focused = useIsFocused()
+  const sheetBack = selectedReport
+    ? handleCloseReportSheet
+    : selectedFacilityBuilding && facilityKind
+      ? facilityNav.facilityFrom ? facilityNav.backToBuilding : facilityNav.closeSheet
+      : selectedPartner
+        ? handleClosePartner
+        : selectedBuilding
+          ? handleCloseBuilding
+          : showRouteStrip
+            ? handleClearRoute
+            : undefined
+  useWebBack(focused && sheetBack !== undefined, sheetBack)
 
 
   const floorDialSheet = (
