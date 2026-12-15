@@ -13,13 +13,24 @@
   p, li { font-size: 14px; line-height: 1.6; color: #555; }
   dt { font-size: 12px; color: #888; margin-top: 12px; }
   dd { margin: 2px 0 0; font-size: 15px; word-break: break-all; }
+  input { font-size: 16px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 12px; width: 100%; box-sizing: border-box; }
+  button { margin-top: 10px; font-size: 15px; padding: 10px 16px; border: 0; border-radius: 999px; background: #05014A; color: #fff; }
+  #gate-error { color: #c0392b; margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>학교 계정 인증 확인 (개발용)</h1>
   <p>학교 Google 계정(@g.hongik.ac.kr)으로 로그인이 되는지만 보는 페이지예요. 결과는 이 화면에만 보이고 홍익온 서버로 보내지 않아요.</p>
-  <section><div id="button"></div></section>
+  <section id="gate">
+    <form id="gate-form">
+      <p>개발용 페이지예요. 암호키를 입력해 주세요.</p>
+      <input id="key" type="password" autocomplete="off" placeholder="암호키" aria-label="암호키">
+      <button type="submit">확인</button>
+      <p id="gate-error" role="alert"></p>
+    </form>
+  </section>
+  <section id="login" hidden><div id="button"></div></section>
   <section id="result" hidden>
     <strong id="verdict"></strong>
     <dl>
@@ -54,11 +65,32 @@
     set('same', previous === null ? '처음 확인' : previous === c.sub ? '같은 번호' : '다른 번호(다른 계정)');
     document.getElementById('result').hidden = false;
   }
+  // /dev/ask·/dev/path 와 같은 암호키(SHA-256 만 둔다). 한 번 열면 같은 탭에서는 다시 묻지 않는다.
+  var KEY_SHA256 = '6b980606c6e01c1c613834d4b1546aae577730932517e62e6572c78cc0458dd5';
+  var UNLOCK_KEY = '@hongikon_dev_path_unlocked';
   function start() {
     google.accounts.id.initialize({ client_id: CLIENT_ID, hd: 'g.hongik.ac.kr', callback: onCredential });
     google.accounts.id.renderButton(document.getElementById('button'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ko', width: 300 });
   }
+  function unlock() {
+    document.getElementById('gate').hidden = true;
+    document.getElementById('login').hidden = false;
+    var script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.onload = start;
+    document.head.appendChild(script);
+  }
+  document.getElementById('gate-form').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var value = document.getElementById('key').value.trim();
+    if (!value) return;
+    var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+    var hex = Array.from(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    if (hex !== KEY_SHA256) { set('gate-error', '암호키가 맞지 않아요.'); return; }
+    try { sessionStorage.setItem(UNLOCK_KEY, KEY_SHA256); sessionStorage.setItem(UNLOCK_KEY.replace('unlocked', 'key'), value); } catch (e) {}
+    unlock();
+  });
+  try { if (sessionStorage.getItem(UNLOCK_KEY) === KEY_SHA256) unlock(); } catch (e) {}
 </script>
-<script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
 </body>
 </html>
