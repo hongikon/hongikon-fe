@@ -4,7 +4,7 @@ import { APP_NICKNAME_DAILY_LIMIT } from '../utils/settings/nickname'
 /** `GET /users/me`. 로그인 닉네임 원문은 내려오지 않는다. */
 export interface MyProfile {
   id: number
-  socialType: 'KAKAO' | 'APPLE' | string
+  socialType: 'KAKAO' | 'APPLE' | 'GOOGLE' | string
   /** 직접 정한 앱 닉네임. 없으면 null. */
   appNickname: string | null
   /** 제보 등에서 다른 사람에게 보이는 이름. */

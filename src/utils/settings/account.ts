@@ -39,14 +39,16 @@ export function pendingBadge(pending: number): string | undefined {
 
 /** 계정 묶음 머리 줄의 로그인 방식 이름. */
 export function loginProviderName(provider: LoginProvider | null): string {
-  return provider === 'apple' ? 'Apple' : provider === 'demo' ? '심사용' : '카카오'
+  return provider === 'apple' ? 'Apple' : provider === 'google' ? 'Google' : provider === 'demo' ? '심사용' : '카카오'
 }
 
 /** 계정 묶음 첫 줄 '○○ 계정으로 로그인됨'. */
 export function loginProviderLabel(provider: LoginProvider | null): string {
   return provider === 'apple'
     ? 'Apple 계정으로 로그인됨'
-    : provider === 'demo'
-      ? '심사용 데모 계정으로 로그인됨'
-      : '카카오 계정으로 로그인됨'
+    : provider === 'google'
+      ? 'Google 계정으로 로그인됨'
+      : provider === 'demo'
+        ? '심사용 데모 계정으로 로그인됨'
+        : '카카오 계정으로 로그인됨'
 }

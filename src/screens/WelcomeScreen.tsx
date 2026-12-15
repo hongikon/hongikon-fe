@@ -25,18 +25,23 @@ const LOGIN_BUTTON_HEIGHT = 48
 const LOGIN_BUTTON_RADIUS = 12
 
 /**
- * 최초 진입 화면. Apple 로그인(iOS) / 카카오 로그인 / 게스트 중 하나를 고른다.
+ * 최초 진입 화면. Apple 로그인(iOS) / 카카오 로그인 / 구글 로그인(iOS·Android) / 게스트 중 하나를 고른다.
  * AuthContext.status 가 'signedOut' 일 때만 RootNavigator 가 이 화면을 보여준다.
  *
  * Apple 버튼은 iOS 이면서 이 바이너리에 ExpoAppleAuthentication 네이티브 모듈이 있고 기기가 지원할 때만 보인다
  * (src/lib/appleAuth.ts). 웹·안드로이드·모듈 없는 구버전 바이너리(OTA 로 이 JS 를 받은 1.0.0)에서는 숨는다.
  * Apple 이 승인한 시스템 버튼(AppleAuthenticationButton, 검은색)을 그대로 쓰고 카카오 버튼 위에 둔다.
  *
+ * 구글 버튼은 iOS·Android 이면서 이 바이너리에 구글 로그인 네이티브 모듈이 있을 때만 보인다(src/lib/googleAuth.ts).
+ * 웹·모듈 없는 구버전 바이너리에서는 숨는다. 라이브러리의 공식 버튼(iOS GIDSignInButton, Android Play 서비스
+ * 브랜딩 버튼)을 그대로 써서 구글 로고·글자는 SDK 가 그린다. 버튼이 직접 로그인하지 않게(signInBehavior 'none')
+ * 하고, 누르면 다른 버튼과 같이 동의 시트를 거친다.
+ *
  * 로그인 버튼을 누르면, 이 기기에서 지금 판(TERMS_VERSION)의 약관에 동의한 적이 없을 때 먼저 동의 시트
  * (SignupConsentSheet)를 띄우고, 동의하면 그 로그인을 이어서 연다. 설정의 "로그인하기"도 이 화면으로 와서 같은 길을 탄다.
  */
 export default function WelcomeScreen() {
-  const { loginWithDemo, pending, legalModal, setLegalModal, demoOpen, setDemoOpen, handleLogoTap, errorText, consentFor, setConsentFor, sheetProvider, runAfterConsent, requestLogin, handleConsentAgree, handleGuest, isBusy, appleButton, webAppleEnabled } = useWelcomeScreen()
+  const { loginWithDemo, pending, legalModal, setLegalModal, demoOpen, setDemoOpen, handleLogoTap, errorText, consentFor, setConsentFor, sheetProvider, runAfterConsent, requestLogin, handleConsentAgree, handleGuest, isBusy, appleButton, webAppleEnabled, googleButton: GoogleButton } = useWelcomeScreen()
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -82,6 +87,21 @@ export default function WelcomeScreen() {
             </>
           )}
         </TouchableOpacity>
+
+        {GoogleButton && (
+          <View pointerEvents={isBusy ? 'none' : 'auto'} style={styles.googleButtonWrap}>
+            <GoogleButton
+              signInBehavior="none"
+              onPress={() => void requestLogin('google')}
+              colorScheme="light"
+              size="wide"
+              disabled={isBusy}
+              loading={pending === 'google'}
+              style={styles.googleButton}
+              accessibilityLabel="Google로 시작하기"
+            />
+          </View>
+        )}
 
         {/* 웹 Apple 로그인(`appleWebAuth.ts`). Services ID 가 설정된 운영 주소에서만 켜지고, 아니면 예전 '준비 중' 버튼을
             보여 준다(10-05 요청). 아이폰 앱은 위의 진짜 시스템 버튼이 떠 여기로 오지 않는다 — 미완성 버튼이 iOS 심사(2.1)에 안 보인다.
@@ -197,6 +217,9 @@ const styles = StyleSheet.create({
   // 시스템 버튼에는 높이·너비만 준다(배경색·모서리는 buttonStyle·cornerRadius 로만 — Apple 규정).
   appleButton: { width: '100%', height: LOGIN_BUTTON_HEIGHT },
   applePending: { opacity: 0.6 },
+  // 공식 구글 버튼: 크기만 다른 로그인 버튼과 맞춘다(모양·색·로고는 SDK 가 그린다).
+  googleButtonWrap: { alignItems: 'center' },
+  googleButton: { width: '100%', height: LOGIN_BUTTON_HEIGHT },
   errorText: {
     fontSize: 13,
     fontFamily: FONTS.medium,

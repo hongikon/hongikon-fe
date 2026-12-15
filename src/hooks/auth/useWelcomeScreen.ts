@@ -1,17 +1,20 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Alert, Platform } from 'react-native'
 import { useAuth } from '../../contexts/AuthContext'
 import { isKakaoLoginCanceled } from '../../utils/auth/authContext'
 import { getAppleButton, isAppleSignInAvailable, isAppleSignInCanceled } from '../../lib/appleAuth'
 import { isWebAppleSignInEnabled } from '../../lib/appleWebAuth'
+import { getGoogleButton, isGoogleSignInAvailable, isGoogleSignInCanceled } from '../../lib/googleAuth'
 import { hasCurrentTermsConsent, saveTermsConsent } from '../../lib/termsConsent'
-import { type PendingAction, type LoginAction } from '../../utils/auth/welcomeScreen'
+import { pickLoginHandler, type PendingAction, type LoginAction } from '../../utils/auth/welcomeScreen'
 
 /** WelcomeScreen 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
 export function useWelcomeScreen() {
-  const { loginWithKakao, loginWithApple, loginWithDemo, continueAsGuest, loginError } = useAuth()
+  const { loginWithKakao, loginWithApple, loginWithGoogle, loginWithDemo, continueAsGuest, loginError } = useAuth()
   const [pending, setPending] = useState<PendingAction>(null)
   const [appleAvailable, setAppleAvailable] = useState(false)
+  // 구글: iOS·Android 이고 이 바이너리에 네이티브 모듈이 있을 때만(웹·구버전 바이너리는 false, src/lib/googleAuth.ts).
+  const [googleAvailable] = useState(isGoogleSignInAvailable)
   // 웹에선 Alert.alert 가 아무것도 띄우지 않아(react-native-web) 버튼 위에 문구로 보여준다.
   const [inlineError, setInlineError] = useState<string | null>(null)
   const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null)
@@ -82,12 +85,35 @@ export function useWelcomeScreen() {
     }
   }, [loginWithKakao])
 
+  const handleGoogleLogin = useCallback(async () => {
+    setPending('google')
+    setInlineError(null)
+    try {
+      await loginWithGoogle()
+    } catch (error: unknown) {
+      // 구글 창을 닫은 건 오류가 아니다 — Apple·카카오와 같이 아무것도 띄우지 않는다.
+      if (isGoogleSignInCanceled(error)) return
+      const message = error instanceof Error ? error.message : '로그인에 실패했어요.'
+      if (Platform.OS === 'web') {
+        setInlineError(message)
+      } else {
+        Alert.alert('구글 로그인 실패', message)
+      }
+    } finally {
+      setPending(null)
+    }
+  }, [loginWithGoogle])
+
   const startLogin = useCallback(
     (action: LoginAction) => {
-      if (action === 'apple') void handleAppleLogin()
-      else void handleKakaoLogin()
+      const handler = pickLoginHandler(action, {
+        apple: handleAppleLogin,
+        kakao: handleKakaoLogin,
+        google: handleGoogleLogin,
+      })
+      void handler()
     },
-    [handleAppleLogin, handleKakaoLogin],
+    [handleAppleLogin, handleKakaoLogin, handleGoogleLogin],
   )
 
   /** 동의 뒤 미뤄 둔 로그인을 한 번만 시작한다(iOS onDismiss 또는 대비용 타이머 중 먼저 부른 쪽). */
@@ -138,6 +164,7 @@ export function useWelcomeScreen() {
   const isBusy = pending !== null
   const appleButton = appleAvailable ? getAppleButton() : null
   const webAppleEnabled = isWebAppleSignInEnabled()
+  const googleButton = useMemo(() => (googleAvailable ? getGoogleButton() : null), [googleAvailable])
   return {
     loginWithDemo,
     pending,
@@ -157,5 +184,7 @@ export function useWelcomeScreen() {
     isBusy,
     appleButton,
     webAppleEnabled,
+    googleAvailable,
+    googleButton,
   }
 }

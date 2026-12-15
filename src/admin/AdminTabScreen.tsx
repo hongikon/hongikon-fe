@@ -10,6 +10,7 @@ import { ADMIN_COLORS, AdminHostProvider, AdminScrollProvider } from './ui'
 import DashboardScreen from './screens/DashboardScreen'
 import ReportsScreen from './screens/ReportsScreen'
 import FlaggedCommentsScreen from './screens/FlaggedCommentsScreen'
+import FlaggedCommunityScreen from './screens/FlaggedCommunityScreen'
 import FeedbackScreen from './screens/FeedbackScreen'
 import AskFeedbackScreen from './screens/AskFeedbackScreen'
 import UsersScreen from './screens/UsersScreen'
@@ -43,6 +44,7 @@ export default function AdminTabScreen() {
         focusCommentId={commentsFocus?.commentId ?? null}
       />
     )
+  else if (section === 'community') content = <FlaggedCommunityScreen />
   else if (section === 'users')
     content = (
       <UsersScreen

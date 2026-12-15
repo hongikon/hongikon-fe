@@ -1,4 +1,5 @@
-import { ActivityIndicator, Animated, FlatList, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Animated, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import AppModal from './AppModal'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
@@ -83,7 +84,7 @@ export default function ImageViewerModal({ urls, startIndex, onClose, inline = f
   if (inline) return open ? content : null
 
   return (
-    <Modal
+    <AppModal
       visible={open}
       transparent
       animationType="fade"
@@ -92,7 +93,7 @@ export default function ImageViewerModal({ urls, startIndex, onClose, inline = f
       supportedOrientations={['portrait', 'landscape']}
     >
       {content}
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -10,7 +10,7 @@ import { TAB_BAR_BASE_STYLE } from '../../navigation/tabBarStyles'
 /** AskTabScreen 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
 export function useAskTabScreen() {
   const { status, accessToken, logout } = useAuth()
-  const { navigation, showOnMap, routeTo, openSettings, searchNews } = useAskTabNavigation()
+  const { navigation, showOnMap, routeTo, openSettings, searchNews, openNotice } = useAskTabNavigation()
   const insets = useSafeAreaInsets()
   const tabBarHeight = useBottomTabBarHeight()
   const loggedIn = status === 'authenticated' && !!accessToken
@@ -28,6 +28,7 @@ export function useAskTabScreen() {
     routeTo,
     openSettings,
     searchNews,
+    openNotice,
     insets,
     tabBarHeight,
     loggedIn,

@@ -157,6 +157,9 @@ function routeForNotification(data: PushNotificationData): void {
     case 'settings':
       navigationRef.navigate('Main', { screen: 'Settings' })
       return
+    case 'community':
+      navigationRef.navigate('Main', { screen: 'Community', params: { screen: 'CommunityHome' } })
+      return
     case 'none':
       return
   }

@@ -42,14 +42,14 @@ export const COMMENT_ACTION_META: Record<CommentAction, { label: string; target:
  * 공개 중이면 유지·숨김·삭제, 신고 누적으로 자동 숨김됐으면 다시 공개·숨김 유지(사유와 함께 작성자에게 다시 알림)·삭제.
  * 어떤 처리든 서버가 검토 시각을 남겨 그 전 신고는 더 세지 않는다 — 그래서 처리한 댓글은 다음에 목록을 받을 때 빠진다.
  */
-export function commentActionsFor(comment: AdminComment): CommentAction[] {
+export function commentActionsFor(comment: Pick<AdminComment, 'status'>): CommentAction[] {
   if (comment.status === 'VISIBLE') return ['keep', 'hide', 'delete']
   if (comment.status === 'HIDDEN') return ['restore', 'hide', 'delete']
   return []
 }
 
 /** 버튼 글자. 이미 숨겨진 댓글의 '숨김'은 '숨김 유지'. */
-export function commentActionLabel(comment: AdminComment, action: CommentAction): string {
+export function commentActionLabel(comment: Pick<AdminComment, 'status'>, action: CommentAction): string {
   return comment.status === 'HIDDEN' && action === 'hide' ? '숨김 유지' : COMMENT_ACTION_META[action].label
 }
 

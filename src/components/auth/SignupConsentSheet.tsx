@@ -11,15 +11,16 @@ import { openLegalPage } from '../../utils/common/openSitePage'
 import ConsentCheckRow from './consent/ConsentCheckRow'
 import PrivacyProcessingNotice from './consent/PrivacyProcessingNotice'
 import { useSignupConsentSheet } from '../../hooks/auth/useSignupConsentSheet'
+import type { LoginAction } from '../../utils/auth/welcomeScreen'
 
 export interface SignupConsentSheetProps {
   visible: boolean
-  /** 어떤 계정으로 시작하는지. 개인정보 안내 문구를 그 계정에 맞춘다(null 이면 둘 다 적는다). */
-  provider: 'kakao' | 'apple' | null
+  /** 어떤 계정으로 시작하는지. 개인정보 안내 문구를 그 계정에 맞춘다(null 이면 모두 적는다). */
+  provider: LoginAction | null
   /** 모든 항목을 체크하고 "동의하고 시작하기"를 눌렀을 때. 기록·로그인은 부르는 쪽이 한다. */
   onAgree: () => void
   onClose: () => void
-  /** 시트가 닫힌 뒤 불린다. 다음 시스템 화면(Apple·카카오 로그인)을 이때 띄운다. */
+  /** 시트가 닫힌 뒤 불린다. 다음 시스템 화면(Apple·카카오·구글 로그인)을 이때 띄운다. */
   onDismiss?: () => void
 }
 

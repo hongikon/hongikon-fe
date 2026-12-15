@@ -17,4 +17,5 @@ export type SettingsModalType =
   | 'hiddenUsers'
   | 'myReports'
   | 'official'
+  | 'schoolVerification'
   | null

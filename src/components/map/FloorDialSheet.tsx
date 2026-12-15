@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import AppModal from '../common/AppModal'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { COLORS } from '../../constants/colors'
 import { FONTS, TYPE } from '../../constants/typography'
@@ -26,9 +27,9 @@ export interface FloorDialSheetProps {
  */
 export default function FloorDialSheet(props: FloorDialSheetProps) {
   return (
-    <Modal transparent visible={props.building !== null} animationType="fade" onRequestClose={props.onCancel}>
+    <AppModal transparent visible={props.building !== null} animationType="fade" onRequestClose={props.onCancel}>
       <SafeAreaProvider>{props.building ? <SheetBody {...props} building={props.building} /> : null}</SafeAreaProvider>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -8,6 +8,7 @@ export const SECTION_PATHS: Record<AdminSection, string> = {
   dashboard: '/admin',
   reports: '/admin/reports',
   comments: '/admin/comments',
+  community: '/admin/community',
   users: '/admin/users',
   feedback: '/admin/feedback',
   askFeedback: '/admin/ask-feedback',

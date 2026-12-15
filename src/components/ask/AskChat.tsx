@@ -38,6 +38,8 @@ export interface AskChatProps {
   onOpenSettings?: (screen: "alerts" | "subscriptions") => void;
   /** 소식 탭 게시글 검색을 그 말로 열기(11-09 — '○○ 공지 찾아줘'). 없으면 버튼 없음. */
   onSearchNews?: (query: string) => void;
+  /** 인사의 '많이 본 공지'를 누르면 소식 상세로. 없으면 그 칸을 그리지 않는다. */
+  onOpenNotice?: (newsId: string) => void;
   /** 서버에 한 번 물은 뒤(성공·실패 모두) — 남은 수를 다시 받는다. */
   onAsked?: () => void;
 }
@@ -52,8 +54,8 @@ export interface AskChatProps {
  *    짧게 답한다(모르면 모른다고 하고 담당 부서를 안내). 답 아래 '근거 안내 보기'로 ①의 원문 안내를 펼친다.
  *    되묻기 단계면 ①처럼 버튼으로 되묻는다. 서버가 실패하면(꺼짐·한도·키·네트워크) ①·②로 돌아가지 않고 실패를 알린다(10-27).
  */
-export default function AskChat({ onClose, serverKey, accessToken, beta = false, bottomInset, composerNote, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onAsked }: AskChatProps) {
-  const { insets, auth, appMode, composer, composerBottom, messages, scroll, ask, stopAsk, clearChat, pending, actions, env, canSend } = useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onAsked })
+export default function AskChat({ onClose, serverKey, accessToken, beta = false, bottomInset, composerNote, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onOpenNotice, onAsked }: AskChatProps) {
+  const { insets, auth, appMode, composer, composerBottom, messages, scroll, ask, stopAsk, clearChat, pending, actions, env, canSend } = useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onOpenNotice, onAsked })
   const renderMessage = useCallback<ListRenderItem<ChatMessage>>(
     ({ item }) => <MessageItem item={item} env={env} actions={actions} />,
     [env, actions],

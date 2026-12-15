@@ -22,6 +22,11 @@ interface AuthContextValue {
    * (`isAppleSignInCanceled` 로 걸러 조용히 넘긴다). 그 밖의 실패는 보여줄 문구를 담은 Error.
    */
   loginWithApple: () => Promise<void>
+  /**
+   * 구글 로그인(iOS·Android). 사용자가 구글 창을 닫으면 `isGoogleSignInCanceled` 로 가릴 수 있는 오류를 던진다
+   * (조용히 넘긴다). 그 밖의 실패는 보여줄 문구를 담은 Error.
+   */
+  loginWithGoogle: () => Promise<void>
   /** 앱 심사용 데모 계정(아이디·비밀번호). 실패하면 보여줄 문구를 담은 Error 를 던진다. */
   loginWithDemo: (username: string, password: string) => Promise<void>
   continueAsGuest: () => Promise<void>

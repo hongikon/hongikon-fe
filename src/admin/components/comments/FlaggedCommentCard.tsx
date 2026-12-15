@@ -3,6 +3,7 @@ import { COLORS } from '../../../constants/colors'
 import { FONTS } from '../../../constants/typography'
 import { REPORT_STATUS_LABEL, formatDateTime, formatMemberRef, formatRelative } from '../../format'
 import { useCommentModeration } from '../../hooks/comments/useCommentModeration'
+import { updateCommentStatus } from '../../api'
 import type { AdminComment, AdminFlaggedComment } from '../../types'
 import { Badge, Button, Card, ConfirmBar, InlineError, useAdminHost, type Tone } from '../../ui'
 import {
@@ -28,7 +29,7 @@ interface Props {
 /** 신고 댓글 카드 한 장: 상태·신고 배지, 제보·본문, 사유·작성자·시각, 처리 버튼(숨김·삭제는 사유 입력). */
 export function FlaggedCommentCard({ item, handled, highlighted, onDone }: Props) {
   const app = useAdminHost() === 'app'
-  const { pending, busy, error, confirming, setConfirming, reason, setReason, run, onPress } = useCommentModeration(item, app, onDone)
+  const { pending, busy, error, confirming, setConfirming, reason, setReason, run, onPress } = useCommentModeration<AdminComment>(item, app, onDone, updateCommentStatus)
 
   const reasons = flagReasonsText(item.flagReasons)
   // 표시 이름 + 회원 번호만. authorNickname(예전 서버는 로그인 닉네임 원문)은 쓰지 않는다(개인정보 최소 처리).

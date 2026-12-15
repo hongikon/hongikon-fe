@@ -635,3 +635,166 @@ Xcode 27.1 설치 뒤 preview-simulator 빌드를 iPhone 18 Pro(iOS 27.1)에 깔
 - 훅·유틸 분리 규칙(리팩터링 #78) 그대로: 화면은 `useRoadsAdmin`·`useWalkRestrictionSpots` 를 부르고, 계산은 `utils/roads/roadMap.ts`·`term.ts`.
 - 검증: `tsc` 0, `pnpm test` 294 통과(새 `map-accessRestrictions.test.ts`, `admin-facilityDraft` 기간 테스트). 로컬 서버 8097 + 웹 8081 에서 관리 화면(웹·앱 관리 탭)·시설 시트·길찾기 금지 표시 확인. 휴대폰 기기 확인은 아직.
 - 서버 의존: hongikon-be `feat/map-access-restrictions`(운영 SQL 필요). 서버가 아직 없으면 금지 표시만 빠지고 나머지는 그대로.
+
+## 2026-11-30 — 학교 메일 인증 화면(커뮤니티 1단계)
+
+- 설정 > 계정에 '학교 인증' 줄(확인됨 / 인증하기) → `SchoolVerificationModal`: 도메인 고르기(학교 Gmail `@g.hongik.ac.kr` / Office365 `@mail.hongik.ac.kr`) + 아이디 → 코드 받기 → 6자리 입력(다시 받기 60초, 메일 주소 바꾸기) → 완료. 주소 전체를 붙여 넣어도 도메인을 맞춘다(`utils/settings/schoolEmail.ts`).
+- API `src/apis/schoolVerification.ts`(서버 `SchoolVerificationController`). 서버 배포 전(404/405/재발급 뒤 401)이면 줄을 숨긴다. 400·409·429 는 서버 문구, 503 은 "지금은 인증 메일을 보낼 수 없어요".
+- 상태는 `useSettingsAccount` 가 불러 인증 직후 응답을 바로 보인다. 커뮤니티 글·댓글에서 막히는 순간 이 창을 띄우는 연결은 커뮤니티 화면을 만들 때.
+- 테스트 `settings-schoolEmail` 3개, 전체 308 통과, tsc 통과. 화면은 실기기·시뮬레이터로 아직 못 봄.
+- 출시 전: 처리방침(학교 인증 수집 항목·메일 발송 위탁) 변경과 공지.
+- (사용자 요청) 게시판에 들어갈 때 학생 안내: 하단 탭에 **커뮤니티**(지도·소식·커뮤니티·물어보기·설정) — 게시판 8개 목록(`constants/communityBoards.ts`), 캠퍼스는 누구나(지금은 지도로), 나머지는 '학생 전용'. 학생 게시판에 들어가면 `StudentOnlyGate`: 게스트 → 로그인하러 가기, 미인증 → 학교 메일로 인증하기(인증 창) → 끝나면 바로 게시판. 게시판 안은 아직 "아직 글이 없어요"(posts API 전).
+- 인증 상태는 `hooks/auth/useSchoolVerificationStatus` 하나로 설정과 게시판 입구가 같이 쓴다.
+- (사용자 요청) 한 메일 = 한 계정: 인증 창 문구를 "한 학교 메일은 한 계정에만, 인증하면 바꿀 수 없어요(@g·@mail 같은 아이디는 같은 메일)"로, 이미 인증한 계정은 인증한 메일만 보여 준다.
+- 웹(390×844)으로 게스트 화면 확인: 커뮤니티 목록·자유 게시판 입구 안내. 로그인·미인증 화면과 인증 창은 아직 못 봄. tsc 통과.
+
+## 2026-12-01 — 학생 게시판 화면(글 목록·상세·글쓰기)
+
+- 게시판 안: 글 목록(`BoardPostList` — 당겨서 새로고침, 끝까지 내리면 다음 페이지, 돌아올 때마다 새로), 머리 오른쪽 연필 = 글쓰기(인증한 사람에게만).
+- 글 상세(`CommunityPostScreen`): 본문·공감(바로 바뀌고 실패하면 되돌림)·댓글·답글(한 단계)·익명 칩·내 글 고치기/지우기(확인)·남의 글·댓글 ⋮(숨기기·신고, `ModerationMenu` 에 '글' 추가). 탭 바는 상세·글쓰기에서 숨긴다.
+- 글쓰기(`CommunityWriteScreen`): 제목 60·내용 3000, 익명 토글(새 글만), 장터·분실물·모집 주의 문구. 서버 문구(필터·한도)를 그대로 보인다(`communityErrorMessage`).
+- 숨긴 사용자의 글·댓글은 빼고(최상위 댓글을 빼면 답글도), 익명은 숨기기 대상이 아니다. 시각은 일주일 뒤부터 날짜(`formatPostTime`).
+- 테스트 312 통과(새 4), tsc 통과. 웹(390×844, API 가짜 응답)으로 로그인·미인증 입구, 글 목록, 글 상세, 장터 글쓰기 화면 확인.
+
+## 2026-12-01 — 관리: 신고 게시글
+
+- 관리 탭·웹 콘솔에 '신고 게시글'(`FlaggedCommunityScreen`, `/admin/community`): 학생 게시판 글·댓글 신고를 최근 신고 순으로, 카드에 게시판·글 제목·익명 여부·실제 작성자·사유. 처리(유지·숨김·삭제·다시 공개, 숨김·삭제는 사유 → 작성자 알림)는 신고 댓글과 같다 — `useCommentModeration` 을 업데이트 함수·이름('댓글'/'글')을 받게 일반화해 둘이 같이 쓴다.
+- 목업(`/admin?mock=1`)에 게시판 신고 2건. 웹으로 목록·숨김 확인 막대·처리 뒤 '방금 숨김 처리함' 확인.
+- 작성자가 받는 POST_MODERATED 알림을 누르면 커뮤니티 탭을 연다.
+- 테스트 313 통과, tsc 통과.
+
+## 2026-12-05 — 커뮤니티 첫 화면 다시 그리기(시안 v2 A + 색 v3 A1)·검색·탭 순서
+
+- 하단 탭 순서: 지도 · **커뮤니티** · 소식 · 물어보기 · 설정(12-02 사용자).
+- 첫 화면(`CommunityScreen`): 옅은 라벤더 머리(`home/homeColors.ts` — 진한 남색이 쨍하다는 피드백으로 A1, 다른 색은 여기만 바꾸면 됨)에 검색창, 지금 뜨는 키워드(`TrendingTicker` — 3초마다 한 줄씩, 누르면 1~10위, 키워드 누르면 검색), 지금 캠퍼스에서(`LiveCampusCard` — 진행 중 제보, LIVE·남은 시간·장소·분류, 누르면 지도에서 그 제보). 아래 게시판 타일 4×2(짧은 소개, 인증 전 자물쇠), 모든 게시판 새 글(게시판 이름 붙임) — 인증 전이면 안내 카드. 오른쪽 아래 글쓰기(게시판은 글쓰기 화면에서 고름).
+- 검색(`CommunitySearchScreen`): 최근 검색(기기에만), 지금 뜨는 키워드 1~10위, 결과는 모든 학생 게시판 제목·본문에서 찾은 말을 남색으로 칠함, 다음 페이지 이어 받기. 학교 인증 필요.
+- 로컬 서버(복제 DB·진행 중 제보 3건·키워드 데이터)로 첫 화면·키워드 펼침·검색 전/결과 확인. 테스트 316, tsc 통과.
+- 아직: 검색에 캠퍼스 제보·공지 포함, 공지 댓글.
+## 2026-11-17 — 물어보기: 홍익온 만든 사람 소개(about-team)
+
+- `scripts/ask/topics/ext_about.py`: "홍익온 누가 만들었어", "개발자 누구야", "최석훈" 등 → 개발팀장 소개(운영진 정리, 본인이 준 사실만, 문의는 hongikonsupport@gmail.com). 채용·교수·동아리·학과 등은 빼서 겹치지 않게.
+- `cases/ext_about.json` 5문항, 경로 정답표 2868/2868. 서버 카탈로그·프롬프트는 BE 같은 날 worklog.
+
+---
+
+## 2026-12-13 · 구글 로그인 PR 1(기능 구현, 사용자 요청)
+
+**목표**: 앱(iOS·Android)에 구글 로그인 추가. 서버 `POST /auth/google { idToken, nonce }`(이미 dev)에 붙인다. 개인정보처리방침·약관 본문(`legalText.ts`, `scripts/static-pages.mjs`)과 `TERMS_VERSION` 은 PR 2 에서 따로 한다.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/lib/googleAuth.ts` | 신규 | 네이티브 모듈 판별·공식 버튼·`requestGoogleSignIn`(configure → presentExplicitSignIn) |
+| `src/lib/googleSignInFlow.ts` | 신규 | nonce(`createAppleNonce` 재사용)·configure 인자·응답 해석(취소 → `GoogleSignInCanceledError`) 순수 함수 |
+| `src/constants/googleAuth.ts` | 신규 | 웹·iOS(번들 ID 별) 클라이언트 ID, 뒤집은 URL scheme |
+| `src/utils/auth/loginProvider.ts` | 신규 | `LoginProvider`(+`google`), `toLoginProvider` 를 RN 의존 없는 파일로 |
+| `src/apis/auth.ts` | +13 | `loginWithGoogleRequest`(retries 0) |
+| `src/hooks/auth/useAuthProvider.ts` | +33 / -2 | `loginWithGoogle`(Apple 과 같은 오류 구조, 404 는 "꺼져 있어요") |
+| `src/hooks/auth/useWelcomeScreen.ts` · `src/utils/auth/welcomeScreen.ts` | 수정 | `googleAvailable`, `handleGoogleLogin`, `pickLoginHandler`(종류별 명시 분기) |
+| `src/screens/WelcomeScreen.tsx` | +25 / -2 | 카카오 아래 공식 구글 버튼(웹·옛 바이너리 숨김) |
+| `src/contexts/AuthContext.tsx` · `src/utils/auth/authContext.ts` | 수정 | `loginWithGoogle` 타입, `LoginProvider` 다시 내보내기 |
+| 동의 시트 3개 파일 | 수정 | provider 에 google, 안내 "구글 계정 식별자와 닉네임(이름이 있으면)" |
+| `src/utils/settings/account.ts` · `src/apis/users.ts` · `useNicknameModal.ts` · `WithdrawConfirmDialog.tsx` · `SupportModal.tsx` | 수정 | Google 표기, "카카오·Apple·Google" |
+| `app.json` · `app.config.ts` · `package.json` · `tsconfig.json` | 수정 | 플러그인(`iosUrlScheme` 변형별), `extra.googleIosClientId`, 패키지 2개, `allowImportingTsExtensions` |
+| `scripts/test/auth-googleLogin.test.ts` · `settings-screen.test.ts` | 신규·+3 | 11개 + 표기 3줄 |
+| `docs/release-build.md` | +35 / -2 | 1-4 구글 로그인(새 빌드 필요, 공개 설정값, 콘솔 체크리스트) |
+
+### 1. 라이브러리와 버전
+
+`react-native-nitro-google-signin` 2.3.1 + `react-native-nitro-modules` 0.37.2(정확한 버전 고정). 패키지의 peerDependencies 는 `expo >=49`, `react-native >=0.76`, `react-native-nitro-modules >=0.36.0` 이고, 패키지에 든 `compatibility.json` 의 2.x 줄이 RN 0.76~0.87·Nitro 0.36.x/0.37.x 다. 설치 때 peer 경고 없음. 이름이 비슷한 `react-native-nitro-google-sso` 는 쓰지 않았다.
+
+### 2. signIn() 대신 presentExplicitSignIn()
+
+처음 지시는 `configure({ nonce })` 뒤 `signIn()` 이었지만, 패키지 네이티브 코드(2.3.1)를 읽어 보니 `signIn()` 은 '조용한 복원'이다. iOS 는 `currentUser` 나 `restorePreviousSignIn` 을 그대로 돌려줘 **configure 의 nonce 가 들어가지 않고**(이전 로그인 때의 ID 토큰 → 서버 nonce 검증 401), 처음 쓰는 사용자는 iOS·Android 모두 `noSavedCredentialFound` 를 받는다. nonce 가 실제로 쓰이는 건 대화형인 `createAccount()`·`presentExplicitSignIn()` 뿐이라, 사용자 확인을 받아 `presentExplicitSignIn()`(Android: `GetSignInWithGoogleOption` 버튼 흐름, iOS: `signIn(withPresenting:…nonce:)`)으로 했다. 시도할 때마다 새 nonce 로 configure 를 다시 부른다.
+
+취소 처리(이 함수 기준으로 네이티브 코드에서 확인): iOS 는 `GIDSignInError.canceled` 이거나 user 가 없으면 `{ type: 'cancelled' }`, Android 는 `GetCredentialCancellationException` 이면 `{ type: 'cancelled' }`(단 오류 문구가 개발자 설정 오류처럼 보이면 `DEVELOPER_ERROR` 로 던짐). 던지지 않고 돌려주므로 `buildGoogleLoginRequest` 가 이를 `GoogleSignInCanceledError` 로 바꿔 던지고, 웰컴 화면이 Apple·카카오와 같은 자리에서 `isGoogleSignInCanceled` 로 걸러 조용히 넘긴다. `noSavedCredentialFound` 와 빈 토큰은 일반 실패.
+
+### 3. 범위(scope)와 수집 항목
+
+`configure` 의 `scopes` 는 **추가** 범위라 기본 범위를 줄일 수 없다. iOS 는 GoogleSignIn SDK 기본(openid·email·profile), Android 는 Credential Manager 의 ID 토큰(이메일·이름·사진 클레임 포함)이다. 그래서 scopes·offlineAccess 는 넘기지 않았다(넘기면 Android 가 로그인 뒤 추가 권한 창을 띄운다). 서버는 이메일을 저장하지 않으니 앱 안내도 "구글 계정 식별자와 닉네임(이름이 있으면)"만 적었다.
+
+### 4. 옛 바이너리 보호
+
+두 패키지 모두 불러오는 순간 네이티브 쪽을 찾다가 없으면 throw 한다(Nitro 는 `TurboModuleRegistry.getEnforcing('NitroModules')`, 구글 패키지는 모듈 맨 위 `createHybridObject`). `googleAuth.ts` 는 iOS·Android 일 때만 `TurboModuleRegistry.get('NitroModules')`(없으면 null) → `require('react-native-nitro-modules')` → `hasHybridObject('NitroGoogleSignin')` → `require` 패키지 순으로 보고, 전체를 try/catch 로 감싸 어떤 오류든 '없음'(버튼 숨김)이다. iOS 는 `extra.googleIosClientId` 가 없어도 숨긴다.
+
+> **미결**: 이 판별이 실제 옛 바이너리(OTA 로 이 JS 를 받은 1.1.0)에서 앱을 죽이지 않고 버튼만 숨기는지는 이 환경에서 확인할 수 없다 — 기기에서 확인 필요.
+
+### 5. 변형별 설정
+
+iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARIANT` 로 골라 플러그인 `iosUrlScheme`(뒤집은 값)과 `extra.googleIosClientId` 에 넣는다. 웹 클라이언트 ID 는 세 변형 공통이라 JS 가 상수로 바로 쓴다. app.config.ts 가 `src/constants/googleAuth.ts` 를 불러오는데, Expo 설정 로더(Node)는 확장자 없는 `.ts` 를 찾지 못해(`Cannot find module`) `./src/constants/googleAuth.ts` 로 적고 tsconfig 에 `allowImportingTsExtensions`(noEmit 이라 가능)를 켰다. `expo config` 로 세 변형 모두 번들 ID·클라이언트 ID·scheme 이 맞고, preview introspect 의 `CFBundleURLTypes` 에 `com.googleusercontent.apps.504827089481-31u7…` 가 들어가는 것을 확인했다.
+
+### 6. toLoginProvider
+
+예전엔 저장 값이 'apple'·'demo' 가 아니면 모두 'kakao' 였다. 'google' 을 더하고, 값이 없을 때만 'kakao'(Apple 전 사용자, 기존 동작), 모르는 값은 null 을 돌려주게 했다.
+
+> **미결**: 설정 화면 표기 `loginProviderName(null)` 은 기존 테스트대로 여전히 '카카오'라, 모르는 값의 표기까지 바꾸려면 null 일 때 문구를 정해야 한다.
+
+### 7. 확인
+
+- `npx tsc --noEmit -p .` 0 오류. `pnpm test` 316/316(기존 305 + 새 11). 린트 스크립트는 package.json 에 없다.
+- `npx expo export -p web`, `-p android -p ios`(scratchpad 로) 성공. 웹 번들에도 패키지 코드는 들어가지만 `Platform.OS` 검사 뒤의 `require` 라 평가되지 않는다(Apple 패키지와 같은 방식).
+- EAS 빌드·스토어 제출·`eas.json` 자격 증명은 건드리지 않았다.
+
+> **미결(기기 확인)**: 옛 바이너리 버튼 숨김, ID 토큰 `aud` 가 웹 클라이언트 ID 인지(디코드), `nonce` 클레임이 sha256(원본)인지, 취소 시 아무 창도 안 뜨는지, 이름 클레임 유무(없으면 서버 닉네임), Android SHA-1(Play 앱 서명 포함) 등록 뒤 계정 고르기, 공식 버튼의 글자(언어)·너비 100% 모양, iOS prebuild 의 Podfile 패치(플러그인이 AppCheckCore 등 modular_headers 추가)와 `pod install`, GoogleSignIn 의존 pod 의 privacy manifest.
+
+---
+
+## 2026-12-15 · 구글 로그인: configure 인자와 타입을 라이브러리 실제 타입에 연결(리뷰 반영)
+
+**목표**: `require` 결과를 직접 만든 인터페이스로 단언(as)해 tsc 가 라이브러리 실제 타입과 대조하지 못하던 것을 고친다. Android 에서 iosClientId 를 null 대신 undefined 로.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/lib/googleAuth.ts` | 수정 | 직접 만든 패키지·버튼 인터페이스를 지우고 `import type` 한 실제 선언(`typeof` 모듈, `GoogleSignInButtonProps`)으로. iosClientId 는 iOS 에서만, 없으면 undefined |
+| `src/lib/googleSignInFlow.ts` | 수정 | `GoogleConfigureParams` 를 `OneTapConfigureParams` 에서, 응답 타입을 `OneTapResponse`·`OneTapSuccessData` 에서 가져옴. iosClientId 가 없으면 키를 넣지 않음 |
+| `scripts/test/auth-googleLogin.test.ts` | 수정 | undefined·빈 값이면 `iosClientId` 키 없음(null 아님) 테스트 추가 |
+
+### 1. 라이브러리 실제 타입(2.3.1 `lib/typescript`)
+
+- `GoogleOneTapSignIn.configure(params: OneTapConfigureParams): void`. `webClientId: string`, `iosClientId?: string | null`, `nonce?: string | null`(그 밖에 offlineAccess·hostedDomain·scopes·autoSelectOnSignIn 은 선택). null 도 타입상 받지만, 값이 없을 때는 키를 빼 undefined 로 넘기게 바꿨다(Android 는 iosClientId 를 쓰지 않으므로 iOS 에서만 넘긴다).
+- `presentExplicitSignIn(): Promise<OneTapResponse>`. `{ type: 'success' | 'noSavedCredentialFound' | 'cancelled'; data: OneTapSuccessData | null }`.
+- `checkPlayServices(showErrorResolutionDialog?: boolean): Promise<void>`.
+- `GoogleSignInButtonProps`: `colorScheme`·`size`·`disabled` 는 필수(`Pick<GoogleSignInButtonViewProps, …>`), `signInBehavior?: 'credentialManager' | 'buttonFlow' | 'none'`, `onPress?`, `loading?`, `style`·`accessibilityLabel` 등. 예전 우리 인터페이스는 앞의 셋을 선택으로 적어 실제와 달랐다(화면은 셋을 모두 넘기고 있어 동작 차이는 없었다).
+
+### 2. 연결 방법과 확인
+
+`import type * as … from 'react-native-nitro-google-signin'` 와 `typeof` 로 패키지 타입을 가져오고, 런타임은 예전처럼 `getPackage()` 안의 `require` 만 쓴다. `require` 결과에 붙이는 단언(as)은 남지만, 이제 그 대상이 패키지의 실제 선언이다.
+- 임시 파일로 확인: 실제 `presentExplicitSignIn()` 결과를 `buildGoogleLoginRequest` 에, `GoogleConfigureParams` 를 실제 `configure` 에 넘기는 것은 통과. 없는 응답 종류, `webClientId: 1`, `checkPlayServices('yes')`, 버튼 `size` 빠짐은 tsc 오류 4건으로 잡혔다(확인 뒤 지움).
+- Babel(babel-preset-expo, ios·android·web)로 변환해 보니 두 파일의 모듈 맨 위 require 에 nitro 패키지가 없다. `googleSignInFlow.ts` 에는 패키지 참조가 아예 남지 않고, `googleAuth.ts` 는 `getPackage()` 안의 require 둘뿐이다 — 옛 바이너리 보호는 그대로다.
+- `npx tsc --noEmit -p .` 0 오류, `pnpm test` 317/317(새 1개).
+
+---
+
+## 2026-12-15 · 앱에서 학교 Google 계정 인증(네이티브 버튼)
+
+**목표**: 빈 껍데기였던 네이티브 `SchoolGoogleButton` 을 채워 iOS·Android 앱에서도 학교 인증을 하게 한다. 웹 버튼 동작, 서버 호출, 구글 로그인 동작은 그대로.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/components/settings/SchoolGoogleButton.tsx` | 구현 | 공식 버튼 → `requestGoogleSignIn` → `onToken`. 취소는 무시, 그 밖은 `onError`. 진행 중·서버 확인 중 비활성화 |
+| `src/components/settings/SchoolGoogleButton.web.tsx` | 수정 | 상수 `SCHOOL_GOOGLE_AVAILABLE` → 함수 `isSchoolGoogleAvailable()`(늘 true). 버튼은 그대로 |
+| `src/components/settings/SchoolVerificationModal.tsx` · `src/hooks/settings/useSchoolVerificationModal.ts` | 수정 | 가능 여부를 그릴 때 읽음, 구글 창 오류 표시(`failGoogle`) |
+| `src/utils/settings/schoolGoogle.ts` | 신규 | 학교 도메인, 구글 창 오류 → 한국어 문구(순수 함수) |
+| `src/lib/googleAuth.ts` · `src/lib/googleSignInFlow.ts` | 수정 | 선택 인자 `hostedDomain` 만 추가. 로그인은 인자 없이 불러 configure 값이 전과 같다 |
+| `scripts/test/settings-schoolGoogle.test.ts` | 신규 | 4개 |
+
+### 1. hostedDomain(패키지 2.3.1 소스로 확인)
+
+`OneTapConfigureParams.hostedDomain?: string | null` 이 있다. 학교 인증에서만 `g.hongik.ac.kr` 을 넘긴다. 플랫폼마다 뜻이 다르다.
+- iOS: `GIDConfiguration.hostedDomain` 으로 들어간다.
+- Android: 계정 목록을 거르는 `setHostedDomainFilter` 는 `signIn`·`createAccount` 에만 걸린다. 우리가 쓰는 `presentExplicitSignIn` 은 목록을 거르지 않고, 고른 뒤 토큰의 `hd` 가 다르거나 없으면 `ONE_TAP_START_FAILED` 를 던진다. 즉 힌트가 아니라 앱 쪽 차단이다. 전용 코드가 없어 문구로 알아보고 "학교 Google 계정이 아니에요"로 바꾼다.
+- configure 는 시도마다 값을 통째로 바꾸므로 학교 인증 뒤 로그인에 도메인이 남지 않는다.
+
+### 2. 확인
+
+- `npx tsc --noEmit -p .` 0 오류, `pnpm test` 329/329(새 4개). `expo export` 웹·Android·iOS 성공.
+- Babel(ios·android·web) 변환: 바꾼 파일의 맨 위 require 에 nitro 패키지가 없고, `googleAuth.ts` 의 `getPackage()` 안 require 둘뿐이다.
+- 변환한 코드를 가짜 네이티브로 실행: NitroModules 가 없으면 패키지를 하나도 부르지 않고 false, Nitro 만 있고 구글 객체가 없어도 false, 둘 다 있으면 true.
+- `package.json`·`app.config.ts`·`app.json` 은 바꾸지 않았다. 구글 로그인과 같은 패키지·설정을 쓴다.
+
+> **미결(기기 확인)**: 로그인과 다른 학교 계정 고르기, 학교 계정이 기기에 없을 때 Android 흐름, 학교 계정 토큰의 `hd` 가 정확히 `g.hongik.ac.kr` 인지(다르면 Android 에서 모두 막힌다 → 그때는 Android 에 hostedDomain 을 넘기지 않는다), 통합로그인의 '비정상적인 접근' 여부, 인증 창(Modal) 위에 구글 창이 뜨는지, 옛 바이너리의 웹 인증 안내.
