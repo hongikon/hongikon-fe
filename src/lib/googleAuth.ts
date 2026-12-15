@@ -86,14 +86,16 @@ export function getGoogleButton(): GoogleButtonComponent | null {
  *   처음 쓰는 사용자는 iOS·Android 모두 noSavedCredentialFound 를 받는다. presentExplicitSignIn() 은 매번
  *   대화형 로그인(Android: 'Google 로 로그인' 버튼 흐름, iOS: signIn(withPresenting:))으로 이번 nonce 를 넣은 새 토큰을 받는다.
  * - 취소하면 {@link GoogleSignInCanceledError} 를 던진다(라이브러리는 취소를 { type: 'cancelled' } 로 돌려준다).
+ * - hostedDomain 은 학교 인증만 넘긴다(로그인은 인자 없이 부른다). iOS 는 구글 로그인 페이지에 힌트로 가고,
+ *   Android 의 이 흐름은 계정 목록을 거르지 않고 고른 뒤 토큰의 hd 가 다르면 던진다.
  */
-export async function requestGoogleSignIn(): Promise<GoogleLoginRequestBody> {
+export async function requestGoogleSignIn({ hostedDomain }: { hostedDomain?: string } = {}): Promise<GoogleLoginRequestBody> {
   const pkg = getPackage()
   if (!pkg) throw new Error('이 기기에서는 구글 로그인을 쓸 수 없어요.')
   const nonce = createGoogleNonce()
   // iosClientId 는 iOS 에서만 넘긴다(Android 는 쓰지 않음). 없으면 키를 빼 undefined 로 간다.
   const ios = Platform.OS === 'ios' ? iosClientId() : undefined
-  pkg.GoogleOneTapSignIn.configure(buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, ios, nonce.hashed))
+  pkg.GoogleOneTapSignIn.configure(buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, ios, nonce.hashed, hostedDomain))
   // Android: Play 서비스가 없거나 오래됐으면 구글의 업데이트 안내를 띄우고 throw 한다. iOS 는 바로 통과.
   await pkg.GoogleOneTapSignIn.checkPlayServices(true)
   const response = await pkg.GoogleOneTapSignIn.presentExplicitSignIn()

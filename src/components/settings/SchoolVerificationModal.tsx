@@ -8,7 +8,7 @@ import { FONTS, TYPE } from '../../constants/typography'
 import ModalHeader, { ModalPanel } from './ModalHeader'
 import ContentColumn from '../common/ContentColumn'
 import Button from '../common/Button'
-import SchoolGoogleButton, { SCHOOL_GOOGLE_AVAILABLE } from './SchoolGoogleButton'
+import SchoolGoogleButton, { isSchoolGoogleAvailable } from './SchoolGoogleButton'
 import type { SchoolVerificationStatus } from '../../apis/schoolVerification'
 import { useSchoolVerificationModal } from '../../hooks/settings/useSchoolVerificationModal'
 
@@ -56,8 +56,12 @@ export default function SchoolVerificationModal({ visible, onClose, current, onV
                     <Text style={styles.introText}>학교 Gmail(@g.hongik.ac.kr)로 홍익대 학생인지 확인해요. 커뮤니티에서 글·댓글을 쓰려면 필요해요.</Text>
                     <Text style={styles.introText}>한 학교 계정은 한 계정에만 인증할 수 있고 바꿀 수 없어요. 메일 주소는 저장하지 않아요.</Text>
                   </View>
-                  {SCHOOL_GOOGLE_AVAILABLE ? (
-                    <SchoolGoogleButton onToken={(idToken, nonce) => void m.verifyGoogle(idToken, nonce)} />
+                  {isSchoolGoogleAvailable() ? (
+                    <SchoolGoogleButton
+                      onToken={(idToken, nonce) => void m.verifyGoogle(idToken, nonce)}
+                      onError={m.failGoogle}
+                      disabled={m.busy}
+                    />
                   ) : (
                     <Text style={styles.note}>앱에서는 아직 준비 중이에요. hongikon.com 에서 같은 계정으로 로그인해 인증해 주세요.</Text>
                   )}

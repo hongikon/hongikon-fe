@@ -22,13 +22,14 @@ export function createGoogleNonce(randomHex?: RandomHexSource): AppleNonce {
  * 실제 타입은 `iosClientId?: string | null`, `nonce?: string | null` 이지만 우리는 nonce 를 늘 채우고,
  * iosClientId 는 값이 없으면(Android) null 이 아니라 키를 빼서(undefined) 넘긴다.
  */
-export type GoogleConfigureParams = Pick<OneTapConfigureParams, 'webClientId' | 'iosClientId'> & {
+export type GoogleConfigureParams = Pick<OneTapConfigureParams, 'webClientId' | 'iosClientId' | 'hostedDomain'> & {
   nonce: NonNullable<OneTapConfigureParams['nonce']>
 }
 
 /**
  * configure() 인자. nonce 에는 해시값을 넣는다(원본이 아니다). 라이브러리는 nonce 가 비어 있을 때만 스스로 만들므로
  * 항상 채워 넘긴다. iosClientId 는 iOS 에서만 주고, 없으면 키를 넣지 않는다(undefined).
+ * hostedDomain 은 학교 인증만 준다. 로그인은 넣지 않으며, 키가 없으면 네이티브가 이전 값을 지운다.
  * scopes·offlineAccess 는 넘기지 않는다 — 넘기면 Android 가 로그인 뒤 추가 권한 창을 띄우고,
  * 서버는 ID 토큰만 쓴다(구글 SDK 의 기본 범위 openid·email·profile 은 이 라이브러리에서 줄일 수 없다).
  */
@@ -36,10 +37,12 @@ export function buildGoogleConfigureParams(
   webClientId: string,
   iosClientId: string | undefined,
   hashedNonce: string,
+  hostedDomain?: string,
 ): GoogleConfigureParams {
   if (!/^[0-9a-f]{64}$/.test(hashedNonce)) throw new Error('구글에 넘길 nonce 는 sha256 소문자 16진수 64자여야 합니다.')
   const params: GoogleConfigureParams = { webClientId, nonce: hashedNonce }
   if (iosClientId) params.iosClientId = iosClientId
+  if (hostedDomain) params.hostedDomain = hostedDomain
   return params
 }
 
