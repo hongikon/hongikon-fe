@@ -94,6 +94,38 @@ eas env:list preview
   3. Firebase > 프로젝트 설정 > 서비스 계정 에서 FCM v1 용 비공개 키(JSON)를 받아 `eas credentials -p android` → production → Push Notifications: FCM V1 에 올린다.
 - [ ] 개인 개발자 계정이 2023-11-13 이후에 만든 것이면, 프로덕션 출시 전에 **비공개 테스트(closed testing)에 테스터 12명 이상이 14일 연속 참여**해야 한다. 일정에 넣는다.
 
+### 1-4. 구글 로그인 (2026-12-13 추가, react-native-nitro-google-signin)
+
+**새 네이티브 모듈이라 새 스토어 빌드가 필요하다.** `react-native-nitro-google-signin`(2.3.1)과
+`react-native-nitro-modules`(0.37.2)는 네이티브 코드를 가진 패키지라 OTA 로는 들어가지 않는다 — 4장 규칙대로 `version` 을
+올려 새로 빌드한다. 이 JS 가 OTA 로 예전 바이너리에 가면 `src/lib/googleAuth.ts` 가 네이티브 모듈이 없음을 보고 구글 버튼을
+숨긴다(웹도 숨김).
+
+아래 값은 모두 공개 값이다(앱에 그대로 들어간다). 비밀값(client secret)은 앱에 두지 않는다.
+코드 위치: `src/constants/googleAuth.ts`, 변형별 선택은 `app.config.ts`.
+
+| 항목 | 값 |
+|---|---|
+| 웹 클라이언트 ID(세 변형 공통, ID 토큰 `aud`) | `504827089481-2ibdd7k6ke7jh6fjfhhb26chrpmu62a0.apps.googleusercontent.com` |
+| iOS 클라이언트 ID `com.hongikon.app` | `504827089481-b77nvr5agfkjs62f1fhpclghu1ipsdqt.apps.googleusercontent.com` |
+| iOS 클라이언트 ID `com.hongikon.app.preview` | `504827089481-31u7dr7jm7ttc41sk7hbo3gj2698uean.apps.googleusercontent.com` |
+| iOS 클라이언트 ID `com.hongikon.app.dev` | `504827089481-rloa1csr2c2lv9simh8dqkn2ailv72na.apps.googleusercontent.com` |
+| iOS URL scheme | 위 iOS 클라이언트 ID 를 뒤집은 값 `com.googleusercontent.apps.<ID 앞부분>`. `app.config.ts` 가 `APP_VARIANT` 로 골라 플러그인 `iosUrlScheme` 에 넣는다(app.json 값은 운영 기본값) |
+| JS 가 쓰는 iOS 클라이언트 ID | `extra.googleIosClientId`(변형별, `app.config.ts`) |
+
+- [ ] **Android**: Google Cloud 콘솔에 Android OAuth 클라이언트를 패키지마다(`com.hongikon.app`, `.preview`, `.dev`) 만들고
+  서명 인증서 SHA-1 을 모두 등록한다 — 로컬 debug 키, EAS 업로드 키(`eas credentials -p android`), **Play 앱 서명 키**
+  (Play Console > 설정 > 앱 무결성). Android 클라이언트 ID 는 코드에 넣지 않는다. 등록이 빠지면 계정을 고른 뒤
+  '취소'처럼 끝난다(라이브러리가 개발자 오류로 보이면 `DEVELOPER_ERROR` 로, 아니면 취소 응답으로 돌려준다).
+- [ ] Firebase 설정 파일(`google-services.json`, `GoogleService-Info.plist`)은 이 기능에 쓰지 않는다. `GOOGLE_SERVICES_JSON` 은
+  지금처럼 FCM 용으로만 쓴다(플러그인에 `iosUrlScheme` 을 주면 Firebase 경로를 타지 않는다).
+- [ ] OAuth 동의 화면: 앱 이름·지원 이메일·개인정보처리방침 URL. 범위는 기본(openid·email·profile)만 — 이 라이브러리는
+  기본 범위를 줄일 수 없다. 서버는 이메일을 저장하지 않는다.
+- [ ] iOS 개인정보 매니페스트: GoogleSignIn 과 그 의존 pod(AppAuth, GTMAppAuth, GTMSessionFetcher, AppCheckCore,
+  GoogleUtilities 등)의 `PrivacyInfo.xcprivacy` 를 6장 방법으로 확인해 `app.json` 에 빠진 API 범주가 있으면 옮겨 적는다.
+  수집 데이터는 기존 UserID·Name 으로 충분하다(이메일은 받지 않음).
+- [ ] 서버(`POST /auth/google`)가 운영에서 켜져 있는지(꺼져 있으면 404 → 앱은 "구글 로그인이 지금은 꺼져 있어요").
+
 ---
 
 ## 2. iOS: 운영 빌드 → TestFlight → 심사 제출
@@ -112,7 +144,7 @@ eas submit -p ios --profile production --latest
 
 1. 제출 후 App Store Connect 처리(10~30분) → TestFlight 탭에 빌드가 뜬다. 수출 규정 질문은 `ITSAppUsesNonExemptEncryption=false` 라 나오지 않는다.
 2. TestFlight 내부 테스터(App Store Connect 사용자)로 실기기 확인:
-   - 카카오 로그인 → `hongikon://` 로 복귀, Apple 로그인, 로그아웃·회원 탈퇴
+   - 카카오 로그인 → `hongikon://` 로 복귀, Apple 로그인, 구글 로그인(1-4), 로그아웃·회원 탈퇴
    - 알림 허용 → 테스트 푸시 수신(운영 APNs. aps-environment 는 App Store 서명 때 production 으로 바뀐다)
    - 제보 작성: 카메라 촬영, 앨범에서 고르기(HEIC → JPEG), 업로드
    - 설정 > 앱 상태 의 '빌드 환경' 이 `운영`, 개발자 도구가 안 보이는지
@@ -134,7 +166,7 @@ eas submit -p android --profile production --latest
 - 내부 테스트로 확인한 빌드를 Play Console 에서 비공개 테스트(closed) → 프로덕션 으로 **승격**한다(같은 AAB 재사용, 다시 빌드할 필요 없음).
 - 다른 트랙에 바로 올리고 싶으면: `eas submit -p android --profile production --latest` 전에 `eas.json` 의 `track` 을
   `alpha`(비공개 테스트) / `production` 으로 바꾸거나, 프로필을 하나 더 만든다.
-- 확인할 것(내부 테스트 설치본): 카카오 로그인 복귀, 알림 권한(Android 13+ 에서 POST_NOTIFICATIONS 대화상자), 푸시 수신,
+- 확인할 것(내부 테스트 설치본): 카카오 로그인 복귀, 구글 로그인(Play 앱 서명 SHA-1 등록 뒤, 1-4), 알림 권한(Android 13+ 에서 POST_NOTIFICATIONS 대화상자), 푸시 수신,
   카메라 촬영, **앨범에서 고르기 — Android 13+ 는 시스템 사진 선택기, 12 이하는 Google Play 서비스의 사진 선택기
   백포트 또는 문서 선택기(ACTION_OPEN_DOCUMENT)가 뜨고 권한 대화상자는 뜨지 않아야 정상.**
 
@@ -181,6 +213,7 @@ eas update --channel production --environment production -m "무엇을 고쳤는
 | 이미지·폰트 등 번들 에셋 | Expo SDK / RN 업그레이드 |
 | `EXPO_PUBLIC_*` 값(번들에 박히므로 OTA 로 바뀜) | `app.json`/`app.config.ts` 의 네이티브 설정: 권한·`infoPlist`·`privacyManifests`·`blockedPermissions`·플러그인 옵션·아이콘·스플래시·`scheme`·번들 ID·앱 이름 |
 | | 푸시 설정(`google-services.json`, APNs entitlement), Sign in with Apple 같은 capability |
+| | 예: 구글 로그인(`react-native-nitro-google-signin`·`react-native-nitro-modules`, 12-13) — 패키지와 URL scheme 모두 네이티브 |
 
 `app.json` 의 `extra` 와 `name` 같은 값은 OTA 매니페스트에도 실려 바뀌지만, 위 표의 네이티브 설정은 바이너리에만 들어가서
 OTA 로는 반영되지 않는다.

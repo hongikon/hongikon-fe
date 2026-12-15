@@ -3,12 +3,13 @@ import { COLORS } from '../../../constants/colors'
 import { TYPE } from '../../../constants/typography'
 import { RADIUS, SPACING } from '../../../constants/spacing'
 import { accountInfoFor } from '../../../utils/auth/consent/privacyProcessingNotice'
+import type { LoginAction } from '../../../utils/auth/welcomeScreen'
 
 /**
  * [개인정보 처리 안내] 가입 시트의 처리방침 확인 줄 아래 상자. 동의가 아니라 처리 "안내"다
  * (개인정보 보호법 제15조 제1항 제4호). 문구를 바꾸면 처리방침(PrivacyModal)과 맞는지 함께 본다.
  */
-export default function PrivacyProcessingNotice({ provider }: { provider: 'kakao' | 'apple' | null }) {
+export default function PrivacyProcessingNotice({ provider }: { provider: LoginAction | null }) {
   const accountInfo = accountInfoFor(provider)
   return (
     <View style={styles.notice}>

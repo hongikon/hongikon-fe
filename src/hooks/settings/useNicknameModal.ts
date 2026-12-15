@@ -37,7 +37,7 @@ export function useNicknameModal({ visible, profile, onClose, onSaved }: Pick<Ni
   const normalized = normalizeAppNickname(value)
   const validation = normalized ? validateAppNickname(normalized) : null
   const unchanged = normalized === (profile.appNickname ?? '')
-  const providerLabel = profile.socialType === 'APPLE' ? 'Apple' : '카카오'
+  const providerLabel = profile.socialType === 'APPLE' ? 'Apple' : profile.socialType === 'GOOGLE' ? 'Google' : '카카오'
 
   const run = async (kind: 'save' | 'clear') => {
     if (!accessToken) return
