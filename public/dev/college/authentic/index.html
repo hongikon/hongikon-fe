@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>학교 계정 인증 확인 | 홍익온</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; background: #F2F2F5; color: #111; margin: 0; padding: 24px; }
+  main { max-width: 420px; margin: 0 auto; }
+  section { background: #fff; border-radius: 20px; padding: 20px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  h1 { font-size: 20px; margin: 0; }
+  p, li { font-size: 14px; line-height: 1.6; color: #555; }
+  dt { font-size: 12px; color: #888; margin-top: 12px; }
+  dd { margin: 2px 0 0; font-size: 15px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>학교 계정 인증 확인 (개발용)</h1>
+  <p>학교 Google 계정(@g.hongik.ac.kr)으로 로그인이 되는지만 보는 페이지예요. 결과는 이 화면에만 보이고 홍익온 서버로 보내지 않아요.</p>
+  <section><div id="button"></div></section>
+  <section id="result" hidden>
+    <strong id="verdict"></strong>
+    <dl>
+      <dt>학교 도메인(hd)</dt><dd id="hd"></dd>
+      <dt>메일(가림)</dt><dd id="email"></dd>
+      <dt>메일 확인됨</dt><dd id="verified"></dd>
+      <dt>고유 번호(sub)</dt><dd id="sub"></dd>
+      <dt>지난번과 비교</dt><dd id="same"></dd>
+    </dl>
+  </section>
+</main>
+<script>
+  var CLIENT_ID = '504827089481-2ibdd7k6ke7jh6fjfhhb26chrpmu62a0.apps.googleusercontent.com';
+  function payload(token) {
+    var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    var bytes = Uint8Array.from(atob(part), function (c) { return c.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  function onCredential(response) {
+    // 화면 확인용이라 서명은 검사하지 않는다(실제 인증은 서버가 검사한다).
+    var c = payload(response.credential);
+    var email = c.email || '';
+    var previous = null;
+    try { previous = localStorage.getItem('school-auth-sub'); localStorage.setItem('school-auth-sub', c.sub); } catch (e) {}
+    var school = c.hd === 'g.hongik.ac.kr' && c.email_verified === true;
+    set('verdict', school ? '학교 계정 로그인 성공' : '학교 계정이 아니에요. @g.hongik.ac.kr 계정으로 다시 해 주세요.');
+    set('hd', c.hd || '(없음)');
+    set('email', email.replace(/^(.{2}).*(@.*)$/, '$1***$2'));
+    set('verified', c.email_verified ? '예' : '아니요');
+    set('sub', c.sub);
+    set('same', previous === null ? '처음 확인' : previous === c.sub ? '같은 번호' : '다른 번호(다른 계정)');
+    document.getElementById('result').hidden = false;
+  }
+  function start() {
+    google.accounts.id.initialize({ client_id: CLIENT_ID, hd: 'g.hongik.ac.kr', callback: onCredential });
+    google.accounts.id.renderButton(document.getElementById('button'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ko', width: 300 });
+  }
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
+</body>
+</html>
