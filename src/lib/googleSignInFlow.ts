@@ -7,6 +7,9 @@
  * - 구글 SDK 에는 sha256hex(raw)(소문자 16진수 64자)를 넘긴다. 구글은 받은 값을 그대로 ID 토큰의 nonce 클레임에 넣는다.
  * - 서버(POST /auth/google)에는 원본을 보낸다. 서버가 sha256 해서 토큰 값과 맞춰 본다.
  */
+// 라이브러리의 실제 타입. `import type` 이라 빌드(Metro·Node 테스트)에서 통째로 지워져 런타임 import 가 생기지 않는다
+// (옛 바이너리 보호 — src/lib/googleAuth.ts). 값(함수·객체)을 이 패키지에서 import 하지 말 것.
+import type { OneTapConfigureParams, OneTapResponse, OneTapSuccessData } from 'react-native-nitro-google-signin'
 import { createAppleNonce, type AppleNonce, type RandomHexSource } from './appleNonce'
 
 /** 로그인 시도 한 번에 쓰는 nonce. 생성 규칙은 Apple 과 같아 createAppleNonce 를 그대로 부른다. */
@@ -14,25 +17,30 @@ export function createGoogleNonce(randomHex?: RandomHexSource): AppleNonce {
   return randomHex ? createAppleNonce(randomHex) : createAppleNonce()
 }
 
-/** 라이브러리 configure() 에 넘기는 값 중 우리가 쓰는 것(타입을 패키지에서 import 하지 않으려고 따로 둔다). */
-export interface GoogleConfigureParams {
-  webClientId: string
-  iosClientId: string | null
-  nonce: string
+/**
+ * 라이브러리 configure() 인자 중 우리가 채우는 것. 실제 타입(OneTapConfigureParams)에서 골라 와 어긋나면 tsc 가 잡는다.
+ * 실제 타입은 `iosClientId?: string | null`, `nonce?: string | null` 이지만 우리는 nonce 를 늘 채우고,
+ * iosClientId 는 값이 없으면(Android) null 이 아니라 키를 빼서(undefined) 넘긴다.
+ */
+export type GoogleConfigureParams = Pick<OneTapConfigureParams, 'webClientId' | 'iosClientId'> & {
+  nonce: NonNullable<OneTapConfigureParams['nonce']>
 }
 
 /**
  * configure() 인자. nonce 에는 해시값을 넣는다(원본이 아니다). 라이브러리는 nonce 가 비어 있을 때만 스스로 만들므로
- * 항상 채워 넘긴다. scopes·offlineAccess 는 넘기지 않는다 — 넘기면 Android 가 로그인 뒤 추가 권한 창을 띄우고,
+ * 항상 채워 넘긴다. iosClientId 는 iOS 에서만 주고, 없으면 키를 넣지 않는다(undefined).
+ * scopes·offlineAccess 는 넘기지 않는다 — 넘기면 Android 가 로그인 뒤 추가 권한 창을 띄우고,
  * 서버는 ID 토큰만 쓴다(구글 SDK 의 기본 범위 openid·email·profile 은 이 라이브러리에서 줄일 수 없다).
  */
 export function buildGoogleConfigureParams(
   webClientId: string,
-  iosClientId: string | null,
+  iosClientId: string | undefined,
   hashedNonce: string,
 ): GoogleConfigureParams {
   if (!/^[0-9a-f]{64}$/.test(hashedNonce)) throw new Error('구글에 넘길 nonce 는 sha256 소문자 16진수 64자여야 합니다.')
-  return { webClientId, iosClientId, nonce: hashedNonce }
+  const params: GoogleConfigureParams = { webClientId, nonce: hashedNonce }
+  if (iosClientId) params.iosClientId = iosClientId
+  return params
 }
 
 /** 사용자가 구글 로그인 창을 닫았다. 오류가 아니라 웰컴 화면은 {@link isGoogleSignInCanceled} 로 걸러 아무것도 띄우지 않는다. */
@@ -49,10 +57,13 @@ export function isGoogleSignInCanceled(error: unknown): boolean {
   return error instanceof GoogleSignInCanceledError
 }
 
-/** presentExplicitSignIn() 응답 중 쓰는 부분. */
+/**
+ * presentExplicitSignIn() 응답(실제 타입 OneTapResponse) 중 쓰는 부분. type 은 실제 유니온
+ * ('success' | 'noSavedCredentialFound' | 'cancelled') 그대로이고, OneTapResponse 는 이 타입에 그대로 들어간다.
+ */
 export interface GoogleSignInResponseLike {
-  type: string
-  data: { idToken: string } | null
+  type: OneTapResponse['type']
+  data: Pick<OneTapSuccessData, 'idToken'> | null
 }
 
 /** `POST /auth/google` 요청 본문. */

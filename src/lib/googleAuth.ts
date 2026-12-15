@@ -1,15 +1,12 @@
-import type { ComponentType } from 'react'
-import { Platform, TurboModuleRegistry, type StyleProp, type ViewStyle } from 'react-native'
+import { Platform, TurboModuleRegistry } from 'react-native'
 import Constants from 'expo-constants'
+// 실제 타입만 가져온다. `import type` 은 빌드에서 지워져 런타임 import 가 생기지 않는다(아래 옛 바이너리 설명).
+// 런타임에는 아래 getPackage() 의 require 만 패키지를 불러온다 — 값 import 를 더하지 말 것.
+import type * as GoogleSignInModule from 'react-native-nitro-google-signin'
+import type { GoogleSignInButtonProps } from 'react-native-nitro-google-signin'
+import type * as NitroModulesModule from 'react-native-nitro-modules'
 import { GOOGLE_WEB_CLIENT_ID } from '../constants/googleAuth'
-import {
-  buildGoogleConfigureParams,
-  buildGoogleLoginRequest,
-  createGoogleNonce,
-  type GoogleConfigureParams,
-  type GoogleLoginRequestBody,
-  type GoogleSignInResponseLike,
-} from './googleSignInFlow'
+import { buildGoogleConfigureParams, buildGoogleLoginRequest, createGoogleNonce, type GoogleLoginRequestBody } from './googleSignInFlow'
 
 export { isGoogleSignInCanceled } from './googleSignInFlow'
 
@@ -25,36 +22,22 @@ export { isGoogleSignInCanceled } from './googleSignInFlow'
  * 어떤 오류든 '없음'(버튼 숨김)으로 처리한다. 웹은 늘 없음이다.
  */
 
-/** 패키지에서 쓰는 것만. */
-interface GoogleSignInPackage {
-  GoogleOneTapSignIn: {
-    configure: (params: GoogleConfigureParams) => void
-    checkPlayServices: (showErrorResolutionDialog?: boolean) => Promise<void>
-    presentExplicitSignIn: () => Promise<GoogleSignInResponseLike>
-  }
-  GoogleSignInButton: ComponentType<GoogleButtonProps>
-}
+/** 패키지에서 쓰는 것만. 타입은 패키지의 실제 선언(typeof)이라 라이브러리가 바뀌면 tsc 가 잡는다. */
+type GoogleSignInPackage = Pick<typeof GoogleSignInModule, 'GoogleOneTapSignIn' | 'GoogleSignInButton'>
 
-/** 공식 버튼(iOS GIDSignInButton, Android Play 서비스 브랜딩 버튼)의 props 중 쓰는 것. */
-export interface GoogleButtonProps {
-  /** 'none' 이면 버튼이 스스로 로그인하지 않고 onPress 만 부른다(동의 시트를 먼저 띄우려고 이렇게 쓴다). */
-  signInBehavior: 'none'
-  onPress: () => void
-  colorScheme?: 'light' | 'dark'
-  size?: 'standard' | 'wide' | 'icon'
-  disabled?: boolean
-  loading?: boolean
-  style?: StyleProp<ViewStyle>
-  accessibilityLabel?: string
-}
+/** 공식 버튼(iOS GIDSignInButton, Android Play 서비스 브랜딩 버튼)의 실제 props. colorScheme·size·disabled 는 필수다. */
+export type GoogleButtonProps = GoogleSignInButtonProps
+
+/** 공식 버튼 컴포넌트의 실제 타입. */
+export type GoogleButtonComponent = GoogleSignInPackage['GoogleSignInButton']
 
 // undefined = 아직 찾아보지 않음, null = 없음(웹·구버전 바이너리·설정 누락).
 let cached: GoogleSignInPackage | null | undefined
 
 /** app.config.ts 가 변형(개발·테스트·운영)별로 넣어 준 iOS 클라이언트 ID. Android 는 쓰지 않는다. */
-function iosClientId(): string | null {
+function iosClientId(): string | undefined {
   const value = Constants.expoConfig?.extra?.googleIosClientId
-  return typeof value === 'string' && value ? value : null
+  return typeof value === 'string' && value ? value : undefined
 }
 
 function getPackage(): GoogleSignInPackage | null {
@@ -67,7 +50,7 @@ function getPackage(): GoogleSignInPackage | null {
     if (!TurboModuleRegistry.get('NitroModules')) return cached
     // 2. Nitro 는 있어도 구글 로그인 네이티브 객체가 없을 수 있다(다른 Nitro 패키지만 든 바이너리).
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const nitro = require('react-native-nitro-modules') as { NitroModules: { hasHybridObject: (name: string) => boolean } }
+    const nitro = require('react-native-nitro-modules') as Pick<typeof NitroModulesModule, 'NitroModules'>
     if (!nitro.NitroModules.hasHybridObject('NitroGoogleSignin')) return cached
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     cached = require('react-native-nitro-google-signin') as GoogleSignInPackage
@@ -90,7 +73,7 @@ export function isGoogleSignInAvailable(): boolean {
 }
 
 /** 구글 공식 버튼 컴포넌트. 모듈이 없으면 null(그땐 버튼을 그리지 않는다). */
-export function getGoogleButton(): ComponentType<GoogleButtonProps> | null {
+export function getGoogleButton(): GoogleButtonComponent | null {
   return getPackage()?.GoogleSignInButton ?? null
 }
 
@@ -108,7 +91,9 @@ export async function requestGoogleSignIn(): Promise<GoogleLoginRequestBody> {
   const pkg = getPackage()
   if (!pkg) throw new Error('이 기기에서는 구글 로그인을 쓸 수 없어요.')
   const nonce = createGoogleNonce()
-  pkg.GoogleOneTapSignIn.configure(buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, iosClientId(), nonce.hashed))
+  // iosClientId 는 iOS 에서만 넘긴다(Android 는 쓰지 않음). 없으면 키를 빼 undefined 로 간다.
+  const ios = Platform.OS === 'ios' ? iosClientId() : undefined
+  pkg.GoogleOneTapSignIn.configure(buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, ios, nonce.hashed))
   // Android: Play 서비스가 없거나 오래됐으면 구글의 업데이트 안내를 띄우고 throw 한다. iOS 는 바로 통과.
   await pkg.GoogleOneTapSignIn.checkPlayServices(true)
   const response = await pkg.GoogleOneTapSignIn.presentExplicitSignIn()

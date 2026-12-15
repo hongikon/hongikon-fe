@@ -703,3 +703,31 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
 - EAS 빌드·스토어 제출·`eas.json` 자격 증명은 건드리지 않았다.
 
 > **미결(기기 확인)**: 옛 바이너리 버튼 숨김, ID 토큰 `aud` 가 웹 클라이언트 ID 인지(디코드), `nonce` 클레임이 sha256(원본)인지, 취소 시 아무 창도 안 뜨는지, 이름 클레임 유무(없으면 서버 닉네임), Android SHA-1(Play 앱 서명 포함) 등록 뒤 계정 고르기, 공식 버튼의 글자(언어)·너비 100% 모양, iOS prebuild 의 Podfile 패치(플러그인이 AppCheckCore 등 modular_headers 추가)와 `pod install`, GoogleSignIn 의존 pod 의 privacy manifest.
+
+---
+
+## 2026-12-15 · 구글 로그인: configure 인자와 타입을 라이브러리 실제 타입에 연결(리뷰 반영)
+
+**목표**: `require` 결과를 직접 만든 인터페이스로 단언(as)해 tsc 가 라이브러리 실제 타입과 대조하지 못하던 것을 고친다. Android 에서 iosClientId 를 null 대신 undefined 로.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/lib/googleAuth.ts` | 수정 | 직접 만든 패키지·버튼 인터페이스를 지우고 `import type` 한 실제 선언(`typeof` 모듈, `GoogleSignInButtonProps`)으로. iosClientId 는 iOS 에서만, 없으면 undefined |
+| `src/lib/googleSignInFlow.ts` | 수정 | `GoogleConfigureParams` 를 `OneTapConfigureParams` 에서, 응답 타입을 `OneTapResponse`·`OneTapSuccessData` 에서 가져옴. iosClientId 가 없으면 키를 넣지 않음 |
+| `scripts/test/auth-googleLogin.test.ts` | 수정 | undefined·빈 값이면 `iosClientId` 키 없음(null 아님) 테스트 추가 |
+
+### 1. 라이브러리 실제 타입(2.3.1 `lib/typescript`)
+
+- `GoogleOneTapSignIn.configure(params: OneTapConfigureParams): void`. `webClientId: string`, `iosClientId?: string | null`, `nonce?: string | null`(그 밖에 offlineAccess·hostedDomain·scopes·autoSelectOnSignIn 은 선택). null 도 타입상 받지만, 값이 없을 때는 키를 빼 undefined 로 넘기게 바꿨다(Android 는 iosClientId 를 쓰지 않으므로 iOS 에서만 넘긴다).
+- `presentExplicitSignIn(): Promise<OneTapResponse>`. `{ type: 'success' | 'noSavedCredentialFound' | 'cancelled'; data: OneTapSuccessData | null }`.
+- `checkPlayServices(showErrorResolutionDialog?: boolean): Promise<void>`.
+- `GoogleSignInButtonProps`: `colorScheme`·`size`·`disabled` 는 필수(`Pick<GoogleSignInButtonViewProps, …>`), `signInBehavior?: 'credentialManager' | 'buttonFlow' | 'none'`, `onPress?`, `loading?`, `style`·`accessibilityLabel` 등. 예전 우리 인터페이스는 앞의 셋을 선택으로 적어 실제와 달랐다(화면은 셋을 모두 넘기고 있어 동작 차이는 없었다).
+
+### 2. 연결 방법과 확인
+
+`import type * as … from 'react-native-nitro-google-signin'` 와 `typeof` 로 패키지 타입을 가져오고, 런타임은 예전처럼 `getPackage()` 안의 `require` 만 쓴다. `require` 결과에 붙이는 단언(as)은 남지만, 이제 그 대상이 패키지의 실제 선언이다.
+- 임시 파일로 확인: 실제 `presentExplicitSignIn()` 결과를 `buildGoogleLoginRequest` 에, `GoogleConfigureParams` 를 실제 `configure` 에 넘기는 것은 통과. 없는 응답 종류, `webClientId: 1`, `checkPlayServices('yes')`, 버튼 `size` 빠짐은 tsc 오류 4건으로 잡혔다(확인 뒤 지움).
+- Babel(babel-preset-expo, ios·android·web)로 변환해 보니 두 파일의 모듈 맨 위 require 에 nitro 패키지가 없다. `googleSignInFlow.ts` 에는 패키지 참조가 아예 남지 않고, `googleAuth.ts` 는 `getPackage()` 안의 require 둘뿐이다 — 옛 바이너리 보호는 그대로다.
+- `npx tsc --noEmit -p .` 0 오류, `pnpm test` 317/317(새 1개).

@@ -45,8 +45,19 @@ test('configure 인자: 해시 nonce 만 받고 scopes·offlineAccess 는 넘기
   assert.equal('scopes' in params, false)
   assert.equal('offlineAccess' in params, false)
   // 원본을 실수로 넘기거나(64자 16진수가 아닌 값) 대문자면 막는다.
-  assert.throws(() => buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, null, 'not-a-hash'))
-  assert.throws(() => buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, null, hashed.toUpperCase()))
+  assert.throws(() => buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, undefined, 'not-a-hash'))
+  assert.throws(() => buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, undefined, hashed.toUpperCase()))
+})
+
+test('configure 인자: iOS 클라이언트 ID 가 없으면(Android) null 이 아니라 키 없이(undefined) 넘긴다', () => {
+  const hashed = sha256Hex(RAW)
+  for (const missing of [undefined, '']) {
+    const params = buildGoogleConfigureParams(GOOGLE_WEB_CLIENT_ID, missing, hashed)
+    assert.deepEqual(params, { webClientId: GOOGLE_WEB_CLIENT_ID, nonce: hashed })
+    assert.equal('iosClientId' in params, false)
+    assert.equal(params.iosClientId, undefined)
+    assert.notEqual(params.iosClientId, null)
+  }
 })
 
 test('응답 해석: 취소({ type: cancelled })는 취소 오류로 바꿔 던진다', () => {
