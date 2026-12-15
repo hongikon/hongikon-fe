@@ -19,7 +19,7 @@ import type { AskMessageActions, AskMessageEnv } from '../../components/ask/mess
 import type { AskChatProps } from '../../components/ask/AskChat'
 
 /** AskChat 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
-export function useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onAsked }: Pick<AskChatProps, 'serverKey' | 'accessToken' | 'bottomInset' | 'onShowOnMap' | 'onRouteTo' | 'onOpenSettings' | 'onSearchNews' | 'onAsked'>) {
+export function useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onOpenNotice, onAsked }: Pick<AskChatProps, 'serverKey' | 'accessToken' | 'bottomInset' | 'onShowOnMap' | 'onRouteTo' | 'onOpenSettings' | 'onSearchNews' | 'onOpenNotice' | 'onAsked'>) {
   const insets = useSafeAreaInsets();
   const auth: AskAuth | null = serverKey ? { devKey: serverKey } : accessToken ? { accessToken } : null;
   const authRef = useLatestRef(auth);
@@ -62,8 +62,8 @@ export function useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, o
   const canAttachImages = !!auth && "accessToken" in auth;
   const places = useMemo(() => ({ buildings, facilities, partners }), [buildings, facilities, partners]);
   const env = useMemo<AskMessageEnv>(
-    () => ({ appMode, canAttachImages, places, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews }),
-    [appMode, canAttachImages, places, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews],
+    () => ({ appMode, canAttachImages, places, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onOpenNotice }),
+    [appMode, canAttachImages, places, onShowOnMap, onRouteTo, onOpenSettings, onSearchNews, onOpenNotice],
   );
 
   const canSend = composer.input.trim().length > 0 && !pending;
