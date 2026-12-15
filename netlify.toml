@@ -31,6 +31,12 @@
 # 빌드 때 만드는 정적 안내 페이지(scripts/static-pages.mjs). 실제 파일이 있으면 Netlify 는 아래 SPA 대체 규칙을
 # 적용하지 않지만, 끝 슬래시 없는 주소(/support)도 앱(SPA) 대신 정적 페이지가 뜨도록 명시해 둔다.
 # 스토어(App Store 지원 URL·Google Play 계정 삭제 URL)와 크롤러 User-Agent 가 이 주소를 가리킨다.
+# 개발용 확인 페이지(학교 Google 계정 로그인). 끝 슬래시 없이도 정적 페이지가 뜨게 한다.
+[[redirects]]
+  from = "/dev/college/authentic"
+  to = "/dev/college/authentic/index.html"
+  status = 200
+
 [[redirects]]
   from = "/support"
   to = "/support/index.html"
@@ -103,8 +109,8 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), payment=(), geolocation=()"
     # 다른 사이트가 window.open 으로 hongikon.com 을 열어 창 참조(postMessage 등)를 쥐지 못하게 한다.
-    # 카카오 로그인은 팝업이 아니라 전체 페이지 이동이라 영향 없다.
-    Cross-Origin-Opener-Policy = "same-origin"
+    # allow-popups: 우리가 연 팝업(학교 Google 계정 로그인)은 결과를 돌려줄 수 있어야 한다(12-15).
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://oapi.map.naver.com https://*.pstatic.net https://*.naver.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://*.naver.com https://*.naver.net https://*.pstatic.net; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 # 관리자 콘솔은 검색에 노출되지 않게 하고, 브라우저·중간 캐시에 화면이 남지 않게 한다.

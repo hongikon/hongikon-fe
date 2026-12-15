@@ -197,6 +197,12 @@
       "expo-status-bar",
       "expo-apple-authentication",
       [
+        "react-native-nitro-google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.504827089481-b77nvr5agfkjs62f1fhpclghu1ipsdqt"
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "ios": {

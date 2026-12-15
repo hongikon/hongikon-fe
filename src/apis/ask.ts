@@ -17,12 +17,14 @@ function authHeaders(auth: AskAuth): Record<string, string> {
 }
 
 /** 요즘 많이 찾는 안내 id(GET /ask/popular, 11-07) — 인사에 칩으로 보인다. 건수·질문은 오지 않는다. 실패하면 빈 목록. */
-export async function getPopularGuides(signal?: AbortSignal): Promise<string[]> {
+export async function getPopularGuides(signal?: AbortSignal): Promise<{ ids: string[]; trending: string[] }> {
+  const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [])
   try {
-    const result = await apiRequest<{ ids?: string[] }>('/ask/popular', { signal, timeoutMs: 4000, retries: 0, skipTokenRefresh: true })
-    return Array.isArray(result?.ids) ? result.ids.filter((id) => typeof id === 'string') : []
+    const result = await apiRequest<{ ids?: string[]; trending?: string[] }>('/ask/popular', { signal, timeoutMs: 4000, retries: 0, skipTokenRefresh: true })
+    // trending 은 새 서버만 준다(없으면 빈 목록).
+    return { ids: strings(result?.ids), trending: strings(result?.trending) }
   } catch {
-    return []
+    return { ids: [], trending: [] }
   }
 }
 

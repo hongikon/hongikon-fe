@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as WebBrowser from 'expo-web-browser'
-import { AUTH_REDIRECT_URI, buildKakaoLoginUrl, WEB_AUTH_CALLBACK_PATH, buildWebKakaoLoginUrl, deleteAccount as deleteAccountRequest, exchangeAuthCode, loginWithAppleRequest, loginWithDemoRequest, logoutRequest, reissueTokens, type TokenResponse } from '../../apis/auth'
+import { AUTH_REDIRECT_URI, buildKakaoLoginUrl, WEB_AUTH_CALLBACK_PATH, buildWebKakaoLoginUrl, deleteAccount as deleteAccountRequest, exchangeAuthCode, loginWithAppleRequest, loginWithDemoRequest, loginWithGoogleRequest, logoutRequest, reissueTokens, type TokenResponse } from '../../apis/auth'
 import { ApiError, setTokenRefresher } from '../../apis/client'
 import { getItem, setItem, deleteItem } from '../../lib/tokenStorage'
 import { isAppleSignInCanceled, requestAppleSignIn } from '../../lib/appleAuth'
+import { isGoogleSignInCanceled, requestGoogleSignIn } from '../../lib/googleAuth'
 import { isWebAppleSignInEnabled, startWebAppleSignIn, takeWebAppleCallback } from '../../lib/appleWebAuth'
 import { createPkcePair } from '../../lib/pkce'
 import { deactivateStoredPushDevice, forgetStoredPushDevice, pushRegistrationMark } from '../../lib/pushDevice'
@@ -17,7 +18,7 @@ export function useAuthProvider() {
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [accessToken, setAccessToken] = useState<string | null>(null)
   const [loginError, setLoginError] = useState<string | null>(null)
-  const [storedProvider, setStoredProvider] = useState<LoginProvider>('kakao')
+  const [storedProvider, setStoredProvider] = useState<LoginProvider | null>('kakao')
   /** 동시에 여러 요청이 401 을 받아도 재발급은 한 번만 한다(리프레시 토큰이 회전돼 두 번 쓰면 두 번째가 실패). */
   const refreshInFlightRef = useRef<Promise<string | null> | null>(null)
   /**
@@ -289,6 +290,34 @@ export function useAuthProvider() {
     await completeLogin(tokens, 'apple')
   }, [completeLogin])
 
+  /** 구글 로그인(iOS·Android). 오류 처리 구조는 loginWithApple 과 같다. 웹은 버튼을 숨겨 여기로 오지 않는다. */
+  const loginWithGoogle = useCallback(async () => {
+    setLoginError(null)
+
+    let body
+    try {
+      body = await requestGoogleSignIn()
+    } catch (error: unknown) {
+      if (isGoogleSignInCanceled(error)) throw error
+      if (__DEV__) console.warn('구글 로그인 실패:', error)
+      throw new Error('구글 로그인을 마치지 못했어요. 잠시 뒤 다시 시도해 주세요.')
+    }
+
+    // ID 토큰에는 이번 시도의 nonce 가 묶여 있어 다시 보내지 않는다. 실패하면 버튼부터 다시.
+    let tokens: TokenResponse
+    try {
+      tokens = await loginWithGoogleRequest(body)
+    } catch (error) {
+      // 404 는 서버가 구글 로그인을 꺼 둔 것(토큰 문제가 아니다).
+      if (error instanceof ApiError && error.status === 404) {
+        throw new Error('구글 로그인이 지금은 꺼져 있어요. 다른 방법으로 로그인해 주세요.')
+      }
+      throw new Error(authExchangeErrorMessage(error))
+    }
+
+    await completeLogin(tokens, 'google')
+  }, [completeLogin])
+
   const loginWithDemo = useCallback(
     async (username: string, password: string) => {
       let tokens: TokenResponse
@@ -405,6 +434,7 @@ export function useAuthProvider() {
       loginProvider,
       loginWithKakao,
       loginWithApple,
+      loginWithGoogle,
       loginWithDemo,
       continueAsGuest,
       logout,
@@ -418,6 +448,7 @@ export function useAuthProvider() {
       loginProvider,
       loginWithKakao,
       loginWithApple,
+      loginWithGoogle,
       loginWithDemo,
       continueAsGuest,
       logout,

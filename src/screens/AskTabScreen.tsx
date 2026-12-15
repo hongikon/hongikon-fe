@@ -12,7 +12,7 @@ import { useAskTabScreen } from '../hooks/ask/useAskTabScreen'
  * 서버 스위치가 꺼져 있으면 쉬는 중이라고만 보인다. 입력하는 동안은 떠 있는 탭 바를 숨겨 입력줄과 겹치지 않게 한다.
  */
 export default function AskTabScreen() {
-  const { accessToken, logout, showOnMap, routeTo, openSettings, searchNews, insets, tabBarHeight, loggedIn, consented, accept, askStatus, refreshStatus, keyboardShown } = useAskTabScreen()
+  const { accessToken, logout, showOnMap, routeTo, openSettings, searchNews, openNotice, insets, tabBarHeight, loggedIn, consented, accept, askStatus, refreshStatus, keyboardShown } = useAskTabScreen()
 
   if (askStatus && !askStatus.enabled) {
     return (
@@ -56,6 +56,7 @@ export default function AskTabScreen() {
         onRouteTo={ROUTE_FINDING_ENABLED ? routeTo : undefined}
         onOpenSettings={openSettings}
         onSearchNews={searchNews}
+        onOpenNotice={openNotice}
       />
     </View>
   )

@@ -16,6 +16,14 @@ export function useAskTabNavigation() {
     },
     [navigation],
   )
+  // 인사의 '많이 본 공지': 루트의 소식 상세를 id 로 연다.
+  const openNotice = useCallback(
+    (newsId: string) => {
+      Keyboard.dismiss()
+      ;(navigation.navigate as (name: string, params: object) => void)('NewsDetail', { newsId })
+    },
+    [navigation],
+  )
   // 답의 길찾기 버튼(11-09): 지도 탭에서 그 곳을 도착으로 길찾기를 연다. 출발은 질문의 출발 건물(11-15), 없으면 내 위치.
   const routeTo = useCallback(
     (place: { target: string; from?: string }) => {
@@ -42,5 +50,5 @@ export function useAskTabNavigation() {
     },
     [navigation],
   )
-  return { navigation, showOnMap, routeTo, openSettings, searchNews }
+  return { navigation, showOnMap, routeTo, openSettings, searchNews, openNotice }
 }

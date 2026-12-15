@@ -369,5 +369,17 @@
  {
   "q": "제3기숙사 식당 있어?",
   "expect": "life-dorm-food"
+ },
+ {
+  "q": "봉사활동 제출 어떻게 해?",
+  "expect": "volunteer"
+ },
+ {
+  "q": "봉사 증빙 어디에 내요",
+  "expect": "volunteer"
+ },
+ {
+  "q": "봉사시간 제출 언제까지야",
+  "expect": "volunteer"
  }
 ]

@@ -35,12 +35,8 @@ export function takeWebAuthCallbackCode(): string | null | undefined {
  */
 export type AuthStatus = 'loading' | 'signedOut' | 'guest' | 'authenticated'
 
-export type LoginProvider = 'kakao' | 'apple' | 'demo'
-
-/** 저장 값이 없으면(Apple 로그인 추가 전에 로그인한 사용자) 카카오 — 그때는 카카오 로그인뿐이었다. */
-export function toLoginProvider(value: string | null): LoginProvider {
-  return value === 'apple' || value === 'demo' ? value : 'kakao'
-}
+// 로그인 종류와 저장 값 읽기는 테스트할 수 있게 React Native 의존 없는 파일에 둔다.
+export { toLoginProvider, type LoginProvider } from './loginProvider'
 
 export async function saveTokens(tokens: TokenResponse): Promise<void> {
   await setItem(ACCESS_TOKEN_KEY, tokens.accessToken)

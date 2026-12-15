@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { GOOGLE_WEB_CLIENT_ID } from '../../constants/googleAuth'
 import { createAppleNonce } from '../../lib/appleNonce'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
 
-/** 웹 클라이언트 ID(공개 값). feat/google-login 의 constants/googleAuth.ts 와 같다 — 합칠 때 그쪽을 쓴다. 서버 GOOGLE_CLIENT_IDS 에도 있어야 한다. */
-const CLIENT_ID = '504827089481-2ibdd7k6ke7jh6fjfhhb26chrpmu62a0.apps.googleusercontent.com'
 const SCRIPT = 'https://accounts.google.com/gsi/client'
 
 type GoogleId = {
@@ -32,7 +31,7 @@ export default function SchoolGoogleButton({ onToken }: { onToken: (idToken: str
       if (!alive || !api || !parent) return
       const nonce = createAppleNonce()
       api.initialize({
-        client_id: CLIENT_ID,
+        client_id: GOOGLE_WEB_CLIENT_ID,
         hd: 'g.hongik.ac.kr',
         nonce: nonce.hashed,
         callback: ({ credential }: { credential: string }) => onTokenRef.current(credential, nonce.raw),

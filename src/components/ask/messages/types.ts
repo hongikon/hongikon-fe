@@ -25,6 +25,7 @@ export interface AskMessageEnv {
   onRouteTo?: (place: { target: string; from?: string }) => void;
   onOpenSettings?: (screen: "alerts" | "subscriptions") => void;
   onSearchNews?: (query: string) => void;
+  onOpenNotice?: (newsId: string) => void;
 }
 
 /** 말풍선 안 버튼이 부르는 일. 모두 참조가 바뀌지 않는다(흘려받는 동안 다른 말풍선이 다시 그려지지 않게). */
