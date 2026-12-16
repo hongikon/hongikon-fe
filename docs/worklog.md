@@ -820,3 +820,11 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
 - `scripts/dev/dev-login.html`: local 프로필 서버의 `/auth/test-token` 으로 테스트 관리자 계정 토큰을 받아 앱에 넣고 `/community` 로 이동한다. 서버 주소는 `?api=`(기본 `http://localhost:8198`), localhost 주소만 받는다.
 - 쓰는 법: `cp scripts/dev/dev-login.html public/dev-login.html` 후 앱 개발 서버에서 `http://localhost:8081/dev-login.html`. 서버는 `local` 프로필이어야 한다.
 - `public/dev-login.html` 은 `.gitignore` 에 넣었다. `public/` 은 웹 빌드에 그대로 들어가므로 깃에 올리지 않는다.
+
+## 2026-12-16 · 로컬에서 커뮤니티 확인하는 안내 문서
+
+- `docs/local-setup.md`: 서버·앱을 `dev` 로 받아 내 컴퓨터에서 커뮤니티를 보는 순서. 팀원이 막힌 곳을 정리했다.
+  - 테스트 토큰으로 만든 계정은 일반 회원이라 DB 에서 `role='ADMIN'` 으로 바꿔야 커뮤니티 탭이 보인다(`TabNavigator.tsx` 의 관리자 조건).
+  - 서버는 `local` 프로필이어야 테스트 로그인이 열리고, DB 스크립트 3개를 먼저 실행해야 뜬다.
+  - 폰·다른 기기, Google 로그인(IP 주소 불가) 제한도 적었다.
+- **확인하지 못한 것:** 처음 받는 DB 에서 문서 순서를 끝까지 따라 해 본 것, `SPRING_PROFILES_ACTIVE=local ./gradlew bootRun` 실행(jar 는 `--spring.profiles.active=local` 로 확인).
