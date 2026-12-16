@@ -5173,6 +5173,10 @@ export const ASK_PAGE_FLOWS: readonly AskFlow[] = [
       "url": "https://www.hongik.ac.kr/kr/education/course-retake.do"
      },
      {
+      "label": "2027학년도 재수강 변경 예정 · 총학생회 안내",
+      "url": "https://www.instagram.com/p/DeWPGpZie3d/"
+     },
+     {
       "label": "학사학위취득유예 신청 일정 안내 · 학교 공지",
       "url": "https://www.hongik.ac.kr/kr/newscenter/notice.do?mode=view&articleNo=160321"
      },
