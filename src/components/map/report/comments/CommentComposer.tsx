@@ -8,6 +8,8 @@ import { promptLogin } from '../../../../utils/map/report/reports'
 import type { ReportComment } from '../../../../types'
 import { RADIUS } from '../../../../constants/spacing'
 import { useCommentComposer } from '../../../../hooks/map/report/comments/useCommentComposer'
+import { INPUT_TINT } from '../../../../lib/webFocusStyle'
+import { useFocusRing, NO_INNER_OUTLINE } from '../../../../hooks/common/useFocusRing'
 
 /** 답글 모드: 어느 최상위 댓글에, 누구에게 답하는지(칩에 이름을 보인다). */
 export interface ReplyTarget {
@@ -41,6 +43,7 @@ export default function CommentComposer({
   onCancelReply,
   focusKey = 0,
 }: CommentComposerProps) {
+  const ring = useFocusRing()
   const { accessToken, logout, text, setText, error, setError, inputRef, postMutation, sending } = useCommentComposer({ reportId, onPosted, focusKey })
 
   if (!accessToken) {
@@ -84,10 +87,12 @@ export default function CommentComposer({
           </TouchableOpacity>
         </View>
       ) : null}
-      <View style={[styles.bar, tooLong && styles.barInvalid]}>
+      <View style={[styles.bar, ring.ring, tooLong && styles.barInvalid]}>
         <TextInput
+          {...INPUT_TINT}
           ref={inputRef}
-          style={styles.input}
+          {...ring.inputProps}
+          style={[styles.input, NO_INNER_OUTLINE]}
           value={text}
           onChangeText={(next) => {
             setText(next)

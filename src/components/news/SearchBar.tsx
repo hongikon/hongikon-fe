@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
 import { RADIUS } from '../../constants/spacing'
+import { INPUT_TINT } from '../../lib/webFocusStyle'
+import { useFocusRing, NO_INNER_OUTLINE } from '../../hooks/common/useFocusRing'
 
 interface SearchBarProps {
   value: string
@@ -29,12 +31,15 @@ export default function SearchBar({
   autoFocus,
   inputRef,
 }: SearchBarProps) {
+  const ring = useFocusRing()
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, style, ring.ring]}>
       <Ionicons name="search" size={18} color={COLORS.textTertiary} />
       <TextInput
+        {...INPUT_TINT}
         ref={inputRef}
-        style={styles.input}
+        {...ring.inputProps}
+        style={[styles.input, NO_INNER_OUTLINE]}
         placeholder={placeholder}
         placeholderTextColor={COLORS.textPlaceholder}
         value={value}

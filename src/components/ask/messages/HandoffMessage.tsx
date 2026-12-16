@@ -7,6 +7,7 @@ import { ATTACH_MAX_IMAGES } from "../../../utils/map/report/attachImages";
 import type { ChatMessageOf } from "../../../utils/ask/chatTypes";
 import { askStyles, botBubbleStyle } from "../askStyles";
 import type { AskMessageActions, AskMessageEnv } from "./types";
+import { INPUT_TINT } from '../../../lib/webFocusStyle'
 
 /**
  * 운영진에게 물어보기 카드 — 보낼 대화를 미리 보이고, 더 알고 싶은 점·답 받을 이메일(선택)·참고 사진(로그인 시)을 받아
@@ -33,6 +34,7 @@ export default function HandoffMessage({ item, env, actions }: { item: ChatMessa
             </Text>
           </View>
           <TextInput
+            {...INPUT_TINT}
             style={[styles.handoffInput, styles.handoffNote]}
             value={item.note}
             onChangeText={(note) => updateHandoff(item.id, { note, error: null })}
@@ -44,6 +46,7 @@ export default function HandoffMessage({ item, env, actions }: { item: ChatMessa
             accessibilityLabel="운영진에게 더 알고 싶은 점"
           />
           <TextInput
+            {...INPUT_TINT}
             style={styles.handoffInput}
             value={item.contact}
             onChangeText={(contact) => updateHandoff(item.id, { contact, error: null })}

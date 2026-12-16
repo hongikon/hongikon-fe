@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import ListRow from '../../../common/ListRow'
-import { SELECTED_PILL_BG } from '../../../common/Chip'
+import { SELECTED_PILL_BG, SELECTED_PILL_TEXT } from '../../../common/Chip'
 import ToggleSwitch from '../../ToggleSwitch'
 import { ALL_CATEGORIES } from '../../../../contexts/SettingsContext'
 import { COLORS } from '../../../../constants/colors'
@@ -88,9 +88,9 @@ export default function NoticeAlertsBlock({
               <Ionicons
                 name={isOn ? 'checkmark-circle' : 'ellipse-outline'}
                 size={14}
-                color={isOn ? COLORS.primary : COLORS.textSecondary}
+                color={isOn ? SELECTED_PILL_TEXT : COLORS.textSecondary}
               />
-              <Text style={[styles.categoryChipText, { color: isOn ? COLORS.primary : COLORS.textSecondary }]}>
+              <Text style={[styles.categoryChipText, { color: isOn ? SELECTED_PILL_TEXT : COLORS.textSecondary }]}>
                 {cat}
               </Text>
             </TouchableOpacity>
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     borderWidth: 1,
   },
-  // 켜짐: 회색 알약 + 남색 글자·체크(10-08, 앱 전체 선택 표시와 같게). 꺼짐: 흰 바탕 + 테두리 + 회색 글자.
+  // 켜짐: 남색 알약 + 흰 글자·체크(앱 전체 선택 표시와 같게). 꺼짐: 흰 바탕 + 테두리 + 회색 글자.
   categoryChipOn: {
     backgroundColor: SELECTED_PILL_BG,
     borderColor: 'transparent',

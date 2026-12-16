@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../../constants/colors";
 import { FONTS } from "../../../constants/typography";
 import { RADIUS } from "../../../constants/spacing";
-import { SELECTED_PILL_BG } from "../../common/Chip";
+import { SELECTED_PILL_BG, SELECTED_PILL_TEXT } from "../../common/Chip";
 import { CAFETERIA_FACILITY_IDS, isCafeteriaApiMissing, type CafeteriaMeal, type CafeteriaWeek } from '../../../apis/cafeteria'
 import type { ApiResource } from "../../../hooks/query/useApiResource";
 import { formatYmdShort } from '../../../utils/map/exhibitions'
@@ -194,11 +194,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  // 고른 요일: 회색 알약 + 남색 글자(10-08, 앱 전체 선택 표시와 같게).
+  // 고른 요일: 남색 알약 + 흰 글자(앱 전체 선택 표시와 같게).
   chipActive: { backgroundColor: SELECTED_PILL_BG, borderColor: "transparent" },
   chipDay: { fontSize: 12.5, fontFamily: FONTS.semibold, color: COLORS.textPrimary },
   chipDate: { fontSize: 11, fontFamily: FONTS.regular, color: COLORS.textTertiary, fontVariant: ["tabular-nums"] },
-  chipTextActive: { color: COLORS.primary },
+  chipTextActive: { color: SELECTED_PILL_TEXT },
   meal: { backgroundColor: COLORS.white, borderRadius: RADIUS.md, padding: 12, gap: 6, minWidth: 0 },
   mealHeader: { flexDirection: "row", alignItems: "baseline", gap: 8, flexWrap: "wrap" },
   mealName: { fontSize: 14, fontFamily: FONTS.bold, color: COLORS.primary },
