@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useCallback, useMemo } from 'react'
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -5,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { CommunityStackParamList } from '../navigation/CommunityStackNavigator'
 import { COLORS } from '../constants/colors'
+import { GLASS_BASE, GLASS_TINT } from '../constants/glass'
 import { layoutStyles } from '../constants/layout'
 import { RADIUS, SPACING } from '../constants/spacing'
 import { FONTS, TYPE } from '../constants/typography'
@@ -12,14 +14,18 @@ import { findCommunityBoard } from '../constants/communityBoards'
 import type { PostComment } from '../apis/communityPosts'
 import ScreenHeader from '../components/common/ScreenHeader'
 import IconButton from '../components/common/IconButton'
+import FlameIcon from '../components/common/FlameIcon'
+import AskAnswerCard from '../components/community/AskAnswerCard'
+import { commentRows } from '../utils/community/commentRows'
 import OfficialBadge from '../components/common/OfficialBadge'
 import RetryableError from '../components/common/RetryableError'
-import Chip from '../components/common/Chip'
 import StudentOnlyGate from '../components/community/StudentOnlyGate'
 import PostCommentItem from '../components/community/PostCommentItem'
 import ModerationMenu from '../components/map/report/ModerationMenu'
 import { usePostDetail } from '../hooks/community/usePostDetail'
 import { formatPostTime } from '../utils/community/posts'
+import { INPUT_TINT } from '../lib/webFocusStyle'
+import { useFocusRing, NO_INNER_OUTLINE } from '../hooks/common/useFocusRing'
 
 type Props = NativeStackScreenProps<CommunityStackParamList, 'CommunityPost'>
 
@@ -29,14 +35,14 @@ const COMMENT_MAX = 500
 export default function CommunityPostScreen({ navigation, route }: Props) {
   const board = findCommunityBoard(route.params.boardId)
   const goBack = useCallback(() => navigation.goBack(), [navigation])
+  const inputRef = useRef<TextInput>(null)
+  const ring = useFocusRing()
+  const [openedThreads, setOpenedThreads] = useState<ReadonlySet<number>>(new Set())
   const d = usePostDetail({ postId: route.params.postId, onGone: goBack })
   const post = d.post
 
   // 최상위 댓글 뒤에 답글을 이어 붙여 한 목록으로 그린다.
-  const rows = useMemo(
-    () => d.comments.flatMap((c) => [{ comment: c, reply: false }, ...(c.replies ?? []).map((r) => ({ comment: r, reply: true }))]),
-    [d.comments],
-  )
+  const rows = commentRows(d.comments, openedThreads)
   const openMenu = useCallback((comment: PostComment) => d.setMenu({ kind: 'comment', comment }), [d])
   const menuTarget = d.menu?.kind === 'post' ? post : d.menu?.kind === 'comment' ? d.menu.comment : null
 
@@ -54,7 +60,7 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScreenHeader title={board.name} onBack={goBack} card style={layoutStyles.readable} right={headerRight} />
-      <StudentOnlyGate boardName={board.name}>
+      <StudentOnlyGate boardName={board.name} openToAll={!board.studentOnly}>
         {!post ? (
           <View style={styles.center}>
             {d.loadError ? (
@@ -73,13 +79,20 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
                 <PostCommentItem
                   comment={item.comment}
                   reply={item.reply}
-                  onReply={d.setReplyTo}
+                  moreReplies={item.more?.count}
+                  onShowReplies={() => item.more && setOpenedThreads(new Set([...openedThreads, item.more.rootId]))}
+                  onReply={(c) => {
+                    d.setReplyTo(c)
+                    inputRef.current?.focus()
+                  }}
                   onDelete={(c) => void d.removeComment(c)}
+                  onLike={(c) => void d.toggleCommentLike(c)}
                   onOpenMenu={openMenu}
                 />
               )}
               keyboardShouldPersistTaps="handled"
               ListHeaderComponent={
+                <>
                 <View style={styles.post}>
                   <Text style={styles.title}>{post.title}</Text>
                   <View style={styles.meta}>
@@ -87,8 +100,20 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
                     {post.authorOfficial ? <OfficialBadge /> : null}
                     <Text style={styles.metaText}>
                       · {formatPostTime(post.createdAt)}
-                      {post.editedAt ? ' · 수정됨' : ''}
+                      {post.editedAt ? ' · 수정됨' : ''} · 조회 {post.viewCount}
                     </Text>
+                    {post.buildingName && post.buildingId != null ? (
+                      <Pressable
+                        onPress={() => navigation.navigate('CommunityBuilding', { buildingId: post.buildingId!, buildingName: post.buildingName! })}
+                        hitSlop={6}
+                        accessibilityRole="link"
+                        accessibilityLabel={`${post.buildingName} 건물 게시판 보기`}
+                        style={styles.buildingLink}
+                      >
+                        <Ionicons name="business-outline" size={12} color={COLORS.primary} />
+                        <Text style={styles.buildingLinkText}>{post.buildingName}</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                   <Text style={styles.content} selectable>
                     {post.content}
@@ -100,16 +125,21 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
                       style={[styles.likeButton, post.likedByMe && styles.likeOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: post.likedByMe, disabled: post.isMine }}
-                      accessibilityLabel={`공감 ${post.likeCount}`}
+                      accessibilityLabel={`불꽃 ${post.likeCount}`}
                     >
-                      <Ionicons name={post.likedByMe ? 'heart' : 'heart-outline'} size={16} color={post.likedByMe ? COLORS.white : COLORS.primary} />
-                      <Text style={[styles.likeText, post.likedByMe && styles.likeTextOn]}>공감 {post.likeCount}</Text>
+                      <FlameIcon variant={post.likedByMe ? 'full' : 'outline'} size={18} />
+                      <Text style={styles.likeText}>불꽃 {post.likeCount}</Text>
                     </Pressable>
-                    <Text style={styles.metaText}>댓글 {post.commentCount}</Text>
+                    <View style={styles.commentCount}>
+                      <Ionicons name="chatbubble-outline" size={15} color={COLORS.textTertiary} />
+                      <Text style={styles.metaText}>댓글 {post.commentCount}</Text>
+                    </View>
                   </View>
                 </View>
+                  {post.autoAnswer ? <AskAnswerCard answer={post.autoAnswer} /> : null}
+                </>
               }
-              ListEmptyComponent={<Text style={styles.noComments}>첫 댓글을 남겨 보세요.</Text>}
+              ListEmptyComponent={<Text style={styles.noComments}>{post.autoAnswer ? '학생들의 답도 기다려요.' : '첫 댓글을 남겨 보세요.'}</Text>}
             />
             {d.notice ? <Text style={styles.notice}>{d.notice}</Text> : null}
             <View style={[styles.composer, layoutStyles.readable]}>
@@ -122,9 +152,11 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
                 </View>
               ) : null}
               <View style={styles.inputRow}>
-                <Chip label="익명" role="checkbox" selected={d.anonymous} onPress={() => d.setAnonymous(!d.anonymous)} accessibilityLabel="익명으로 댓글 달기" />
                 <TextInput
-                  style={styles.input}
+                  {...INPUT_TINT}
+                  ref={inputRef}
+                  {...ring.inputProps}
+                  style={[styles.input, ring.ring, NO_INNER_OUTLINE]}
                   placeholder={d.replyTo ? '답글을 입력하세요' : '댓글을 입력하세요'}
                   placeholderTextColor={COLORS.textTertiary}
                   value={d.draft}
@@ -159,13 +191,15 @@ export default function CommunityPostScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1, backgroundColor: GLASS_BASE },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACING.xxl },
   headerActions: { flexDirection: 'row' },
-  post: { backgroundColor: COLORS.white, padding: SPACING.lg, gap: SPACING.sm, marginBottom: SPACING.sm },
+  post: { marginHorizontal: SPACING.md, marginTop: SPACING.sm, marginBottom: SPACING.md, padding: SPACING.lg, gap: SPACING.sm, borderRadius: RADIUS.lg, backgroundColor: COLORS.white },
   title: { ...TYPE.title, color: COLORS.textPrimary },
   meta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
+  buildingLink: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, height: 22, borderRadius: RADIUS.pill, backgroundColor: COLORS.primarySoft },
+  buildingLinkText: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.primary },
   metaText: { ...TYPE.caption, color: COLORS.textTertiary },
   content: { ...TYPE.body, fontSize: 16, lineHeight: 24, color: COLORS.textPrimary, marginTop: SPACING.xs },
   actions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, marginTop: SPACING.sm },
@@ -176,12 +210,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs + 2,
     borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.primary,
+    backgroundColor: GLASS_TINT,
   },
-  likeOn: { backgroundColor: COLORS.primary },
+  likeOn: { borderWidth: 1.5, borderColor: COLORS.fire },
   likeText: { ...TYPE.label, fontSize: 13, color: COLORS.primary },
-  likeTextOn: { color: COLORS.white },
+  commentCount: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   noComments: { ...TYPE.callout, color: COLORS.textTertiary, textAlign: 'center', padding: SPACING.xxl },
   notice: { ...TYPE.callout, color: COLORS.white, backgroundColor: COLORS.textPrimary, textAlign: 'center', padding: SPACING.sm },
   composer: {
@@ -202,6 +235,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: RADIUS.md,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     backgroundColor: COLORS.fill,
     ...TYPE.body,
     color: COLORS.textPrimary,

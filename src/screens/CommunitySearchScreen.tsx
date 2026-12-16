@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { CommunityStackParamList } from '../navigation/CommunityStackNavigator'
 import { COLORS } from '../constants/colors'
+import { GLASS_BASE, GLASS_SURFACE } from '../constants/glass'
 import { layoutStyles } from '../constants/layout'
 import { RADIUS, SPACING } from '../constants/spacing'
 import { FONTS, TYPE } from '../constants/typography'
@@ -16,6 +17,8 @@ import { HOME_COLORS } from '../components/community/home/homeColors'
 import { useCommunitySearch } from '../hooks/community/useCommunitySearch'
 import { formatPostTime } from '../utils/community/posts'
 import { highlightParts } from '../utils/community/home'
+import { INPUT_TINT } from '../lib/webFocusStyle'
+import { useFocusRing, NO_INNER_OUTLINE } from '../hooks/common/useFocusRing'
 
 type Props = NativeStackScreenProps<CommunityStackParamList, 'CommunitySearch'>
 
@@ -59,6 +62,7 @@ function TrendRow({ k, onPress }: { k: TrendingKeyword; onPress: () => void }) {
  */
 export default function CommunitySearchScreen({ navigation, route }: Props) {
   const s = useCommunitySearch(route.params?.q)
+  const ring = useFocusRing()
   const searching = s.query.length > 0
 
   const openPost = (post: PostSummary) => {
@@ -70,10 +74,12 @@ export default function CommunitySearchScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={[styles.bar, layoutStyles.readable]}>
         <IconButton icon="chevron-back" onPress={() => navigation.goBack()} accessibilityLabel="뒤로 가기" />
-        <View style={styles.input}>
+        <View style={[styles.input, ring.ring]}>
           <Ionicons name="search" size={18} color={searching ? COLORS.primary : COLORS.textTertiary} />
           <TextInput
-            style={styles.inputText}
+            {...INPUT_TINT}
+            {...ring.inputProps}
+            style={[styles.inputText, NO_INNER_OUTLINE]}
             value={s.input}
             onChangeText={s.setInput}
             placeholder="학교 이야기 검색"
@@ -159,7 +165,7 @@ export default function CommunitySearchScreen({ navigation, route }: Props) {
                     <Text style={styles.resultMeta}>
                       {item.authorName} · {formatPostTime(item.createdAt)}
                       {item.commentCount > 0 ? ` · 댓글 ${item.commentCount}` : ''}
-                      {item.likeCount > 0 ? ` · 공감 ${item.likeCount}` : ''}
+                      {item.likeCount > 0 ? ` · 불꽃 ${item.likeCount}` : ''}
                     </Text>
                   </Pressable>
                 )}
@@ -173,7 +179,7 @@ export default function CommunitySearchScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+  container: { flex: 1, backgroundColor: GLASS_BASE },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SPACING.xxl },
   bar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, paddingHorizontal: SPACING.sm, paddingVertical: SPACING.sm },
@@ -181,7 +187,9 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderRadius: 23,
-    backgroundColor: COLORS.background,
+    ...GLASS_SURFACE,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
@@ -202,8 +210,7 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: SPACING.md,
     borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    ...GLASS_SURFACE,
   },
   recentText: { ...TYPE.body, fontSize: 14, color: COLORS.textPrimary },
   trendRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, height: 42, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: COLORS.border },
@@ -214,8 +221,8 @@ const styles = StyleSheet.create({
   scopeNote: { ...TYPE.caption, fontSize: 13, lineHeight: 19, color: COLORS.textTertiary },
   count: { ...TYPE.caption, fontSize: 13, color: COLORS.textTertiary, paddingHorizontal: SPACING.xl, paddingTop: SPACING.sm, paddingBottom: SPACING.xs },
   noResult: { ...TYPE.callout, color: COLORS.textTertiary, textAlign: 'center', padding: SPACING.xxl },
-  result: { paddingHorizontal: SPACING.xl, paddingVertical: SPACING.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: COLORS.border, gap: 3 },
-  pressed: { backgroundColor: COLORS.fill },
+  result: { marginHorizontal: SPACING.md, marginTop: SPACING.sm, padding: SPACING.lg, gap: 3, borderRadius: 18, ...GLASS_SURFACE },
+  pressed: { opacity: 0.75 },
   resultBoard: { fontFamily: FONTS.bold, fontSize: 12, color: COLORS.primary },
   resultTitle: { ...TYPE.subhead, fontSize: 16, lineHeight: 22, color: COLORS.textPrimary },
   resultExcerpt: { ...TYPE.callout, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
