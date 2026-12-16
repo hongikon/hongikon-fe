@@ -23,6 +23,11 @@ export function useCommunityHome() {
   const [hot, setHot] = useState<PostSummary[]>([])
   const [refreshing, setRefreshing] = useState(false)
   const genRef = useRef(0)
+  const cursorRef = useRef<number | null>(null)
+  const recentRef = useRef<PostSummary[] | null>(null)
+  recentRef.current = recent
+  const moreRef = useRef(false)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   const load = useCallback(async () => {
     const gen = ++genRef.current
@@ -31,14 +36,24 @@ export function useCommunityHome() {
       getLiveReports({ accessToken })
         .then((reports) => !stale() && setLive(reports))
         .catch(() => !stale() && setLive((prev) => prev ?? [])),
-      accessToken
+      // 인기 키워드는 학생 전용 API(인증 전에는 403)라 인증한 뒤에만 부른다.
+      accessToken && verified
         ? getTrendingKeywords(accessToken)
             .then((res) => !stale() && setTrending(res.keywords ?? []))
             .catch(() => undefined)
         : Promise.resolve(setTrending([])),
-      accessToken && verified
-        ? listPosts({ size: 15 }, accessToken)
-            .then((page) => !stale() && setRecent(page.items))
+      // 학교 인증 전(로그인만 한 회원)에는 학교 인증 없이 쓰는 '누구나' 게시판 글만 '새 글'에 보인다.
+      accessToken
+        ? listPosts({ size: 15, board: verified ? undefined : 'open' }, accessToken)
+            .then((page) => {
+              if (stale()) return
+              // 글을 보고 돌아왔을 때 이어 받아 둔 목록이 줄지 않게: 새 첫 쪽의 끝이 이미 있으면 그 뒤는 남긴다.
+              const prev = recentRef.current
+              const lastId = page.items[page.items.length - 1]?.id
+              const tail = prev && prev.some((p) => p.id === lastId) ? prev.filter((p) => p.id < (lastId as number)) : []
+              if (tail.length === 0) cursorRef.current = page.nextCursor
+              setRecent([...page.items, ...tail])
+            })
             .catch(() => !stale() && setRecent((prev) => prev ?? []))
         : Promise.resolve(setRecent(null)),
       accessToken && verified
@@ -55,8 +70,30 @@ export function useCommunityHome() {
     }, [load]),
   )
 
+  /** '새 글' 다음 쪽. 끝이면 아무것도 안 한다. */
+  const loadMore = useCallback(async () => {
+    const cursor = cursorRef.current
+    if (!accessToken || !cursor || moreRef.current) return
+    moreRef.current = true
+    setLoadingMore(true)
+    const gen = genRef.current
+    try {
+      const page = await listPosts({ size: 15, cursor, board: verified ? undefined : 'open' }, accessToken)
+      if (gen === genRef.current) {
+        cursorRef.current = page.nextCursor
+        setRecent((prev) => [...(prev ?? []), ...page.items.filter((p) => !prev?.some((q) => q.id === p.id))])
+      }
+    } catch {
+      // 다음에 끝까지 내리면 다시 시도한다.
+    } finally {
+      moreRef.current = false
+      setLoadingMore(false)
+    }
+  }, [accessToken, verified])
+
   const refresh = async () => {
     setRefreshing(true)
+    recentRef.current = null
     await load()
     setRefreshing(false)
   }
@@ -82,5 +119,7 @@ export function useCommunityHome() {
     hot: hotVisible,
     refreshing,
     refresh,
+    loadMore,
+    loadingMore,
   }
 }

@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { consumeAskGuide, subscribeAskGuide } from '../../lib/askIntents'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { AskAuth } from '../../apis/ask'
 import { useMapData } from '../../lib/mapData'
@@ -48,11 +49,21 @@ export function useAskChat({ serverKey, accessToken, bottomInset, onShowOnMap, o
     atBottomRef: scroll.atBottomRef,
     onAsked,
   });
-  const { choose, chooseGuide, follow } = useFlowChoices({ chat, pendingRef, atBottomRef: scroll.atBottomRef });
+  const { choose, chooseGuide, follow, openGuide } = useFlowChoices({ chat, pendingRef, atBottomRef: scroll.atBottomRef });
   const { answerFeedback, chooseReason } = useAskFeedback({ chat, authRef, conversationId, facilitiesRef });
   const { updateHandoff, addHandoffImages, sendHandoff } = useAskHandoff({ setMessages: chat.setMessages, authRef });
   const applyCommand = useAppCommand({ appSettingsRef, setMessages: chat.setMessages });
   const toggleReply = useReplyToggles(chat.setMessages);
+
+  useEffect(() => {
+    if (!appMode) return
+    const open = () => {
+      const guide = consumeAskGuide()
+      if (guide) openGuide(guide)
+    }
+    open()
+    return subscribeAskGuide(open)
+  }, [appMode, openGuide])
 
   // 말풍선에 넘기는 값은 같은 참조로 — 흘려받는 동안 글자가 바뀌는 답 한 줄만 다시 그린다.
   const actions = useMemo<AskMessageActions>(

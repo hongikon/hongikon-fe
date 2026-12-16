@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -18,7 +18,12 @@ import { reportPlaceText } from '../utils/map/report/shareReport'
 import { useTabBarInset } from '../hooks/common/useTabBarInset'
 import type { PostSummary } from '../apis/communityPosts'
 import { useCommunityHome } from '../hooks/community/useCommunityHome'
-import TrendingTicker from '../components/community/home/TrendingTicker'
+import TrendingBoard from '../components/community/home/TrendingBoard'
+import { useTrendingBoard } from '../hooks/community/useTrendingBoard'
+import { useCommunityStats } from '../hooks/community/useCommunityStats'
+import TabHeaderCard, { HeaderCircleButton } from '../components/common/TabHeaderCard'
+import UsageStats from '../components/community/home/UsageStats'
+import { requestAskGuide } from '../lib/askIntents'
 import LiveCampusCard from '../components/community/home/LiveCampusCard'
 import BoardTiles from '../components/community/home/BoardTiles'
 import JoinStudentCard from '../components/community/home/JoinStudentCard'
@@ -37,6 +42,8 @@ export default function CommunityScreen({ navigation }: Props) {
   const { buildings } = useMapData()
   const tabInset = useTabBarInset()
   const home = useCommunityHome()
+  const board = useTrendingBoard()
+  const stats = useCommunityStats()
   const [verifyVisible, setVerifyVisible] = useState(false)
 
   const goMap = () => navigation.getParent()?.navigate('Map')
@@ -45,35 +52,68 @@ export default function CommunityScreen({ navigation }: Props) {
     goMap()
   }
   const openBoard = (board: CommunityBoard) =>
-    board.studentOnly ? navigation.navigate('CommunityBoard', { boardId: board.id }) : goMap()
+    board.source === 'posts' ? navigation.navigate('CommunityBoard', { boardId: board.id }) : navigation.navigate('CommunityCampus')
   const search = (q?: string) => navigation.navigate('CommunitySearch', q ? { q } : undefined)
 
-  const postRow = (post: PostSummary) => (
-    <PostListItem
-      key={post.id}
-      post={post}
-      boardLabel={boardFromApi(post.board)?.name}
-      onPress={(p) => {
-        const board = boardFromApi(p.board)
-        if (board) navigation.navigate('CommunityPost', { boardId: board.id, postId: p.id })
-      }}
-    />
-  )
+  const openPost = (p: PostSummary) => {
+    const target = boardFromApi(p.board)
+    if (target) navigation.navigate('CommunityPost', { boardId: target.id, postId: p.id })
+  }
+  const postRow = (post: PostSummary) => <PostListItem key={post.id} post={post} boardLabel={boardFromApi(post.board)?.name} onPress={openPost} />
+
+  const trendingRows = {
+    keyword: home.trending.map((k) => ({ key: k.word, label: k.word, hint: k.trend === 'NEW' ? 'NEW' : undefined, onPress: () => search(k.word) })),
+    post: home.hot.map((p) => ({ key: String(p.id), label: p.title, hint: boardFromApi(p.board)?.name, onPress: () => openPost(p) })),
+    ask: board.asks.map((g) => ({
+      key: `${g.flowId}/${g.nodeId}`,
+      label: g.label,
+      onPress: () => {
+        requestAskGuide(g)
+        navigation.getParent()?.navigate('Ask')
+      },
+    })),
+    notice: board.notices.map((n) => ({
+      key: n.id,
+      label: n.title,
+      onPress: () => navigation.getParent()?.getParent()?.navigate('NewsDetail', { newsId: n.id }),
+    })),
+  }
+  const trendingEmpty = {
+    keyword: home.isGuest ? '로그인하면 볼 수 있어요' : '아직 모인 키워드가 없어요',
+    post: home.verified ? '불꽃이나 댓글이 달리면 올라와요' : '학교 인증하면 볼 수 있어요',
+    ask: '아직 모인 질문이 없어요',
+    notice: '아직 모인 공지가 없어요',
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {/* 소식·설정과 같은 둥근 흰 머리 카드: 제목 + 오른쪽 동그란 검색 버튼, 그 아래 이용 현황. */}
+      <TabHeaderCard
+        title="커뮤니티"
+        right={
+          <HeaderCircleButton onPress={() => search()} accessibilityLabel="학교 이야기 검색">
+            <Ionicons name="search" size={20} color={COLORS.textPrimary} />
+          </HeaderCircleButton>
+        }
+      >
+        {stats ? <UsageStats stats={stats} /> : null}
+      </TabHeaderCard>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[layoutStyles.readable, { paddingBottom: tabInset + 80 }]}
+        scrollEventThrottle={100}
+        onScroll={({ nativeEvent: e }) => {
+          // 바닥에서 400 안쪽이면 '새 글' 다음 쪽.
+          if (e.contentSize.height - e.contentOffset.y - e.layoutMeasurement.height < 400) void home.loadMore()
+        }}
         refreshControl={<RefreshControl refreshing={home.refreshing} onRefresh={() => void home.refresh()} tintColor={COLORS.primary} />}
       >
         <View style={styles.hero}>
-          <Text style={styles.title}>커뮤니티</Text>
-          <Pressable style={styles.search} onPress={() => search()} accessibilityRole="search" accessibilityLabel="학교 이야기 검색">
-            <Ionicons name="search" size={18} color={COLORS.textTertiary} />
-            <Text style={styles.searchText}>학교 이야기 검색</Text>
-          </Pressable>
-          <TrendingTicker keywords={home.trending} onPick={search} />
+          <TrendingBoard
+            rows={trendingRows}
+            empty={trendingEmpty}
+            onMorePosts={home.verified ? () => navigation.navigate('CommunityHot') : undefined}
+          />
 
           <View style={styles.liveHead}>
             <View style={styles.liveTitleRow}>
@@ -106,30 +146,32 @@ export default function CommunityScreen({ navigation }: Props) {
             </View>
           ) : null}
           <Text style={styles.sectionTitle}>게시판</Text>
-          <BoardTiles locked={!home.verified} onOpen={openBoard} />
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionTitle}>지금 뜨는 게시글</Text>
-            <Text style={styles.sectionHint}>최근 3일</Text>
-          </View>
-          {home.hot.length > 0 ? (
-            <View style={styles.feed}>{home.hot.map(postRow)}</View>
-          ) : (
-            <Text style={styles.empty}>{home.verified ? '아직 뜨는 글이 없어요.' : '학교 인증하면 볼 수 있어요.'}</Text>
-          )}
-
-          {home.verified ? (
+          <BoardTiles locked={!home.verified} onOpen={openBoard} onOpenBuilding={() => navigation.navigate('CommunityBuilding')} />
+          {!home.isGuest ? (
             <>
+              {home.verified && home.hot.length > 0 ? (
+                <>
+                  <View style={styles.sectionHead}>
+                    <Text style={styles.sectionTitle}>인기</Text>
+                    <Pressable onPress={() => navigation.navigate('CommunityHot')} hitSlop={8} accessibilityRole="link" accessibilityLabel="인기 글 더보기">
+                      <Text style={styles.sectionHint}>더보기 ›</Text>
+                    </Pressable>
+                  </View>
+                  <View style={styles.feed}>{home.hot.slice(0, 3).map(postRow)}</View>
+                </>
+              ) : null}
               <View style={styles.sectionHead}>
                 <Text style={styles.sectionTitle}>새 글</Text>
-                <Text style={styles.sectionHint}>모든 게시판</Text>
+                <Text style={styles.sectionHint}>{home.verified ? '모든 게시판' : '누구나 게시판'}</Text>
               </View>
               {home.recent && home.recent.length > 0 ? (
                 <View style={styles.feed}>
                   {home.recent.map(postRow)}
                 </View>
               ) : (
-                <Text style={styles.empty}>{home.recent === null ? '불러오는 중…' : '아직 글이 없어요. 첫 글을 남겨 보세요.'}</Text>
+                <Text style={styles.empty}>{home.recent === null ? '불러오는 중…' : home.verified ? '아직 글이 없어요. 첫 글을 남겨 보세요.' : '누구나 게시판에 아직 글이 없어요.'}</Text>
               )}
+              {home.loadingMore ? <ActivityIndicator style={{ paddingVertical: SPACING.lg }} color={COLORS.primary} /> : null}
             </>
           ) : null}
         </View>
@@ -165,10 +207,9 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: HOME_COLORS.heroBg,
     paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.xs,
     paddingBottom: SPACING.xs,
   },
-  title: { fontFamily: FONTS.bold, fontSize: 28, lineHeight: 36, letterSpacing: -0.5, color: HOME_COLORS.heroText },
   search: {
     marginTop: SPACING.md,
     height: 46,
@@ -187,14 +228,14 @@ const styles = StyleSheet.create({
   link: { ...TYPE.caption, fontSize: 13, color: HOME_COLORS.heroSub },
   cardsScroll: { marginHorizontal: -SPACING.xl, marginTop: SPACING.md },
   cards: { gap: SPACING.sm + 2, paddingHorizontal: SPACING.xl },
-  liveEmpty: { marginTop: SPACING.sm, paddingVertical: SPACING.md, paddingHorizontal: SPACING.lg, borderRadius: 18, ...GLASS_SURFACE },
+  liveEmpty: { marginTop: SPACING.sm, paddingVertical: SPACING.md, paddingHorizontal: SPACING.lg, borderRadius: RADIUS.lg, backgroundColor: COLORS.white },
   liveEmptyText: { ...TYPE.callout, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
   body: { paddingHorizontal: SPACING.xl, paddingTop: SPACING.lg },
   join: { marginBottom: SPACING.lg },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: SPACING.xxl, marginBottom: SPACING.xs },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: SPACING.xl },
   sectionTitle: { fontFamily: FONTS.bold, fontSize: 17, color: COLORS.textPrimary, marginBottom: SPACING.md },
   sectionHint: { ...TYPE.caption, fontSize: 13, color: COLORS.textTertiary },
-  feed: { borderRadius: RADIUS.lg, overflow: 'hidden', ...GLASS_SURFACE },
+  feed: { gap: SPACING.sm },
   empty: { ...TYPE.callout, color: COLORS.textTertiary, paddingVertical: SPACING.lg },
   fab: {
     position: 'absolute',
