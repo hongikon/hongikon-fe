@@ -3,6 +3,7 @@ import * as haptics from '../../lib/haptics'
 import { useAuth } from '../../contexts/AuthContext'
 import { getErrorMessage } from '../../apis/client'
 import { schoolVerificationErrorMessage, verifySchoolWithGoogle } from '../../apis/schoolVerification'
+import { schoolGoogleErrorMessage } from '../../utils/settings/schoolGoogle'
 import type { SchoolVerificationModalProps } from '../../components/settings/SchoolVerificationModal'
 
 /** SchoolVerificationModal 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
@@ -46,5 +47,8 @@ export function useSchoolVerificationModal({ visible, onVerified }: Pick<SchoolV
     }
   }
 
-  return { done, busy, error, verifiedEmail, verifyGoogle }
+  /** 구글 창에서 난 오류(앱만). 서버까지 가지 못했다. */
+  const failGoogle = (e: unknown) => setError(schoolGoogleErrorMessage(e))
+
+  return { done, busy, error, verifiedEmail, verifyGoogle, failGoogle }
 }

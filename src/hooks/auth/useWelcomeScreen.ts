@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { isKakaoLoginCanceled } from '../../utils/auth/authContext'
 import { getAppleButton, isAppleSignInAvailable, isAppleSignInCanceled } from '../../lib/appleAuth'
 import { isWebAppleSignInEnabled } from '../../lib/appleWebAuth'
+import { GOOGLE_LOGIN_ENABLED } from '../../constants/features'
 import { getGoogleButton, isGoogleSignInAvailable, isGoogleSignInCanceled } from '../../lib/googleAuth'
 import { hasCurrentTermsConsent, saveTermsConsent } from '../../lib/termsConsent'
 import { pickLoginHandler, type PendingAction, type LoginAction } from '../../utils/auth/welcomeScreen'
@@ -164,7 +165,8 @@ export function useWelcomeScreen() {
   const isBusy = pending !== null
   const appleButton = appleAvailable ? getAppleButton() : null
   const webAppleEnabled = isWebAppleSignInEnabled()
-  const googleButton = useMemo(() => (googleAvailable ? getGoogleButton() : null), [googleAvailable])
+  // 구글 로그인은 아직 내지 않는다(1.1.1) — 켤 때 GOOGLE_LOGIN_ENABLED 를 true 로.
+  const googleButton = useMemo(() => (GOOGLE_LOGIN_ENABLED && googleAvailable ? getGoogleButton() : null), [googleAvailable])
   return {
     loginWithDemo,
     pending,

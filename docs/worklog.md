@@ -765,3 +765,36 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
 - 임시 파일로 확인: 실제 `presentExplicitSignIn()` 결과를 `buildGoogleLoginRequest` 에, `GoogleConfigureParams` 를 실제 `configure` 에 넘기는 것은 통과. 없는 응답 종류, `webClientId: 1`, `checkPlayServices('yes')`, 버튼 `size` 빠짐은 tsc 오류 4건으로 잡혔다(확인 뒤 지움).
 - Babel(babel-preset-expo, ios·android·web)로 변환해 보니 두 파일의 모듈 맨 위 require 에 nitro 패키지가 없다. `googleSignInFlow.ts` 에는 패키지 참조가 아예 남지 않고, `googleAuth.ts` 는 `getPackage()` 안의 require 둘뿐이다 — 옛 바이너리 보호는 그대로다.
 - `npx tsc --noEmit -p .` 0 오류, `pnpm test` 317/317(새 1개).
+
+---
+
+## 2026-12-15 · 앱에서 학교 Google 계정 인증(네이티브 버튼)
+
+**목표**: 빈 껍데기였던 네이티브 `SchoolGoogleButton` 을 채워 iOS·Android 앱에서도 학교 인증을 하게 한다. 웹 버튼 동작, 서버 호출, 구글 로그인 동작은 그대로.
+
+### 변경된 파일
+
+| 파일 | 변경 | 내용 |
+|---|---|---|
+| `src/components/settings/SchoolGoogleButton.tsx` | 구현 | 공식 버튼 → `requestGoogleSignIn` → `onToken`. 취소는 무시, 그 밖은 `onError`. 진행 중·서버 확인 중 비활성화 |
+| `src/components/settings/SchoolGoogleButton.web.tsx` | 수정 | 상수 `SCHOOL_GOOGLE_AVAILABLE` → 함수 `isSchoolGoogleAvailable()`(늘 true). 버튼은 그대로 |
+| `src/components/settings/SchoolVerificationModal.tsx` · `src/hooks/settings/useSchoolVerificationModal.ts` | 수정 | 가능 여부를 그릴 때 읽음, 구글 창 오류 표시(`failGoogle`) |
+| `src/utils/settings/schoolGoogle.ts` | 신규 | 학교 도메인, 구글 창 오류 → 한국어 문구(순수 함수) |
+| `src/lib/googleAuth.ts` · `src/lib/googleSignInFlow.ts` | 수정 | 선택 인자 `hostedDomain` 만 추가. 로그인은 인자 없이 불러 configure 값이 전과 같다 |
+| `scripts/test/settings-schoolGoogle.test.ts` | 신규 | 4개 |
+
+### 1. hostedDomain(패키지 2.3.1 소스로 확인)
+
+`OneTapConfigureParams.hostedDomain?: string | null` 이 있다. 학교 인증에서만 `g.hongik.ac.kr` 을 넘긴다. 플랫폼마다 뜻이 다르다.
+- iOS: `GIDConfiguration.hostedDomain` 으로 들어간다.
+- Android: 계정 목록을 거르는 `setHostedDomainFilter` 는 `signIn`·`createAccount` 에만 걸린다. 우리가 쓰는 `presentExplicitSignIn` 은 목록을 거르지 않고, 고른 뒤 토큰의 `hd` 가 다르거나 없으면 `ONE_TAP_START_FAILED` 를 던진다. 즉 힌트가 아니라 앱 쪽 차단이다. 전용 코드가 없어 문구로 알아보고 "학교 Google 계정이 아니에요"로 바꾼다.
+- configure 는 시도마다 값을 통째로 바꾸므로 학교 인증 뒤 로그인에 도메인이 남지 않는다.
+
+### 2. 확인
+
+- `npx tsc --noEmit -p .` 0 오류, `pnpm test` 329/329(새 4개). `expo export` 웹·Android·iOS 성공.
+- Babel(ios·android·web) 변환: 바꾼 파일의 맨 위 require 에 nitro 패키지가 없고, `googleAuth.ts` 의 `getPackage()` 안 require 둘뿐이다.
+- 변환한 코드를 가짜 네이티브로 실행: NitroModules 가 없으면 패키지를 하나도 부르지 않고 false, Nitro 만 있고 구글 객체가 없어도 false, 둘 다 있으면 true.
+- `package.json`·`app.config.ts`·`app.json` 은 바꾸지 않았다. 구글 로그인과 같은 패키지·설정을 쓴다.
+
+> **미결(기기 확인)**: 로그인과 다른 학교 계정 고르기, 학교 계정이 기기에 없을 때 Android 흐름, 학교 계정 토큰의 `hd` 가 정확히 `g.hongik.ac.kr` 인지(다르면 Android 에서 모두 막힌다 → 그때는 Android 에 hostedDomain 을 넘기지 않는다), 통합로그인의 '비정상적인 접근' 여부, 인증 창(Modal) 위에 구글 창이 뜨는지, 옛 바이너리의 웹 인증 안내.

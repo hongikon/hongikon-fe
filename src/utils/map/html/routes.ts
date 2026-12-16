@@ -76,9 +76,12 @@ export const routesScript = /* js */ `
     (function keepRouteLinesDuringZoom() {
       var panes = map.getPanes ? map.getPanes() : null;
       var lineLayer = panes && panes.overlayLayer;
+      var markerLayer = panes && panes.overlayImage;
       if (!lineLayer || typeof MutationObserver !== 'function') return;
       var css = document.createElement('style');
-      css.textContent = '.hk-route-zooming { display: block !important; }';
+      // 마커 층은 길과 상관없는 마커(제휴 가게·제보 핀)까지 담고 있어, 층은 보이게 하되 안의 마커는 모두 숨기고
+      // 길 위의 표시(출발·도착·계단 등)만 개별로 다시 보이게 한다.
+      css.textContent = '.hk-route-zooming { display: block !important; } .hk-route-zooming-img { display: block !important; } .hk-route-zooming-img > * { visibility: hidden; }';
       document.head.appendChild(css);
       var active = false;
       var paths = []; // { el, inline }
@@ -98,40 +101,140 @@ export const routesScript = /* js */ `
             el = el.parentElement;
           }
         }
+        // 앱 안 지도(WebView)는 zoom 대신 타일 상자에 transform: matrix(배율…) 과 transform-origin(손가락 중심)을 쓴다.
+        var all = root.querySelectorAll('div');
+        for (var j = 0; j < all.length; j++) {
+          var t = all[j].style.transform;
+          if (!t || t.indexOf('matrix(') !== 0) continue;
+          var sc = parseFloat(t.slice(7));
+          if (!(sc > 0) || Math.abs(sc - 1) < 0.0001) continue;
+          if (panes && Object.keys(panes).some(function(k) { return panes[k].contains(all[j]); })) continue;
+          return all[j];
+        }
         return null;
       }
+      function hostScale(el) {
+        var z = parseFloat(el.style.zoom);
+        if (z > 0) return z;
+        var t = el.style.transform || '';
+        return t.indexOf('matrix(') === 0 ? parseFloat(t.slice(7)) || 1 : 1;
+      }
       var saved = null; // 선 층의 원래 left·top·zoom
-      function frame() {
-        if (!active) return;
-        var host = tileHost();
-        var z = host ? parseFloat(host.style.zoom) || 1 : 1;
-        lineLayer.style.zoom = String(z);
-        lineLayer.style.left = (host ? parseFloat(host.style.left) || 0 : 0) + 'px';
-        lineLayer.style.top = (host ? parseFloat(host.style.top) || 0 : 0) + 'px';
+      var savedImg = null; // 마커 층의 원래 left·top·zoom
+      var marks = []; // 길 위 표시: { el, ax, ay, prev }
+      // 길 위에 올린 표시(출발·도착, 건물 안 계단·엘리베이터 등, 막힌 곳 배지, 출발 대기 핀)의 DOM.
+      function routeMarkElements() {
+        var all = [fromOverlay, toOverlay, window.__hkPendingStart].concat(window.__hkRouteMarkers || [], restrictionOverlays);
+        var out = [];
+        all.forEach(function(m) {
+          if (!m || typeof m.getElement !== 'function' || typeof m.getIcon !== 'function') return;
+          var el = m.getElement();
+          if (!el || !el.style) return;
+          var icon = m.getIcon() || {};
+          var a = icon.anchor || { x: 0, y: 0 };
+          out.push({ el: el, ax: a.x || 0, ay: a.y || 0 });
+        });
+        return out;
+      }
+      var hostEl = null; // 지금 타일 상자(자리를 한 번 찾으면 계속 쓴다)
+      // 타일 상자의 zoom·left·top 을 선 층에 그대로 옮긴다.
+      function apply() {
+        var z = hostEl ? hostScale(hostEl) : 1;
+        var viaTransform = !!(hostEl && !(parseFloat(hostEl.style.zoom) > 0));
+        if (viaTransform) {
+          lineLayer.style.transform = hostEl.style.transform;
+          lineLayer.style.transformOrigin = hostEl.style.transformOrigin;
+        } else {
+          lineLayer.style.zoom = String(z);
+          lineLayer.style.left = (hostEl ? parseFloat(hostEl.style.left) || 0 : 0) + 'px';
+          lineLayer.style.top = (hostEl ? parseFloat(hostEl.style.top) || 0 : 0) + 'px';
+        }
         paths.forEach(function(p) {
           var w = parseFloat(p.inline) || parseFloat(p.el.getAttribute('stroke-width')) || 0;
           if (w > 0) p.el.style.strokeWidth = (w / z) + 'px';
         });
+        if (markerLayer) {
+          if (viaTransform) {
+            markerLayer.style.transform = lineLayer.style.transform;
+            markerLayer.style.transformOrigin = lineLayer.style.transformOrigin;
+          } else {
+            markerLayer.style.zoom = lineLayer.style.zoom;
+            markerLayer.style.left = lineLayer.style.left;
+            markerLayer.style.top = lineLayer.style.top;
+          }
+          // 층이 z 배로 커지니 표시는 앵커 점을 기준으로 1/z 로 줄여 화면에서 같은 크기·같은 자리로 둔다.
+          marks.forEach(function(m) { m.el.style.transform = 'scale(' + (1 / z) + ')'; });
+        }
+      }
+      // 매 프레임 시작에 값을 읽어 옮기면 그 프레임 안에서 네이버가 값을 바꾼 뒤라 선이 한 프레임 늦게 따라간다
+      // (웹에서 확대하는 동안 선이 지도와 어긋났다가, 끝나며 한 번에 튀었다 — 12-15). 타일 상자의 style 이 바뀌는 즉시
+      // (같은 프레임, 그리기 전에) 옮기도록 MutationObserver 로 지켜본다.
+      var hostObserver = new MutationObserver(function() { if (active) apply(); });
+      function watch(el) {
+        hostObserver.disconnect();
+        hostEl = el;
+        if (el) hostObserver.observe(el, { attributes: true, attributeFilter: ['style'] });
+      }
+      // 상자가 다시 만들어졌거나 아직 못 찾았을 때를 위해 프레임마다 확인도 한다.
+      function frame() {
+        if (!active) return;
+        if (!hostEl || !hostEl.isConnected) watch(tileHost());
+        apply();
         requestAnimationFrame(frame);
       }
       function start() {
         if (active || !routeShown()) return;
         active = true;
-        saved = { left: lineLayer.style.left, top: lineLayer.style.top, zoom: lineLayer.style.zoom };
+        watch(null);
+        saved = { left: lineLayer.style.left, top: lineLayer.style.top, zoom: lineLayer.style.zoom, transform: lineLayer.style.transform, origin: lineLayer.style.transformOrigin };
         paths = Array.prototype.map.call(lineLayer.querySelectorAll('path, polyline, line'), function(el) {
           return { el: el, inline: el.style.strokeWidth };
         });
         lineLayer.classList.add('hk-route-zooming');
+        if (markerLayer) {
+          savedImg = { left: markerLayer.style.left, top: markerLayer.style.top, zoom: markerLayer.style.zoom, transform: markerLayer.style.transform, origin: markerLayer.style.transformOrigin };
+          marks = routeMarkElements().map(function(m) {
+            m.prev = { visibility: m.el.style.visibility, transform: m.el.style.transform, origin: m.el.style.transformOrigin };
+            m.el.style.visibility = 'visible';
+            m.el.style.transformOrigin = m.ax + 'px ' + m.ay + 'px';
+            return m;
+          });
+          markerLayer.classList.add('hk-route-zooming-img');
+        }
+        // 확대 첫 프레임부터 맞춘다(다음 프레임을 기다리면 첫 프레임만 어긋난다).
+        watch(tileHost());
+        apply();
         frame();
       }
       function stop() {
         if (!active) return;
         active = false;
+        hostObserver.disconnect();
+        hostEl = null;
         lineLayer.classList.remove('hk-route-zooming');
+        if (markerLayer) {
+          markerLayer.classList.remove('hk-route-zooming-img');
+          if (savedImg) {
+            markerLayer.style.zoom = savedImg.zoom;
+            markerLayer.style.left = savedImg.left;
+            markerLayer.style.top = savedImg.top;
+            markerLayer.style.transform = savedImg.transform;
+            markerLayer.style.transformOrigin = savedImg.origin;
+          }
+          marks.forEach(function(m) {
+            m.el.style.visibility = m.prev.visibility;
+            m.el.style.transform = m.prev.transform;
+            m.el.style.transformOrigin = m.prev.origin;
+          });
+          marks = [];
+          savedImg = null;
+        }
         if (saved) {
           lineLayer.style.zoom = saved.zoom;
           lineLayer.style.left = saved.left;
           lineLayer.style.top = saved.top;
+          lineLayer.style.transform = saved.transform;
+          lineLayer.style.transformOrigin = saved.origin;
         }
         saved = null;
         paths.forEach(function(p) { p.el.style.strokeWidth = p.inline; });

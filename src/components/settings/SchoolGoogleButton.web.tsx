@@ -14,7 +14,10 @@ type GoogleId = {
 
 const googleId = () => (window as unknown as { google?: { accounts: { id: GoogleId } } }).google?.accounts.id
 
-export const SCHOOL_GOOGLE_AVAILABLE = true
+/** 웹은 늘 쓸 수 있다. 네이티브(SchoolGoogleButton.tsx)는 바이너리마다 달라 같은 이름의 함수로 맞춘다. */
+export function isSchoolGoogleAvailable(): boolean {
+  return true
+}
 
 /** Google 이 그려 주는 공식 버튼. hd 로 학교 계정 선택을 먼저 보여 주고, 도메인 검사는 서버가 한다. */
 export default function SchoolGoogleButton({ onToken }: { onToken: (idToken: string, nonce: string) => void }) {
