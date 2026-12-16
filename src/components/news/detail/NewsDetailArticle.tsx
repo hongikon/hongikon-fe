@@ -8,6 +8,8 @@ import { emptyBodyMessage } from '../../../utils/news/detail'
 import type { NewsItem } from '../../../types'
 import NewsBody from './NewsBody'
 import NewsAttachments from './NewsAttachments'
+import NewsComments from './NewsComments'
+import { backendNewsId } from '../../../utils/news/detail'
 
 interface Props {
   item: NewsItem
@@ -21,8 +23,9 @@ interface Props {
  */
 export default function NewsDetailArticle({ item, loadingMore }: Props) {
   const catColor = CATEGORY_COLORS[item.category as CategoryKey]
+  const newsId = backendNewsId(item.id)
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={styles.metaRow}>
         <View style={[styles.badge, { backgroundColor: catColor?.bg }]}>
           <Text style={[styles.badgeText, { color: catColor?.text }]}>{item.category}</Text>
@@ -57,6 +60,8 @@ export default function NewsDetailArticle({ item, loadingMore }: Props) {
       )}
 
       <NewsAttachments attachments={item.attachments} />
+
+      {newsId !== null ? <NewsComments newsId={newsId} /> : null}
     </ScrollView>
   )
 }

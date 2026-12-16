@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import ListCard from '../common/ListCard'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
@@ -22,9 +23,10 @@ function NewsCardComponent({ item, bookmarked, onPress, onToggleBookmark }: News
   const { catColor, handlePress, handleToggleBookmark } = useNewsCard({ item, onPress, onToggleBookmark })
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.7} onPress={handlePress}>
-      <View style={styles.cardTop}>
-        <View style={styles.cardTopLeft}>
+    <ListCard
+      onPress={handlePress}
+      topLeft={
+        <>
           <View style={[styles.badge, { backgroundColor: catColor?.bg }]}>
             <Text style={[styles.badgeText, { color: catColor?.text }]}>{item.category}</Text>
           </View>
@@ -35,8 +37,10 @@ function NewsCardComponent({ item, bookmarked, onPress, onToggleBookmark }: News
               <Text style={styles.pinnedText}>고정</Text>
             </View>
           )}
-        </View>
-        <View style={styles.cardTopRight}>
+        </>
+      }
+      topRight={
+        <>
           <Text style={styles.cardDate}>{item.date}</Text>
           <TouchableOpacity
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -50,15 +54,17 @@ function NewsCardComponent({ item, bookmarked, onPress, onToggleBookmark }: News
               color={bookmarked ? COLORS.primary : COLORS.iconMuted}
             />
           </TouchableOpacity>
-        </View>
-      </View>
-      <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-      <Text style={styles.cardPreview} numberOfLines={1}>{item.preview}</Text>
-      <View style={styles.cardSource}>
-        <Ionicons name="business-outline" size={12} color={COLORS.textTertiary} />
-        <Text style={styles.cardSourceName}>{item.source}</Text>
-      </View>
-    </TouchableOpacity>
+        </>
+      }
+      title={item.title}
+      preview={item.preview}
+      footer={
+        <>
+          <Ionicons name="business-outline" size={12} color={COLORS.textTertiary} />
+          <Text style={styles.cardSourceName}>{item.source}</Text>
+        </>
+      }
+    />
   )
 }
 
@@ -69,41 +75,10 @@ function NewsCardComponent({ item, bookmarked, onPress, onToggleBookmark }: News
 export default memo(NewsCardComponent)
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, padding: 16 },
-  cardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  cardTopLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.sm },
   pinned: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   pinnedText: { fontSize: 12, fontFamily: FONTS.medium, color: COLORS.textTertiary },
   badgeText: { fontSize: 12, fontFamily: FONTS.semibold },
-  cardTopRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cardDate: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textTertiary },
-  cardTitle: {
-    fontSize: 16,
-    fontFamily: FONTS.semibold,
-    color: COLORS.textPrimary,
-    lineHeight: 22,
-    marginBottom: 4,
-  },
-  cardPreview: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    lineHeight: 20,
-    marginBottom: 10,
-  },
-  cardSource: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: COLORS.divider,
-  },
   cardSourceName: { fontSize: 13, color: COLORS.textTertiary, fontFamily: FONTS.medium },
 })

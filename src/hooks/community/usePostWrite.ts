@@ -18,7 +18,7 @@ interface SubmitError {
  * 글쓰기·고치기. postId 가 있으면 내 글을 불러와 채우고 제목·본문만 고친다(게시판·익명은 처음 정한 대로 — 서버와 같다).
  * 서버 문구(필터 400·빈도 429)를 그대로 보여 준다.
  */
-export function usePostWrite({ board, postId, onDone }: { board: CommunityBoardId | null; postId?: number; onDone: (post: PostDetail) => void }) {
+export function usePostWrite({ board, postId, buildingId, onDone }: { board: CommunityBoardId | null; postId?: number; buildingId?: number | null; onDone: (post: PostDetail) => void }) {
   const { accessToken } = useAuth()
   const editing = postId !== undefined
   const [title, setTitle] = useState('')
@@ -70,7 +70,7 @@ export function usePostWrite({ board, postId, onDone }: { board: CommunityBoardI
     try {
       const saved = editing
         ? await updatePost(postId, { title: t, content: c }, accessToken)
-        : await createPost({ board: board as CommunityBoardId, title: t, content: c, anonymous }, accessToken)
+        : await createPost({ board: board as CommunityBoardId, title: t, content: c, anonymous, buildingId: buildingId ?? undefined }, accessToken)
       if (!mountedRef.current) return
       haptics.success()
       onDone(saved)

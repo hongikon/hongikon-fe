@@ -7,10 +7,11 @@ import { useHiddenAuthorKeys, withoutHiddenAuthors } from '../../lib/hiddenAutho
 import type { CommunityBoardId } from '../../constants/communityBoards'
 
 /**
- * 게시판 글 목록(최신 순, 커서로 이어 받기). 화면에 다시 돌아올 때마다(글쓰기·상세에서 돌아옴) 첫 페이지를 다시 받는다.
+ * 게시판 글 목록(최신 순, 커서로 이어 받기). buildingId 를 주면 그 건물을 태그한 모든 게시판의 글(건물 게시판). 화면에 다시 돌아올 때마다(글쓰기·상세에서 돌아옴) 첫 페이지를 다시 받는다.
  * 숨긴 사용자의 글은 뺀다(익명 글은 숨기기 대상이 아니다).
  */
-export function usePostList(board: CommunityBoardId) {
+export function usePostList(scope: { board?: CommunityBoardId; buildingId?: number }) {
+  const { board, buildingId } = scope
   const { accessToken } = useAuth()
   const hidden = useHiddenAuthorKeys()
   const [items, setItems] = useState<PostSummary[]>([])
@@ -27,7 +28,7 @@ export function usePostList(board: CommunityBoardId) {
     const gen = ++genRef.current
     setRefreshing(true)
     try {
-      const page = await listPosts({ board }, accessToken)
+      const page = await listPosts({ board, buildingId }, accessToken)
       if (gen !== genRef.current) return
       setItems(page.items)
       setNextCursor(page.nextCursor)
@@ -41,14 +42,14 @@ export function usePostList(board: CommunityBoardId) {
         setLoaded(true)
       }
     }
-  }, [accessToken, board])
+  }, [accessToken, board, buildingId])
 
   const loadMore = useCallback(async () => {
     if (!accessToken || nextCursor === null || loadingMore || refreshing) return
     const gen = genRef.current
     setLoadingMore(true)
     try {
-      const page = await listPosts({ board, cursor: nextCursor }, accessToken)
+      const page = await listPosts({ board, buildingId, cursor: nextCursor }, accessToken)
       if (gen !== genRef.current) return
       setItems((prev) => {
         const seen = new Set(prev.map((p) => p.id))
@@ -60,7 +61,7 @@ export function usePostList(board: CommunityBoardId) {
     } finally {
       setLoadingMore(false)
     }
-  }, [accessToken, board, nextCursor, loadingMore, refreshing])
+  }, [accessToken, board, buildingId, nextCursor, loadingMore, refreshing])
 
   useFocusEffect(
     useCallback(() => {
