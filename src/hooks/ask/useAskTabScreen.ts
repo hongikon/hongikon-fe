@@ -14,7 +14,7 @@ export function useAskTabScreen() {
   const insets = useSafeAreaInsets()
   const tabBarHeight = useBottomTabBarHeight()
   const loggedIn = status === 'authenticated' && !!accessToken
-  const { consented, accept } = useAskConsent()
+  const { consented, accept } = useAskConsent(loggedIn, accessToken)
   const { askStatus, refreshStatus } = useAskStatus(loggedIn, accessToken)
   // 키보드가 올라오면 탭 바를 숨긴다(떠 있는 캡슐이 입력줄을 가린다). 이 탭을 떠나면 원래대로.
   const keyboardShown = useKeyboardOpen()

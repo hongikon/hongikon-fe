@@ -41,6 +41,20 @@ export function getAskStatus(accessToken: string | null, signal?: AbortSignal): 
   return apiRequest<AskStatus>('/ask/status', { accessToken, signal })
 }
 
+/** 이 계정이 물어보기에 동의한 문구의 판과 시각(GET·PUT /ask/consent). 동의한 적 없으면 version 이 null. */
+export interface AskConsentState {
+  version: string | null
+  consentedAt: string | null
+}
+
+export function getAskConsent(accessToken: string, signal?: AbortSignal): Promise<AskConsentState> {
+  return apiRequest<AskConsentState>('/ask/consent', { accessToken, signal })
+}
+
+export function saveAskConsent(accessToken: string, version: string): Promise<AskConsentState> {
+  return apiRequest<AskConsentState>('/ask/consent', { method: 'PUT', accessToken, body: { version } })
+}
+
 /** 직전 대화 한 턴. 질문, 그때 열린 안내(흐름/단계), 서버가 써 준 답(있으면). */
 export interface AskRouteTurn {
   question: string
