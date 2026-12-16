@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
 import SwipeBackModal from '../common/SwipeBackModal'
 import { Ionicons } from '@expo/vector-icons'
@@ -11,6 +12,7 @@ import Button from '../common/Button'
 import SchoolGoogleButton, { isSchoolGoogleAvailable } from './SchoolGoogleButton'
 import type { SchoolVerificationStatus } from '../../apis/schoolVerification'
 import { useSchoolVerificationModal } from '../../hooks/settings/useSchoolVerificationModal'
+import { claimSchoolGoogleResume } from '../../lib/schoolGoogleRedirect'
 
 export interface SchoolVerificationModalProps {
   visible: boolean
@@ -24,11 +26,20 @@ export interface SchoolVerificationModalProps {
  * 학교 인증(커뮤니티 1단계). 학교 Google 계정(@g.hongik.ac.kr)으로 로그인해 확인한다.
  * 메일 주소는 서버에 저장하지 않는다(가린 주소·대조값만).
  */
-export default function SchoolVerificationModal({ visible, onClose, current, onVerified }: SchoolVerificationModalProps) {
-  const m = useSchoolVerificationModal({ visible, onVerified })
+export default function SchoolVerificationModal({ visible, onClose: closeFromParent, current, onVerified }: SchoolVerificationModalProps) {
+  // 사파리 등 '이동 방식'으로 Google 에서 막 돌아왔으면(앱이 새로 로드됨) 부모가 열지 않았어도 창을 열어 이어서 확인한다.
+  // 대기 결과는 한 번만 가져가므로 여러 인증 창이 있어도 하나만 열린다.
+  const [resume] = useState(() => claimSchoolGoogleResume())
+  const [resumeOpen, setResumeOpen] = useState(resume !== null)
+  const shown = visible || resumeOpen
+  const onClose = () => {
+    setResumeOpen(false)
+    closeFromParent()
+  }
+  const m = useSchoolVerificationModal({ visible: shown, onVerified, resume })
 
   return (
-    <SwipeBackModal visible={visible} onRequestClose={onClose}>
+    <SwipeBackModal visible={shown} onRequestClose={onClose}>
       <SafeAreaProvider>
         <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
           <ContentColumn>

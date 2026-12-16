@@ -24,12 +24,16 @@ import AdminEntry from './src/admin/AdminEntry'
 import { AdminAccessProvider } from './src/admin/AdminAccess'
 import { requestMapIntent } from './src/lib/mapIntents'
 import { captureWebReturnPath, useWebReturnPath } from './src/lib/webReturnPath'
+import { takeSchoolGoogleCallback } from './src/lib/schoolGoogleRedirect'
 import { requestAdminIntent } from './src/lib/adminIntents'
 import { initMapData } from './src/lib/mapData'
+import { installWebFocusStyle } from './src/lib/webFocusStyle'
 import LaunchOverlay from './src/components/common/LaunchOverlay'
 import { useWebDocumentTitleBridge } from './src/hooks/app/useWebDocumentTitleBridge'
 import { useApp } from './src/hooks/app/useApp'
 import { sharedReportIdFromPath } from './src/utils/app/app'
+
+installWebFocusStyle()
 
 /** usePushNotifications는 useAuth를 쓰므로 AuthProvider 안, 리스너 등록은
  * NavigationContainer 안(navigationRef가 준비된 뒤)이어야 해서 별도 컴포넌트로 뺐다. */
@@ -128,6 +132,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 }
 
 if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  // 학교 Google 인증 페이지에서 막 돌아왔으면 결과를 남기고 주소를 원래 화면으로 돌린다(아래 주소 적기보다 먼저).
+  takeSchoolGoogleCallback()
   // 아래 공유 링크 처리가 주소를 `/` 로 바꾸기 전에, 처음 연 주소부터 적어 둔다.
   captureWebReturnPath()
   // 관리 탭(`/manage`)은 관리자 확인(서버 응답) 뒤에야 하단 탭에 붙어, 새로고침하면 linking 이 그 탭을 못 찾고 지도로 열었다.
