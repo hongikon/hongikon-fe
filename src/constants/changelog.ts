@@ -17,7 +17,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.1',
+    version: '1.2.0',
     date: '2026-12-15',
     title: '아이패드 지원',
     kind: 'app',
