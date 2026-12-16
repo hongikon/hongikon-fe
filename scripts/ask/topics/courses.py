@@ -54,7 +54,9 @@ TOPICS = [
              '학사학위취득유예가 확정된 학생은 재수강과 학점포기를 할 수 없어요. 새 과목을 더 듣고 싶으면 정규·계절학기 수강신청은 종전대로 할 수 있어요.',
              '학기재수강도 학사학위취득유예자는 신청할 수 없어요.',
          ])],
-         links=[('학사학위취득유예 신청 일정 안내 · 학교 공지', 'https://www.hongik.ac.kr/kr/newscenter/notice.do?mode=view&articleNo=160321')]),
+         # 12-16: 총학생회 재수강 변경 예정 안내 링크를 맨 앞에 둠(공식 공지 전 임시)
+         links=[('2027학년도 재수강 변경 예정 · 총학생회 안내', 'https://www.instagram.com/p/DeWPGpZie3d/'),
+                ('학사학위취득유예 신청 일정 안내 · 학교 공지', 'https://www.hongik.ac.kr/kr/newscenter/notice.do?mode=view&articleNo=160321')]),
     # education_application-for-classes '수강정정'
     dict(id='course-change', page='education_application-for-classes',
          lead='수강정정은 개강일부터 일주일 동안 수강신청시스템(sugang.hongik.ac.kr)에서 해요. 인원이 다 찬 과목은 학생 클래스넷 › 수강신청 › 「인원초과 과목 수강정정 신청」으로 신청하고, 담당교수가 승인하면 처리돼요.',

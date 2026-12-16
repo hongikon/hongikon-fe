@@ -828,3 +828,12 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
   - 서버는 `local` 프로필이어야 테스트 로그인이 열리고, DB 스크립트 3개를 먼저 실행해야 뜬다.
   - 폰·다른 기기, Google 로그인(IP 주소 불가) 제한도 적었다.
 - **확인하지 못한 것:** 처음 받는 DB 에서 문서 순서를 끝까지 따라 해 본 것, `SPRING_PROFILES_ACTIVE=local ./gradlew bootRun` 실행(jar 는 `--spring.profiles.active=local` 로 확인).
+
+## 2026-12-16 · 물어보기 재수강 안내에 총학생회 링크 추가
+
+- `scripts/ask/topics/courses.py` `course-retake`: links 맨 앞에 '2027학년도 재수강 변경 예정 · 총학생회 안내'(인스타그램)를 넣고 `gen.py` 로 `askPages.ts` 를 다시 만들었다. 학교 공식 공지가 나오기 전까지 임시다.
+  - 화면에서는 `gen.py` 가 늘 먼저 붙이는 '학교 홈페이지 · 재수강' 다음, 두 번째 링크로 나온다.
+- 확인: `export-catalog.mjs` 변경 전후 차이는 `course-retake/start` 링크 하나와 version(dcc6f28acb4c → 398a4a3643ad)뿐. 서버 `origin/dev` 의 catalog.json·sources.json 은 변경 전 결과와 같아 서버와의 차이도 이 링크뿐이다.
+- test-routing 2935/2935, `pnpm test` 338/338, `tsc --noEmit` 0 오류(lockfile 대로 설치한 임시 복사본에서).
+
+> **미결**: 서버(hongikon-be)에 새 catalog.json·sources.json 반영은 아직. 공식 공지가 나오면 링크를 바꾼다.
