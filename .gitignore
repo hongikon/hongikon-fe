@@ -84,3 +84,6 @@ __pycache__/
 # 물어보기 평가 결과(답 원문 — git 제외)
 scripts/ask/reason-eval/out-*/
 scripts/ask/reason-eval/answers-*.json
+
+# 로컬 테스트 로그인 도우미 복사본(원본은 scripts/dev/dev-login.html). 운영 웹 빌드에 들어가면 안 된다.
+public/dev-login.html

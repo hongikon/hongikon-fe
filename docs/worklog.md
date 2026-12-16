@@ -814,3 +814,9 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
 - 웹(Chrome, 로컬 서버 연결)에서 건물 글쓰기→목록, 칩·다중 선택, 5×2, 인기 3개, 접기, 인증 전 새 글, 이용 현황 줄 확인. 이동 방식은 가짜 콜백으로 인증 창 자동 열림·서버 요청까지 확인.
 
 > **미결**: 사파리에서 실제 Google 로그인 끝까지(콘솔 승인된 리디렉션 URI 반영 대기), 새 로그인(학번·비밀번호)이 사생활 보호 모드에서 멈추는 문제는 Google 쪽 쿠키 제약으로 보여 일반 창 확인 필요, iOS·Android 실기기, 아이패드. 서버(hongikon-be) PR 이 먼저 배포돼야 건물·누구나·이용 현황이 동작한다. 처리방침·약관 반영은 별도 이슈(#131).
+
+## 2026-12-16 · 로컬 테스트 로그인 도우미
+
+- `scripts/dev/dev-login.html`: local 프로필 서버의 `/auth/test-token` 으로 테스트 관리자 계정 토큰을 받아 앱에 넣고 `/community` 로 이동한다. 서버 주소는 `?api=`(기본 `http://localhost:8198`), localhost 주소만 받는다.
+- 쓰는 법: `cp scripts/dev/dev-login.html public/dev-login.html` 후 앱 개발 서버에서 `http://localhost:8081/dev-login.html`. 서버는 `local` 프로필이어야 한다.
+- `public/dev-login.html` 은 `.gitignore` 에 넣었다. `public/` 은 웹 빌드에 그대로 들어가므로 깃에 올리지 않는다.
