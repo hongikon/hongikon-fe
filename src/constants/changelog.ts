@@ -17,13 +17,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.1.1',
+    version: '1.2.0',
     date: '2026-12-15',
     title: '아이패드 지원',
     kind: 'app',
     items: [
       '아이패드에서 화면을 꽉 채워 보고, 가로로도 돌려 쓸 수 있어요.',
       '이용약관과 개인정보 처리방침이 항상 최신판으로 열려요.',
+    ],
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-16',
+    title: '이용약관·개인정보 처리방침 개정 안내',
+    kind: 'ota',
+    items: [
+      '12월 23일부터 개정된 이용약관과 개인정보 처리방침이 적용돼요.',
+      '곧 나올 학생 게시판, 학교 인증, Google 로그인에 관한 내용과 물어보기·길찾기 안내를 더했어요.',
+      '바뀌는 내용은 설정 > 약관 및 정책에서 볼 수 있어요.',
     ],
   },
   {
