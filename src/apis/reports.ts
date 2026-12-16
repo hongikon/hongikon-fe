@@ -193,6 +193,26 @@ export async function getLiveReports(
   return reports
 }
 
+/** 지난 제보 한 쪽(`GET /reports/history`, 캠퍼스 게시판). hasNext 가 true 면 page+1 을 더 받을 수 있다. */
+export interface ReportHistoryPage {
+  reports: ReportListItem[]
+  hasNext: boolean
+}
+
+/** 이미 끝난 제보를 최근에 끝난 순으로 쪽 단위로 받는다. 이 기능 전 서버는 404 → 호출한 쪽이 '없음'으로 다룬다. */
+export async function getReportHistory(options: {
+  page: number
+  size?: number
+  accessToken?: string | null
+  signal?: AbortSignal
+}): Promise<ReportHistoryPage> {
+  const params = new URLSearchParams({ page: String(options.page), size: String(options.size ?? 20) })
+  return apiRequest<ReportHistoryPage>(`/reports/history?${params.toString()}`, {
+    accessToken: options.accessToken,
+    signal: options.signal,
+  })
+}
+
 /**
  * 공식 계정 작성자의 제보 시간 수정(`PUT /reports/{id}/schedule`). 일반 회원·남의 제보는 403.
  * 시작을 그대로 두려면 받은 `startsAt` 문자열을 그대로 보낸다(서버가 같은 값이면 이미 지난 시작도 받는다).

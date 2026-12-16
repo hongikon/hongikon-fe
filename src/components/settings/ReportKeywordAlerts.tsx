@@ -9,7 +9,6 @@ import { MAX_REPORT_KEYWORD_LENGTH, MAX_REPORT_KEYWORDS, type ReportKeyword } fr
 import { isPendingKeyword, type ReportKeywordAlertsStatus } from '../../hooks/settings/useReportKeywordAlerts'
 import Button from '../common/Button'
 import RetryableError from '../common/RetryableError'
-import { SELECTED_PILL_BG } from '../common/Chip'
 import TextField from '../common/TextField'
 
 interface ReportKeywordAlertsProps {
@@ -216,8 +215,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.white,
   },
-  // 고른 범위: 회색 알약 + 남색 글자(10-08, 앱 전체 선택 표시와 같게). 라디오 점은 그대로 둔다.
-  scopeOptionOn: { borderColor: 'transparent', backgroundColor: SELECTED_PILL_BG },
+  // 고른 범위: 설명 줄이 함께 있는 카드라 남색으로 채우지 않고 옅은 회색 + 남색 글자를 유지한다. 라디오 점은 그대로 둔다.
+  scopeOptionOn: { borderColor: 'transparent', backgroundColor: 'rgba(118,118,128,0.14)' },
   pressed: { opacity: 0.75 },
   scopeBody: { flex: 1, gap: SPACING.xxs },
   scopeLabel: { ...TYPE.callout, fontFamily: FONTS.semibold, color: COLORS.textPrimary },

@@ -12,6 +12,8 @@ import SchoolVerificationModal from '../settings/SchoolVerificationModal'
 interface Props {
   /** 안내에 넣을 게시판 이름(예: '자유'). */
   boardName: string
+  /** 누구나 게시판처럼 학교 인증 없이 로그인만 하면 되는 게시판. 게스트에게만 로그인 안내를 띄운다. */
+  openToAll?: boolean
   children: ReactNode
 }
 
@@ -21,10 +23,22 @@ interface Props {
  * - 로그인·미인증: 학교 계정으로 인증하기 → 인증 창 → 끝나면 바로 게시판
  * 앱 안내일 뿐이라 서버의 글 API 도 같은 기준으로 막아야 한다.
  */
-export default function StudentOnlyGate({ boardName, children }: Props) {
+export default function StudentOnlyGate({ boardName, openToAll = false, children }: Props) {
   const { logout } = useAuth()
   const school = useSchoolVerificationStatus()
   const [modalVisible, setModalVisible] = useState(false)
+
+  if (openToAll) {
+    if (!school.isGuest) return <>{children}</>
+    return (
+      <EmptyState
+        icon="person-circle-outline"
+        message="로그인이 필요해요"
+        description={`${boardName} 게시판은 로그인한 분이면 학교 인증 없이 보고 쓸 수 있어요.`}
+        action={<Button label="로그인하러 가기" onPress={() => void logout()} />}
+      />
+    )
+  }
 
   // 입구에서 방금 인증했으면 인증 창의 완료 화면을 닫을 때까지 창을 남겨 두고, 닫으면 게시판을 보인다.
   if (school.status?.verified && !modalVisible) return <>{children}</>

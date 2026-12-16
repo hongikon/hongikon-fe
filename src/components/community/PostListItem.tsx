@@ -1,80 +1,74 @@
 import { memo } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
-import { SPACING } from '../../constants/spacing'
-import { FONTS, TYPE } from '../../constants/typography'
+import { RADIUS } from '../../constants/spacing'
+import { FONTS } from '../../constants/typography'
 import type { PostSummary } from '../../apis/communityPosts'
 import { formatPostTime } from '../../utils/community/posts'
+import FlameIcon from '../common/FlameIcon'
+import ListCard from '../common/ListCard'
 import OfficialBadge from '../common/OfficialBadge'
 
 interface Props {
   post: PostSummary
   onPress: (post: PostSummary) => void
-  /** 여러 게시판을 섞어 보일 때(커뮤니티 첫 화면) 제목 위에 게시판 이름. */
+  /** 여러 게시판을 섞어 보일 때(커뮤니티 첫 화면) 위 줄에 게시판 이름. */
   boardLabel?: string
+  /** '지금 뜨는 게시글'의 순위(1부터). */
+  rank?: number
 }
 
-/** 게시판 목록 한 줄: 제목, 본문 앞부분, 작성자·시각·공감·댓글 수. 배지 대신 글자와 선(community-tab-plan 7장 디자인). */
-function PostListItem({ post, onPress, boardLabel }: Props) {
+/**
+ * 글 한 편의 카드. 공지 카드와 같은 틀(ListCard): 위 줄(순위·게시판·작성자 / 시각), 제목, 본문 앞부분, 아래 줄(불꽃·댓글·조회).
+ * 첫 화면·게시판·검색이 같은 모양.
+ */
+function PostListItem({ post, onPress, boardLabel, rank }: Props) {
   return (
-    <Pressable
+    <ListCard
       onPress={() => onPress(post)}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      accessibilityRole="button"
-      accessibilityLabel={`${post.title}, ${post.authorName}, 공감 ${post.likeCount}, 댓글 ${post.commentCount}`}
-    >
-      {boardLabel ? <Text style={styles.board}>{boardLabel}</Text> : null}
-      <Text style={styles.title} numberOfLines={1}>
-        {post.title}
-      </Text>
-      {post.excerpt ? (
-        <Text style={styles.excerpt} numberOfLines={2}>
-          {post.excerpt}
-        </Text>
-      ) : null}
-      <View style={styles.meta}>
-        <Text style={styles.metaText} numberOfLines={1}>
-          {post.authorName}
-        </Text>
-        {post.authorOfficial ? <OfficialBadge /> : null}
-        <Text style={styles.metaText}>· {formatPostTime(post.createdAt)}</Text>
-        <View style={styles.spacer} />
-        {post.likeCount > 0 ? (
+      accessibilityLabel={`${post.title}, ${post.authorName}, 불꽃 ${post.likeCount}, 조회 ${post.viewCount}, 댓글 ${post.commentCount}`}
+      topLeft={
+        <>
+          {rank ? <Text style={[styles.rank, rank <= 3 && styles.rankTop]}>{rank}</Text> : null}
+          {boardLabel ? <Text style={styles.board}>{boardLabel}</Text> : null}
+          <Text style={styles.author} numberOfLines={1}>
+            {post.authorName}
+          </Text>
+          {post.authorOfficial ? <OfficialBadge /> : null}
+        </>
+      }
+      topRight={<Text style={styles.time}>{formatPostTime(post.createdAt)}</Text>}
+      title={post.title}
+      preview={post.excerpt || undefined}
+      footer={
+        <>
           <View style={styles.count}>
-            <Ionicons name="heart-outline" size={13} color={COLORS.textTertiary} />
-            <Text style={styles.metaText}>{post.likeCount}</Text>
+            <FlameIcon variant={post.likeCount > 0 ? 'full' : 'outline'} size={14} />
+            <Text style={styles.countText}>{post.likeCount}</Text>
           </View>
-        ) : null}
-        {post.commentCount > 0 ? (
           <View style={styles.count}>
-            <Ionicons name="chatbubble-outline" size={13} color={COLORS.primary} />
-            <Text style={[styles.metaText, styles.commentCount]}>{post.commentCount}</Text>
+            <Ionicons name="chatbubble-outline" size={13} color={COLORS.textTertiary} />
+            <Text style={styles.countText}>{post.commentCount}</Text>
           </View>
-        ) : null}
-      </View>
-    </Pressable>
+          <View style={styles.count}>
+            <Ionicons name="eye-outline" size={14} color={COLORS.textTertiary} />
+            <Text style={styles.countText}>{post.viewCount}</Text>
+          </View>
+        </>
+      }
+    />
   )
 }
 
 export default memo(PostListItem)
 
 const styles = StyleSheet.create({
-  row: {
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    gap: SPACING.xs,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: COLORS.border,
-  },
-  pressed: { backgroundColor: COLORS.fill },
-  board: { fontFamily: FONTS.bold, fontSize: 12, color: COLORS.primary },
-  title: { ...TYPE.subhead, fontSize: 16, lineHeight: 22, color: COLORS.textPrimary },
-  excerpt: { ...TYPE.callout, fontSize: 14, lineHeight: 20, color: COLORS.textSecondary },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.xxs },
-  metaText: { ...TYPE.caption, color: COLORS.textTertiary },
-  spacer: { flex: 1 },
-  count: { flexDirection: 'row', alignItems: 'center', gap: 2, marginLeft: SPACING.sm },
-  commentCount: { color: COLORS.primary, fontFamily: FONTS.medium },
+  rank: { minWidth: 20, height: 20, borderRadius: 10, overflow: 'hidden', textAlign: 'center', lineHeight: 20, fontFamily: FONTS.bold, fontSize: 12, color: COLORS.textSecondary, backgroundColor: COLORS.fill },
+  rankTop: { color: COLORS.white, backgroundColor: COLORS.primary },
+  board: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.primary, paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.sm, overflow: 'hidden', backgroundColor: COLORS.fill },
+  author: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.textSecondary, flexShrink: 1 },
+  time: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textTertiary },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 3, marginRight: 14 },
+  countText: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.textTertiary },
 })

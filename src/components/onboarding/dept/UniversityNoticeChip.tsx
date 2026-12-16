@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../constants/colors'
 import { RADIUS } from '../../../constants/spacing'
 import { FONTS } from '../../../constants/typography'
-import { SELECTED_PILL_BG } from '../../common/Chip'
+import { SELECTED_PILL_BG, SELECTED_PILL_TEXT } from '../../common/Chip'
 
 interface Props {
   /** 학교 공지 게시판이 모두 켜져 있는지. */
@@ -26,7 +26,7 @@ export default function UniversityNoticeChip({ allOn, onToggle }: Props) {
       <Ionicons
         name={allOn ? 'checkmark-circle' : 'add-circle-outline'}
         size={17}
-        color={allOn ? COLORS.primary : COLORS.textSecondary}
+        color={allOn ? SELECTED_PILL_TEXT : COLORS.textSecondary}
       />
       <Text style={[styles.chipText, allOn && styles.chipTextOn]} numberOfLines={1}>
         학교 공지(학사·장학 등) 함께 받기
@@ -51,9 +51,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.white,
   },
-  // 켜짐: 회색 알약 + 남색 글자·체크(10-08, 앱 전체 선택 표시와 같게). 꺼짐은 흰 바탕 + 회색 글자.
+  // 켜짐: 남색 알약 + 흰 글자·체크(앱 전체 선택 표시와 같게). 꺼짐은 흰 바탕 + 회색 글자.
   chipOn: { backgroundColor: SELECTED_PILL_BG, borderColor: 'transparent' },
   chipText: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.semibold, color: COLORS.textSecondary },
-  chipTextOn: { color: COLORS.primary },
+  chipTextOn: { color: SELECTED_PILL_TEXT },
   pressed: { opacity: 0.75 },
 })

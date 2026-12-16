@@ -5,6 +5,7 @@ import { COLORS } from "../../../constants/colors";
 import { FONTS } from "../../../constants/typography";
 import { RADIUS } from "../../../constants/spacing";
 import { askStyles } from "../askStyles";
+import { INPUT_TINT } from '../../../lib/webFocusStyle'
 
 /** react-native-web 여러 줄 칸(textarea)의 줄 수(rows). RN 타입에는 없어 따로 넘긴다. */
 const WEB_ONE_ROW: object = Platform.OS === "web" ? { rows: 1 } : {};
@@ -61,6 +62,7 @@ export default function AskComposer({
         </Text>
         <View style={[styles.composerBox, focused && styles.composerBoxFocused]}>
           <TextInput
+            {...INPUT_TINT}
             ref={inputRef}
             style={[styles.composerInput, WEB_NO_OUTLINE]}
             value={input}
@@ -117,8 +119,9 @@ export default function AskComposer({
       {note ? <Text style={styles.composerNote}>{note}</Text> : null}
       <View style={[styles.composer, { paddingBottom: 10 + bottom }]}>
         <TextInput
+          {...INPUT_TINT}
           ref={inputRef}
-          style={[styles.input, WEB_NO_OUTLINE]}
+          style={[styles.input, WEB_NO_OUTLINE, focused && styles.composerBoxFocused]}
           value={input}
           onChangeText={onChangeText}
           placeholder="예: 휴학 신청 기간"
@@ -198,6 +201,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 42,
     borderRadius: RADIUS.pill,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     paddingHorizontal: 16,
     backgroundColor: COLORS.background,
     fontSize: 15,

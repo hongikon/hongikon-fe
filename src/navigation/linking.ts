@@ -31,8 +31,11 @@ export const WEB_LINKING: LinkingOptions<RootStackParamList> = {
               CommunityHome: '',
               CommunityBoard: 'board/:boardId',
               CommunityPost: { path: 'post/:boardId/:postId', parse: { postId: Number } },
-              CommunityWrite: { path: 'write', parse: { postId: Number } },
+              CommunityWrite: { path: 'write', parse: { postId: Number, buildingId: Number } },
               CommunitySearch: 'search',
+              CommunityHot: 'hot',
+              CommunityCampus: 'campus',
+              CommunityBuilding: { path: 'building', parse: { buildingId: Number } },
             },
           },
           News: {

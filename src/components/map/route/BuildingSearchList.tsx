@@ -8,6 +8,8 @@ import type { Building } from '../../../types'
 import type { RouteEndpoint } from './RouteEndpointInputs'
 import { useBuildingSearchList } from '../../../hooks/map/route/useBuildingSearchList'
 import { keyOf } from '../../../utils/map/route/buildingSearchList'
+import { INPUT_TINT } from '../../../lib/webFocusStyle'
+import { useFocusRing, NO_INNER_OUTLINE } from '../../../hooks/common/useFocusRing'
 
 export interface Props {
   target: RouteEndpoint
@@ -24,6 +26,7 @@ export interface Props {
 /** 길찾기 창의 건물 검색 칸과 결과 목록. */
 function BuildingSearchList({ target, query, onChangeQuery, buildings, onSelectBuilding, onPickDestinationOnMap, onSelectMyLocation }: Props) {
   const { filtered } = useBuildingSearchList({ query, buildings })
+  const ring = useFocusRing()
 
   const renderItem = useCallback(
     ({ item }: { item: Building }) => (
@@ -58,10 +61,12 @@ function BuildingSearchList({ target, query, onChangeQuery, buildings, onSelectB
 
   return (
     <View style={styles.container}>
-      <View style={styles.searchBar}>
+      <View style={[styles.searchBar, ring.ring]}>
         <Ionicons name="search" size={18} color={COLORS.textTertiary} />
         <TextInput
-          style={styles.searchInput}
+          {...INPUT_TINT}
+          {...ring.inputProps}
+          style={[styles.searchInput, NO_INNER_OUTLINE]}
           placeholder="건물 검색"
           placeholderTextColor={COLORS.textPlaceholder}
           value={query}
@@ -123,6 +128,8 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.fill,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,

@@ -5,6 +5,7 @@ import { COLORS } from '../../../constants/colors'
 import { RADIUS, SPACING } from '../../../constants/spacing'
 import { FONTS, TYPE } from '../../../constants/typography'
 import { reportCategoryMeta } from '../../../constants/reportCategories'
+import FlameIcon from '../../common/FlameIcon'
 import type { ReportListItem } from '../../../types'
 import { formatLiveRemaining } from '../../../utils/community/home'
 import { HOME_COLORS } from './homeColors'
@@ -43,7 +44,12 @@ function LiveCampusCard({ report, place, onPress }: Props) {
       </Text>
       <View style={styles.meta}>
         <Text style={styles.category}>{report.category === 'ETC' && report.customCategoryLabel ? report.customCategoryLabel : meta.label}</Text>
-        {report.fireCount ? <Text style={styles.metaText}>공감 {report.fireCount}</Text> : null}
+        {report.fireCount ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <FlameIcon variant="full" size={13} />
+            <Text style={styles.metaText}>{report.fireCount}</Text>
+          </View>
+        ) : null}
         {report.commentCount ? <Text style={styles.metaText}>댓글 {report.commentCount}</Text> : null}
       </View>
     </Pressable>

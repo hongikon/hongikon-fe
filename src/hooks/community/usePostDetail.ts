@@ -11,6 +11,7 @@ import {
   flagPostComment,
   getPost,
   listPostComments,
+  setPostCommentLike,
   setPostLike,
   type PostComment,
   type PostDetail,
@@ -18,6 +19,8 @@ import {
 import { isNetworkError } from '../../apis/client'
 import { hideAuthor, useHiddenAuthorKeys } from '../../lib/hiddenAuthors'
 import { confirmDestructive } from '../../lib/confirm'
+import { withCommentLike } from '../../utils/community/likeComment'
+import { parseServerTime } from '../../utils/common/serverTime'
 import { countComments, withoutHiddenComments } from '../../utils/community/posts'
 import type { ReportFlagReason } from '../../types'
 
@@ -36,7 +39,6 @@ export function usePostDetail({ postId, onGone }: { postId: number; onGone: () =
   const [loadError, setLoadError] = useState<{ message: string; network: boolean } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
-  const [anonymous, setAnonymous] = useState(false)
   const [replyTo, setReplyTo] = useState<PostComment | null>(null)
   const [sending, setSending] = useState(false)
   const [menu, setMenu] = useState<PostMenuTarget | null>(null)
@@ -63,6 +65,14 @@ export function usePostDetail({ postId, onGone }: { postId: number; onGone: () =
     }, [load]),
   )
 
+  // 방금 쓴 내 질문 글은 물어보기 답이 몇 초 뒤에 붙는다 — 두 번 더 받아 본다.
+  const waitingAnswer = post?.board === 'QUESTION' && post.isMine && !post.autoAnswer && Date.now() - parseServerTime(post.createdAt) < 60_000
+  useEffect(() => {
+    if (!waitingAnswer) return
+    const timers = [6000, 15000].map((ms) => setTimeout(() => void load(), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [waitingAnswer, load])
+
   // 알림 문구는 잠깐 보였다가 사라진다.
   useEffect(() => {
     if (!notice) return
@@ -81,7 +91,21 @@ export function usePostDetail({ postId, onGone }: { postId: number; onGone: () =
       if (next) haptics.tapLight()
     } catch (e) {
       setPost((current) => (current ? { ...current, likedByMe: post.likedByMe, likeCount: post.likeCount } : current))
-      setNotice(communityErrorMessage(e, '공감을 누르지 못했어요.'))
+      setNotice(communityErrorMessage(e, '불꽃을 누르지 못했어요.'))
+    }
+  }
+
+  const toggleCommentLike = async (comment: PostComment) => {
+    if (!accessToken || comment.isMine) return
+    const next = !comment.likedByMe
+    setComments((list) => withCommentLike(list, comment.id, next, comment.likeCount + (next ? 1 : -1)))
+    try {
+      const result = await setPostCommentLike(postId, comment.id, next, accessToken)
+      setComments((list) => withCommentLike(list, comment.id, next, result.likeCount))
+      if (next) haptics.tapLight()
+    } catch (e) {
+      setComments((list) => withCommentLike(list, comment.id, comment.likedByMe, comment.likeCount))
+      setNotice(communityErrorMessage(e, '불꽃을 누르지 못했어요.'))
     }
   }
 
@@ -90,6 +114,8 @@ export function usePostDetail({ postId, onGone }: { postId: number; onGone: () =
     const content = draft.trim()
     if (!content) return
     setSending(true)
+    // 댓글은 닉네임으로 단다. 익명 글의 글쓴이만 익명('글쓴이')으로 — 닉네임으로 달면 누가 쓴 글인지 드러난다.
+    const anonymous = Boolean(post?.anonymous && post.isMine)
     try {
       const next = await createPostComment(postId, { content, parentId: replyTo?.id ?? null, anonymous }, accessToken)
       setComments(next)
@@ -167,13 +193,12 @@ export function usePostDetail({ postId, onGone }: { postId: number; onGone: () =
     notice,
     draft,
     setDraft,
-    anonymous,
-    setAnonymous,
     replyTo,
     setReplyTo,
     sending,
     sendComment,
     toggleLike,
+    toggleCommentLike,
     removePost,
     removeComment,
     menu,

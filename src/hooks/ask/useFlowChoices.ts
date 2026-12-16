@@ -43,6 +43,16 @@ export function useFlowChoices({
     [pendingRef, atBottomRef, setMessages, push],
   );
 
+  /** 다른 화면(커뮤니티 '지금 뜨는')에서 고른 안내를 대화에 연다. */
+  const openGuide = useCallback(
+    (guide: GreetingGuide) => {
+      if (pendingRef.current) return
+      atBottomRef.current = true
+      push({ role: "user", text: guide.label }, ...stepMessages(guide.flowId, guide.nodeId, guide.label))
+    },
+    [pendingRef, atBottomRef, push],
+  )
+
   /** 답 아래 '이어서 물어보기' 버튼. 한 번 누르면 그 답의 버튼은 접는다. */
   const follow = useCallback(
     (message: ChatMessageOf<"answer">, label: string, next: string) => {
@@ -56,5 +66,5 @@ export function useFlowChoices({
     [setMessages, push],
   );
 
-  return { choose, chooseGuide, follow };
+  return { choose, chooseGuide, follow, openGuide };
 }

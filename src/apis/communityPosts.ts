@@ -38,12 +38,18 @@ export interface PostSummary {
   editedAt: string | null
   likeCount: number
   commentCount: number
+  viewCount: number
+  /** 글이 태그한 건물(건물 게시판에 모인다). 없으면 null·없음(이 기능 전 서버). */
+  buildingId?: number | null
+  buildingName?: string | null
 }
 
 export interface PostDetail extends PostSummary {
   content: string
   likedByMe: boolean
   flaggedByMe: boolean
+  /** 질문 글에 '물어보기'가 먼저 단 답. */
+  autoAnswer?: { answer: string; linkTitle: string | null; linkUrl: string | null } | null
 }
 
 export interface PostListPage {
@@ -67,6 +73,8 @@ export interface PostComment {
   byPostAuthor: boolean
   createdAt: string
   flaggedByMe: boolean
+  likeCount: number
+  likedByMe: boolean
   /** 최상위 댓글에만. */
   replies: PostComment[] | null
 }
@@ -76,12 +84,13 @@ export interface PostComment {
  * q 가 있으면 모든 게시판의 제목·본문을 찾는다(검색 화면 — 첫 페이지 검색은 서버의 '지금 뜨는 키워드'에 센다).
  */
 export function listPosts(
-  options: { board?: CommunityBoardId; cursor?: number | null; q?: string; size?: number },
+  options: { board?: CommunityBoardId; buildingId?: number; cursor?: number | null; q?: string; size?: number },
   accessToken: string,
   signal?: AbortSignal,
 ): Promise<PostListPage> {
   const params = new URLSearchParams()
   if (options.board) params.set('board', boardApiName(options.board))
+  if (options.buildingId !== undefined) params.set('buildingId', String(options.buildingId))
   if (options.cursor) params.set('cursor', String(options.cursor))
   if (options.q) params.set('q', options.q)
   if (options.size) params.set('size', String(options.size))
@@ -99,9 +108,24 @@ export function getTrendingKeywords(accessToken: string, signal?: AbortSignal): 
   return apiRequest(`/community/trending`, { accessToken, signal })
 }
 
-/** 지금 뜨는 게시글(최근 3일, 공감·댓글 많은 순 최대 5개). 학교 인증 필요. */
-export function getHotPosts(accessToken: string, signal?: AbortSignal): Promise<{ items: PostSummary[] }> {
-  return apiRequest(`/community/posts/hot`, { accessToken, signal })
+/** 더보기의 기간 고르기. */
+export type HotPeriod = 'DAY' | 'WEEK' | 'MONTH' | 'ALL'
+
+/** 지금 뜨는 게시글(불꽃 + 댓글×2 순). period 가 없으면 최근 3일 5개. 학교 인증 필요. */
+export function getHotPosts(
+  accessToken: string,
+  options: { period?: HotPeriod; size?: number } = {},
+  signal?: AbortSignal,
+): Promise<{ items: PostSummary[] }> {
+  const params = new URLSearchParams()
+  if (options.period) params.set('period', options.period)
+  if (options.size) params.set('size', String(options.size))
+  return apiRequest(`/community/posts/hot?${params.toString()}`, { accessToken, signal })
+}
+
+/** 댓글 불꽃 켜기·끄기. */
+export function setPostCommentLike(postId: number, commentId: number, liked: boolean, accessToken: string): Promise<{ liked: boolean; likeCount: number }> {
+  return apiRequest(`/community/posts/${postId}/comments/${commentId}/like`, { method: liked ? 'PUT' : 'DELETE', accessToken })
 }
 
 export function getPost(postId: number, accessToken: string, signal?: AbortSignal): Promise<PostDetail> {
@@ -110,7 +134,7 @@ export function getPost(postId: number, accessToken: string, signal?: AbortSigna
 
 /** 글쓰기. 필터(400)·빈도(429)는 다시 보내도 같아 자동 재시도하지 않는다. */
 export function createPost(
-  input: { board: CommunityBoardId; title: string; content: string; anonymous: boolean },
+  input: { board: CommunityBoardId; title: string; content: string; anonymous: boolean; buildingId?: number },
   accessToken: string,
 ): Promise<PostDetail> {
   return apiRequest<PostDetail>('/community/posts', {
@@ -167,4 +191,16 @@ export function flagPostComment(postId: number, commentId: number, reason: Repor
     accessToken,
     retries: 0,
   })
+}
+
+/** `GET /community/stats`·`POST /community/visit`: 최근 10분 이용자 수, 오늘(한국 시간) 방문 횟수·이용자 수. 로그인만 하면 된다. */
+export interface CommunityStats {
+  activeNow: number
+  visitsToday: number
+  usersToday: number
+}
+
+/** 커뮤니티를 열어 둔 동안 부르면 방문이 기록되고(1분 안의 중복은 서버가 무시) 현재 현황이 돌아온다. */
+export function recordCommunityVisit(accessToken: string, signal?: AbortSignal): Promise<CommunityStats> {
+  return apiRequest<CommunityStats>('/community/visit', { method: 'POST', accessToken, signal, retries: 0 })
 }

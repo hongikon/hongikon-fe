@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { CommunityStackParamList } from '../navigation/CommunityStackNavigator'
@@ -15,6 +16,7 @@ import Button from '../components/common/Button'
 import RetryableError from '../components/common/RetryableError'
 import ToggleSwitch from '../components/settings/ToggleSwitch'
 import { POST_CONTENT_MAX, POST_TITLE_MAX, usePostWrite } from '../hooks/community/usePostWrite'
+import CommunityRules from '../components/community/CommunityRules'
 
 type Props = NativeStackScreenProps<CommunityStackParamList, 'CommunityWrite'>
 
@@ -31,9 +33,12 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
   const [boardId, setBoardId] = useState<CommunityBoardId | null>(route.params.boardId ?? null)
   const board = boardId ? findCommunityBoard(boardId) : null
   const pickBoard = !route.params.boardId && route.params.postId === undefined
+  // 건물 게시판에서 글쓰기를 눌렀으면 그 건물이 미리 태그된다(x 로 뗄 수 있다).
+  const [building, setBuilding] = useState(route.params.buildingId !== undefined && route.params.buildingName ? { id: route.params.buildingId, name: route.params.buildingName } : null)
   const w = usePostWrite({
     board: boardId,
     postId: route.params.postId,
+    buildingId: building?.id,
     onDone: (post) =>
       w.editing || !boardId ? navigation.goBack() : navigation.replace('CommunityPost', { boardId, postId: post.id }),
   })
@@ -56,7 +61,7 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
           <ScrollView contentContainerStyle={[styles.body, layoutStyles.readable]} keyboardShouldPersistTaps="handled">
             {pickBoard ? (
               <View style={styles.boardPicker} accessibilityRole="radiogroup" accessibilityLabel="게시판 고르기">
-                {COMMUNITY_BOARDS.filter((b) => b.studentOnly).map((b) => (
+                {COMMUNITY_BOARDS.filter((b) => b.source === 'posts').map((b) => (
                   <Chip key={b.id} label={b.name} icon={b.icon} role="radio" selected={boardId === b.id} onPress={() => setBoardId(b.id)} />
                 ))}
               </View>
@@ -81,21 +86,36 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
             <Text style={styles.counter}>
               {w.content.length}/{POST_CONTENT_MAX}
             </Text>
+            {building && !w.editing && board?.studentOnly ? (
+              <View style={styles.buildingTag}>
+                <Ionicons name="business-outline" size={16} color={COLORS.primary} />
+                <Text style={styles.buildingName} numberOfLines={1}>
+                  {building.name}
+                </Text>
+                <Pressable onPress={() => setBuilding(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel="건물 태그 떼기">
+                  <Ionicons name="close" size={16} color={COLORS.textTertiary} />
+                </Pressable>
+              </View>
+            ) : null}
             {!w.editing ? (
               <View style={styles.toggleRow}>
                 <View style={styles.toggleText}>
                   <Text style={styles.toggleLabel}>익명으로 쓰기</Text>
-                  <Text style={styles.toggleHint}>다른 사람에게 이름 대신 '익명'으로 보여요. 신고·운영 정책은 똑같이 적용돼요.</Text>
+                  <Text style={styles.toggleHint}>
+                    {w.anonymous ? "다른 사람에게 '익명'으로 보여요. 운영 정책은 똑같이 적용돼요." : '켜면 이름 대신 \'익명\'으로 보여요.'}
+                  </Text>
                 </View>
                 <ToggleSwitch value={w.anonymous} onToggle={() => w.setAnonymous(!w.anonymous)} accessibilityLabel="익명으로 쓰기" />
               </View>
             ) : null}
-            <View style={styles.note}>
-              {board && BOARD_NOTES[board.id] ? <Text style={styles.noteText}>{BOARD_NOTES[board.id]}</Text> : null}
-              <Text style={styles.noteText}>
-                링크·연락처·욕설은 올릴 수 없고, 다른 사람의 개인정보나 비방은 신고되면 숨겨져요.
-              </Text>
-            </View>
+            {(board?.id === 'question' && !w.editing) || (board && BOARD_NOTES[board.id]) ? (
+              <View style={styles.note}>
+                {board?.id === 'question' && !w.editing ? (
+                  <Text style={styles.noteText}>질문을 올리면 물어보기(AI 안내)가 글을 읽고 첫 답을 달아요. 이름·학번·연락처는 쓰지 마세요.</Text>
+                ) : null}
+                {board && BOARD_NOTES[board.id] ? <Text style={styles.noteText}>{BOARD_NOTES[board.id]}</Text> : null}
+              </View>
+            ) : null}
             {w.validation !== null && <Text style={styles.validation}>{w.validation}</Text>}
             {w.submitError !== null && (
               <RetryableError
@@ -107,6 +127,7 @@ export default function CommunityWriteScreen({ navigation, route }: Props) {
               />
             )}
             <Button label={w.editing ? '고치기' : '올리기'} onPress={() => void w.submit()} loading={w.submitting} />
+            {!w.editing ? <CommunityRules /> : null}
           </ScrollView>
         </KeyboardAvoidingView>
       )}
@@ -122,6 +143,8 @@ const styles = StyleSheet.create({
   boardPicker: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginBottom: SPACING.xs },
   title: { fontFamily: FONTS.semibold },
   counter: { ...TYPE.caption, color: COLORS.textTertiary, textAlign: 'right' },
+  buildingTag: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, paddingHorizontal: SPACING.md, minHeight: 44, borderRadius: RADIUS.md, backgroundColor: COLORS.white },
+  buildingName: { flex: 1, fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.primary },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',

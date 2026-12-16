@@ -5,6 +5,7 @@ import { COLORS } from '../../constants/colors'
 import { FONTS, TYPE } from '../../constants/typography'
 import { CONTROL_HEIGHT, RADIUS, SPACING } from '../../constants/spacing'
 import { useAttentionFlash } from '../../hooks/common/useAttentionFlash'
+import { INPUT_TINT } from '../../lib/webFocusStyle'
 
 interface TextFieldProps extends TextInputProps {
   /** 여러 줄 입력칸의 높이 */
@@ -33,6 +34,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
     multiline,
     textAlignVertical: multiline ? ('top' as const) : ('center' as const),
     placeholderTextColor: placeholderTextColor ?? COLORS.textPlaceholder,
+    ...INPUT_TINT,
     ...rest,
   }
   const baseStyle = [styles.input, multiline ? [styles.area, { height: areaHeight }] : styles.single, style]
