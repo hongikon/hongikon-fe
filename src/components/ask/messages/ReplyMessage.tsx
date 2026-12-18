@@ -1,3 +1,4 @@
+import { foundNotice } from "../../../utils/ask/askAppCommand";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../../constants/colors";
@@ -33,9 +34,11 @@ export default function ReplyMessage({ item, env, actions }: { item: ChatMessage
   const { phones, place, links } = replyButtons(item);
   const cursor = item.streaming ? <Text style={styles.cursor}>▍</Text> : null;
   // 전화·학교 페이지·공지 버튼은 앞의 몇 개만 보이고 나머지는 접는다 — 한 답에 버튼이 줄줄이 붙어 답이 묻혔다(10-24 지적).
+  // 위에 '공지 열기'로 이미 보이는 글은 링크 줄에서 뺀다.
+  const noticeUrl = item.streaming ? null : foundNotice(item.question, item.links)?.url;
   const contactButtons = [
     ...phones.map((phone) => <PhoneRow key={phone.phone} label={phone.label} phone={phone.phone} />),
-    ...links.map((source) => (
+    ...links.filter((source) => source.url !== noticeUrl).map((source) => (
       <LinkButton
         key={source.key}
         link={{ label: source.date ? `${source.title} · ${source.date}` : source.title, url: source.url as string }}
