@@ -20,7 +20,17 @@ export function cannotCheckKey(): boolean {
   return typeof window !== 'undefined' && (window.isSecureContext === false || !globalThis.crypto?.subtle)
 }
 
+/** localhost 개발 서버에서 암호키 대신 보내는 값. 로컬 서버를 ask.dev-key-sha256 = SHA-256('localhost') 로 띄운다. */
+export const LOCAL_DEV_KEY = 'localhost'
+
+/** 암호키는 hongikon.com/dev 같은 배포된 주소에서만 묻는다. 개발 빌드를 이 컴퓨터에서 열었을 때만 건너뛴다. */
+export function skipsKey(): boolean {
+  if (typeof __DEV__ === 'undefined' || !__DEV__ || typeof window === 'undefined') return false
+  return ['localhost', '127.0.0.1'].includes(window.location?.hostname)
+}
+
 export function readRawKey(): string | undefined {
+  if (skipsKey()) return LOCAL_DEV_KEY
   try {
     return window.sessionStorage.getItem(RAW_KEY) ?? undefined
   } catch {
@@ -29,6 +39,7 @@ export function readRawKey(): string | undefined {
 }
 
 export function readUnlocked(): boolean {
+  if (skipsKey()) return true
   try {
     return window.sessionStorage.getItem(UNLOCK_KEY) === KEY_SHA256
   } catch {
