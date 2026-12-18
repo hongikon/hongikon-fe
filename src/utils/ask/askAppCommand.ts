@@ -84,14 +84,25 @@ export function parseAskAppCommand(text: string, items: readonly SubscribableIte
 
 const NOTICE_WORD = /(공지사항|공지|소식|게시글|게시판)/
 const FIND_WORD = /(찾아|검색|찾을)/
-const FILLER = new Set(['지금', '좀', '관련', '있는', '최근', '요즘', '올라온', '나온', '거', '것', '내용', '혹시'])
+const FILLER = new Set(['지금', '좀', '관련', '있는', '최근', '요즘', '올라온', '나온', '거', '것', '내용', '혹시', '있나', '있나요', '있어', '있어요', '있을까', '있을까요', '줄래', '주세요', '해줘'])
+
+/** 공지를 찾아 달라는 말인지('○○ 공지 찾아줘'). */
+export function isNoticeFindQuestion(text: string): boolean {
+  return NOTICE_WORD.test(text) && FIND_WORD.test(text)
+}
+
+/** '공지 찾아줘'에 서버가 근거 공지를 줬으면 그 첫 글 — 답 아래 버튼이 검색 대신 이 글을 바로 연다. 학식 근거는 공지가 아니다. */
+export function foundNotice<T extends { title: string; url: string | null }>(question: string, links: readonly T[]): (T & { url: string }) | null {
+  if (!isNoticeFindQuestion(question)) return null
+  return links.find((link): link is T & { url: string } => !!link.url && !link.title.startsWith('학식 ')) ?? null
+}
 
 /**
  * '지금 공지사항에 있는 장학금 신청 찾아줘'(11-09 운영진) → '장학금 신청'. 서버가 공지를 찾아 답하고, 앱은 답 아래
  * '소식에서 검색' 버튼으로 소식 탭 게시글 검색(제목)을 그 말로 연다. 공지·찾기 낱말이 둘 다 없으면 null.
  */
 export function newsSearchQuery(text: string): string | null {
-  if (!NOTICE_WORD.test(text) || !FIND_WORD.test(text)) return null
+  if (!isNoticeFindQuestion(text)) return null
   const words = text
     .replace(/[?!.,~]/g, ' ')
     .split(/\s+/)
