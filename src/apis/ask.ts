@@ -153,23 +153,30 @@ export async function streamAsk(
   conversationId?: string,
 ): Promise<AskRouteResult> {
   const controller = new AbortController()
+  // abort 만 믿지 않는다 — 런타임이 걸려 있는 fetch·본문 읽기를 끝내 주지 않으면 답이 10분 넘게 '질문을 이해하고 있어요'에서 멈췄다(12-16).
+  const aborted = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener('abort', () => reject(new Error('ask stream aborted')))
+  })
+  aborted.catch(() => {})
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
   const timer = setTimeout(() => controller.abort(), 90_000)
   const stop = () => controller.abort()
   if (signal?.aborted) controller.abort()
   signal?.addEventListener('abort', stop)
   try {
-    const response = await fetch(`${API_BASE_URL}/ask/route/stream`, {
+    if (controller.signal.aborted) throw new Error('ask stream aborted')
+    const response = await Promise.race([aborted, fetch(`${API_BASE_URL}/ask/route/stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', ...authHeaders(auth) },
       body: JSON.stringify({ question, hint, history, conversationId }),
       signal: controller.signal,
-    })
+    })])
     if (!response.ok || !response.body) throw new Error(`ask stream ${response.status}`)
-    const reader = response.body.getReader()
+    reader = response.body.getReader()
     const decoder = new TextDecoder()
     let buffer = ''
     for (;;) {
-      const { value, done } = await reader.read()
+      const { value, done } = await Promise.race([aborted, reader.read()])
       if (done) break
       buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n')
       let end = buffer.indexOf('\n\n')
@@ -194,6 +201,7 @@ export async function streamAsk(
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', stop)
+    reader?.cancel().catch(() => {})
   }
 }
 
