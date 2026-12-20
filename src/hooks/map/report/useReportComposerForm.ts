@@ -146,6 +146,12 @@ export function useReportComposerForm(target: ReportTarget | null) {
     setPlaceLabel(value)
   }
 
+  const applyOcrCategory = (nextCategory: ReportCategory, nextCustomLabel?: string | null) => {
+    setCategory(nextCategory)
+    setCustomLabel(nextCategory === 'ETC' && nextCustomLabel ? nextCustomLabel : '')
+    setCustomInputOpen(false)
+  }
+
   const isCustomActive = category === 'ETC' && trimmedCustomLabel.length > 0
 
   return {
@@ -185,6 +191,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
     handleCancelCustomInput,
     handleSelectPresetCategory,
     handleChangePlace,
+    applyOcrCategory,
   }
 }
 

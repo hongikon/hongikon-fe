@@ -30,6 +30,13 @@ import ComposerCategorySection from './composer/ComposerCategorySection'
 import ComposerPhotoSection from './composer/ComposerPhotoSection'
 import ComposerSubmitNotices from './composer/ComposerSubmitNotices'
 import { composerStyles } from './composer/composerStyles'
+import { PosterCropModal } from '../../common/PosterCropModal'
+import ComposerOcrSection from './composer/ComposerOcrSection'
+import { useReportOcr } from '../../../hooks/map/report/useReportOcr'
+import { useAuth } from '../../../contexts/AuthContext'
+import { DAY_MS } from '../../../utils/map/report/reportScheduleState'
+import { kstDateKey, kstMidnight, type ReportDaySpan } from '../../../utils/map/report/reportSchedule'
+import type { EditableDay } from '../../../utils/map/report/reportDays'
 
 /** 길게 누른 지점. 좌표는 건물로 스냅하지 않은 원본이다. */
 export interface ReportTarget {
@@ -83,8 +90,34 @@ export default function ReportComposerModal({
   })
   const { title, content, missing } = form
 
+  const { accessToken } = useAuth()
+  const ocr = useReportOcr({
+    active: target !== null,
+    form,
+    images,
+    accessToken,
+    toReportSchedule: (draft) => ({
+      ...form.schedule,
+      startMode: 'scheduled',
+      scheduledStartMs: draft.startMs,
+      endMode: 'custom',
+      customEndMs: draft.endMs,
+      daily: draft.days !== null,
+      editedDays: draft.days ? toEditedDays(draft.days) : [],
+    }),
+  })
+
+  // 크롭 오버레이가 열려 있으면 뒤로 가기 시 작성창 전체 대신 크롭만 닫는다.
+  const onRequestClose = () => {
+    if (ocr.pendingPoster) {
+      ocr.cancelCrop()
+      return
+    }
+    handleClose()
+  }
+
   return (
-    <AppModal transparent visible={target !== null} animationType="slide" onRequestClose={handleClose}>
+    <AppModal transparent visible={target !== null} animationType="slide" onRequestClose={onRequestClose}>
       {/* Modal 은 별도 화면으로 떠서 바깥 SafeAreaProvider 의 inset 이 맞지 않는다(노치·홈 인디케이터와 겹침). */}
       <SafeAreaProvider>
       <View style={styles.backdrop}>
@@ -120,6 +153,7 @@ export default function ReportComposerModal({
                   // 키보드를 띄운 채로도 아래로 끌어 내리면 키보드가 따라 내려간다(가려진 '제보 올리기'로 갈 수 있게).
                   keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'}
                 >
+                  <ComposerOcrSection ocr={ocr} disabled={submitting} />
                   <ComposerPlaceSection
                     target={target}
                     shownPlace={form.shownPlace}
@@ -241,10 +275,48 @@ export default function ReportComposerModal({
         </SafeAreaView>
       </View>
       {/* Modal 은 루트 위에 따로 떠서 루트 토스트가 가려진다 — 여기 하나 둔다(구서버 "1장만 첨부" 안내). */}
+      <PosterCropModal
+        visible={ocr.pendingPoster !== null}
+        imageUri={ocr.pendingPoster?.uri ?? null}
+        initialWidth={ocr.pendingPoster?.width}
+        initialHeight={ocr.pendingPoster?.height}
+        onCancel={ocr.cancelCrop}
+        onConfirm={ocr.handleCropConfirm}
+      />
       <ToastViewport />
       </SafeAreaProvider>
     </AppModal>
   )
+}
+
+/** 여러 날 운영 시간 배열을 EditableDay 로 바꾼다. 중간에 빠진 날짜는 쉬는 날(off: true)로 채운다. */
+function toEditedDays(days: readonly ReportDaySpan[]): EditableDay[] {
+  if (days.length === 0) return []
+
+  const byDate = new Map(days.map((day) => [day.date, day]))
+  const firstMidnight = kstMidnight(days[0].startMs)
+  const lastMidnight = kstMidnight(days[days.length - 1].startMs)
+  // 나중에 쉬는 날을 '운영'으로 되돌릴 때 00:00~00:00 이 되지 않게 첫날 시각 오프셋을 기본값으로 둔다.
+  const defaultStartOffset = days[0].startMs - firstMidnight
+  const defaultEndOffset = days[0].endMs - firstMidnight
+  const edited: EditableDay[] = []
+
+  for (let midnight = firstMidnight; midnight <= lastMidnight; midnight += DAY_MS) {
+    const date = kstDateKey(midnight)
+    const found = byDate.get(date)
+    edited.push(
+      found
+        ? { date: found.date, startMs: found.startMs, endMs: found.endMs, off: false }
+        : {
+            date,
+            startMs: midnight + defaultStartOffset,
+            endMs: midnight + defaultEndOffset,
+            off: true,
+          },
+    )
+  }
+
+  return edited
 }
 
 const styles = StyleSheet.create({

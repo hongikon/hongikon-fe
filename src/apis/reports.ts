@@ -1,5 +1,5 @@
 import type { ReportDayHours } from '../utils/map/report/reportSchedule'
-import { ApiError, apiRequest } from './client'
+import { ApiError, apiRequest, apiUpload } from './client'
 import { stripJpegLocation, stripPngMetadata } from '../utils/map/report/jpegPrivacy'
 import type {
   CreateReportFlagInput,
@@ -267,5 +267,62 @@ export async function flagReport(
     method: 'POST',
     body: input,
     accessToken,
+  })
+}
+
+/** OCR 응답의 날짜별 운영 시간(시각은 "HH:mm:ss" 또는 "HH:mm"). */
+export interface ReportOcrDay {
+  date: string
+  start: string
+  end: string
+}
+
+/** `POST /reports/ocr` 응답. 없는 값은 null / 빈 배열. */
+export interface ReportOcrResponse {
+  title: string | null
+  category: string | null
+  customCategoryLabel: string | null
+  buildingId: number | null
+  buildingName: string | null
+  floor: number | null
+  placeLabel: string | null
+  organizer: string | null
+  content: string | null
+  /** UTC ISO(존 표기 없음 — `parseServerTime` 으로 해석). */
+  startsAt: string | null
+  endsAt: string | null
+  days: ReportOcrDay[]
+  detectedDates: string[]
+  warnings: string[]
+  rawText: string
+}
+
+const OCR_TIMEOUT_MS = 30_000
+
+/**
+ * 포스터 사진으로 제보 폼 초안을 추출한다(`POST /reports/ocr`).
+ * 백엔드 컨트롤러 경로(`/reports/ocr`)나 `@RequestPart` 이름(`file`)이 다르면 아래 두 값만 맞춘다.
+ */
+export async function extractReportOcr(
+  image: PickedReportImage,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<ReportOcrResponse> {
+  const formData = new FormData()
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && !image.uri.startsWith('file://')) {
+    const blob = await (await fetch(image.uri)).blob()
+    const ext = blob.type === 'image/png' ? 'png' : 'jpg'
+    formData.append('file', blob, `poster.${ext}`)
+  } else {
+    const contentType = reportImageContentType(image) ?? 'image/jpeg'
+    const ext = contentType === 'image/png' ? 'png' : 'jpg'
+    formData.append('file', { uri: image.uri, name: `poster.${ext}`, type: contentType } as unknown as Blob)
+  }
+
+  return apiUpload<ReportOcrResponse>('/reports/ocr', formData, {
+    accessToken,
+    timeoutMs: OCR_TIMEOUT_MS,
+    retries: 0,
+    signal,
   })
 }
