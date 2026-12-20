@@ -153,14 +153,6 @@ export function useReportOcr({ active, form, images, accessToken, toReportSchedu
         maxPlaceLength: typeof PLACE_MAX_LENGTH === 'number' ? PLACE_MAX_LENGTH : 60,
         maxBasement: MAX_BASEMENT,
       })
-      console.log('[OCR schedule debug]', {
-        startsAt: response.startsAt,
-        endsAt: response.endsAt,
-        days: response.days,
-        detectedDates: response.detectedDates,
-        warnings: patch.warnings,
-        now: new Date(form.now ?? Date.now()).toString(),
-      })
 
       if (patch.title) form.setTitle(patch.title)
       if (patch.category) form.applyOcrCategory(patch.category, patch.customCategoryLabel)
@@ -177,12 +169,7 @@ export function useReportOcr({ active, form, images, accessToken, toReportSchedu
           form.setFloorNumber(patch.floor)
         }
       }
-
-      console.log('[OCR apply]', {
-        schedule: patch.schedule,
-        nextSchedule: patch.schedule ? toReportSchedule(patch.schedule) : null,
-        warnings: patch.warnings,
-      })
+      
       if (patch.schedule) {
         form.setSchedule(toReportSchedule(patch.schedule))
       }
