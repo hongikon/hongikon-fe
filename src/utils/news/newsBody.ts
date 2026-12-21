@@ -25,6 +25,9 @@ const BULLET_CHARS = '■□▣▪▫∎◆◇●○◎•★☆✔✓❖'
 const NOTE_CHARS = '※'
 const BULLET_RE = new RegExp(`[${BULLET_CHARS}]+`, 'g')
 
+/** 번호 바로 앞에 이 낱말이 있으면("붙임 1." "별첨: 2)") 그 번호는 소제목이 아니라 문장 속 표기다. */
+const ATTACHMENT_LABEL_RE = /(?:붙임|별첨|첨부|별지|별표|서식|참고|참조)\s*[:：]?\s*$/
+
 /** 줄을 나눌 자리에 넣는 표시. 본문에 나올 리 없는 문자. */
 const BREAK = '\u0000'
 
@@ -43,7 +46,10 @@ function insertBreaks(raw: string): string {
   // 문장 끝에 홀로 남은 "-"(원문 표의 빈칸 흔적)는 지운다.
   s = s.replace(/\s+-\s*$/g, '')
   // " 1. 제목" / " 2) 제목" / "① 제목": 앞이 공백, 번호 1~20, 뒤가 숫자가 아닌 글자(날짜 "2026. 11. 27." 은 제외).
-  s = s.replace(/(^|\s)((?:[1-9]|1\d|20)[.)])\s+(?=[^\d\s])/g, `${BREAK}$2 `)
+  // 단, "붙임 1. 계획서", "별첨 2) 서식" 처럼 앞 낱말에 이어 붙은 번호는 문장 속 표기라 줄을 나누지 않는다.
+  s = s.replace(/(^|\s)((?:[1-9]|1\d|20)[.)])\s+(?=[^\d\s])/g, (match, _lead, marker, offset, whole) =>
+    ATTACHMENT_LABEL_RE.test(String(whole).slice(0, offset)) ? match : `${BREAK}${marker} `,
+  )
   s = s.replace(/\s*([①-⑳])\s*/g, `${BREAK}$1 `)
   // " 가. 제목" (가~하 한 글자 + 마침표).
   s = s.replace(/(^|\s)([가나다라마바사아자차카타파하]\.)\s+(?=\S)/g, `${BREAK}$2 `)
