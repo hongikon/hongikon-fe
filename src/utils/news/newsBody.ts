@@ -25,11 +25,76 @@ const BULLET_CHARS = '■□▣▪▫∎◆◇●○◎•★☆✔✓❖'
 const NOTE_CHARS = '※'
 const BULLET_RE = new RegExp(`[${BULLET_CHARS}]+`, 'g')
 
-/** 번호 바로 앞에 이 낱말이 있으면("붙임 1." "별첨: 2)") 그 번호는 소제목이 아니라 문장 속 표기다. */
+/** 번호 바로 앞에 이 낱말이 오면("붙임 1." "별첨: 2)") 그 낱말은 번호 목록의 이름표로 보고 따로 한 줄로 둔다. */
 const ATTACHMENT_LABEL_RE = /(?:붙임|별첨|첨부|별지|별표|서식|참고|참조)\s*[:：]?\s*$/
+
+const KOREAN_ORDER = '가나다라마바사아자차카타파하'
 
 /** 줄을 나눌 자리에 넣는 표시. 본문에 나올 리 없는 문자. */
 const BREAK = '\u0000'
+
+/** 번호 목록 하나(1. 2. 3. / 1) 2) 3) / 가. 나. 다.)의 후보 표시. */
+type OrdinalCandidate = { start: number; end: number; marker: string; n: number }
+
+/**
+ * 문장 속 번호("공지를 참고하여 2. 이후…")를 소제목으로 오인하지 않도록, 번호를 하나씩 보지 않고 순서로 판단한다.
+ *  - 앞 번호 다음 번호(n+1, 빠진 번호 하나까지 n+2)면 목록의 이어지는 항목이다.
+ *  - 1(가)은 새 목록의 시작이다. 문장이 끝난 뒤·기호 뒤에 오거나, 뒤에 2(나)가 이어질 때만 인정한다.
+ *  - 그 밖의 번호는 문장 속 숫자로 보고 건드리지 않는다.
+ */
+function breakAtOrdinals(s: string, re: RegExp, ordinalOf: (marker: string) => number): string {
+  const cands: OrdinalCandidate[] = []
+  for (const m of s.matchAll(re)) {
+    const start = (m.index ?? 0) + m[1].length
+    cands.push({ start, end: (m.index ?? 0) + m[0].length, marker: m[2], n: ordinalOf(m[2]) })
+  }
+  const accepted: OrdinalCandidate[] = []
+  let prev = 0
+  cands.forEach((c, i) => {
+    let ok = false
+    if (prev > 0 && c.n > prev && c.n <= prev + 2) ok = true
+    else if (c.n === 1) {
+      ok =
+        startsLine(s, c.start) ||
+        followsShortHeading(s, c.start) ||
+        cands.slice(i + 1).some((x) => x.n === 2 && x.start - c.end <= 600)
+    }
+    if (!ok) return
+    accepted.push(c)
+    prev = c.n
+  })
+  if (accepted.length === 0) return s
+
+  let out = ''
+  let cursor = 0
+  for (const c of accepted) {
+    const label = c.n === 1 ? ATTACHMENT_LABEL_RE.exec(s.slice(0, c.start)) : null
+    if (label && label.index >= cursor) {
+      // "…1269)붙임 1. 서류 1부. 2. …" → "붙임" 을 따로 한 줄로 두고 그 아래에 번호를 나열한다.
+      out += s.slice(cursor, label.index).trimEnd() + BREAK + label[0].trim() + BREAK + c.marker + ' '
+    } else {
+      out += s.slice(cursor, c.start).trimEnd() + BREAK + c.marker + ' '
+    }
+    cursor = c.end
+  }
+  return out + s.slice(cursor)
+}
+
+/** "1. 일정 가. 원서 접수" 처럼 짧은 번호 소제목 줄 바로 뒤에 붙은 첫 하위 항목인가("붙임 1." 같은 이름표 뒤는 제외). */
+function followsShortHeading(s: string, pos: number): boolean {
+  const before = s.slice(0, pos)
+  const seg = before.slice(before.lastIndexOf(BREAK) + 1).trim()
+  if (seg.length === 0 || seg.length > 40 || ATTACHMENT_LABEL_RE.test(seg)) return false
+  return new RegExp(`^(?:(?:[1-9]|1\\d|20)[.)]|[가나다라마바사아자차카타파하]\\.|[①-⑳]|[${BULLET_CHARS}])\\s*\\S`).test(seg)
+}
+
+/** 이 자리가 줄머리처럼 보이는가: 글 맨 앞, 이미 나눈 줄 뒤, 항목 기호 뒤, 또는 문장·콜론 끝 뒤. */
+function startsLine(s: string, pos: number): boolean {
+  const before = s.slice(0, pos).trimEnd()
+  if (before === '') return true
+  if (before.endsWith(BREAK)) return true
+  return new RegExp(`[.!?:：*${BULLET_CHARS}${NOTE_CHARS}]$`).test(before)
+}
 
 function insertBreaks(raw: string): string {
   let s = raw.replace(/\r\n?/g, '\n').replace(/[ \t ]+/g, ' ')
@@ -45,14 +110,12 @@ function insertBreaks(raw: string): string {
   s = s.replace(/\s+-\s+(?=[^\d\s])/g, `${BREAK}- `)
   // 문장 끝에 홀로 남은 "-"(원문 표의 빈칸 흔적)는 지운다.
   s = s.replace(/\s+-\s*$/g, '')
-  // " 1. 제목" / " 2) 제목" / "① 제목": 앞이 공백, 번호 1~20, 뒤가 숫자가 아닌 글자(날짜 "2026. 11. 27." 은 제외).
-  // 단, "붙임 1. 계획서", "별첨 2) 서식" 처럼 앞 낱말에 이어 붙은 번호는 문장 속 표기라 줄을 나누지 않는다.
-  s = s.replace(/(^|\s)((?:[1-9]|1\d|20)[.)])\s+(?=[^\d\s])/g, (match, _lead, marker, offset, whole) =>
-    ATTACHMENT_LABEL_RE.test(String(whole).slice(0, offset)) ? match : `${BREAK}${marker} `,
-  )
+  // " 1. 제목" / " 2) 제목" / " 가. 제목" / "① 제목": 번호 순서를 보고 소제목 자리만 줄을 나눈다(breakAtOrdinals).
+  // 번호 1~20, 뒤가 숫자가 아닌 글자(날짜 "2026. 11. 27." 은 제외).
+  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\.)\s+(?=[^\d\s])/g, (m) => parseInt(m, 10))
+  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\))\s+(?=[^\d\s])/g, (m) => parseInt(m, 10))
   s = s.replace(/\s*([①-⑳])\s*/g, `${BREAK}$1 `)
-  // " 가. 제목" (가~하 한 글자 + 마침표).
-  s = s.replace(/(^|\s)([가나다라마바사아자차카타파하]\.)\s+(?=\S)/g, `${BREAK}$2 `)
+  s = breakAtOrdinals(s, /(^|\s)([가나다라마바사아자차카타파하]\.)\s+(?=\S)/g, (m) => KOREAN_ORDER.indexOf(m[0]) + 1)
   return s
 }
 
