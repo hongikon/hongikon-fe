@@ -1,0 +1,101 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 22px 10px;font-size:26px;font-weight:700;letter-spacing:-.02em}.top .r{display:flex;gap:16px}
+.h{padding:22px 22px 4px;font-size:17px;font-weight:700;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}.h a{font-size:13px;color:#8a8fa0;font-weight:600}
+.li{display:flex;align-items:center;gap:14px;padding:13px 22px}
+.li .ic{flex:none;width:26px;display:grid;place-items:center}
+.li .m{flex:1;min-width:0}.li .m b{display:block;font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .m i{display:block;font-style:normal;font-size:12.5px;color:#8a8fa0;font-weight:500;margin-top:2px}
+.li .v{flex:none;font-size:14px;font-weight:700;color:#05014a}.li .v.g{color:#8a8fa0;font-weight:600}
+.li .d{flex:none;width:34px;text-align:center}.li .d b{display:block;font-size:19px;line-height:1.1;font-weight:700}.li .d i{font-style:normal;font-size:11px;color:#8a8fa0;font-weight:600}
+.chips{display:flex;gap:8px;padding:6px 22px 4px;overflow:hidden}.chips span{flex:none;font-size:13.5px;font-weight:600;color:#171a2b;border:1.5px solid #e3e5ee;border-radius:20px;padding:8px 14px;display:flex;gap:6px;align-items:center}
+.tabs2{display:flex;gap:18px;padding:12px 22px 0;border-bottom:1px solid #eef0f6;overflow:hidden}.tabs2 span{flex:none;font-size:14.5px;font-weight:600;color:#9aa0b4;padding-bottom:10px}.tabs2 .on{color:#05014a;font-weight:700;border-bottom:2.5px solid #05014a}
+.pt{padding:14px 22px;border-bottom:1px solid #f2f4f8}.pt small{font-size:12px;color:#05014a;font-weight:700}.pt b{display:block;font-size:15.5px;font-weight:600;margin:3px 0 4px;line-height:1.4}.pt i{font-style:normal;font-size:12.5px;color:#8a8fa0;font-weight:500}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #eef0f6;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;font-weight:700;color:#9aa0b4;z-index:3}.nav div{text-align:center}.nav .on{color:#05014a}.nav svg{display:block;margin:0 auto 3px}
+.fab{position:absolute;right:20px;bottom:100px;width:54px;height:54px;border-radius:50%;background:#05014a;display:grid;place-items:center;box-shadow:0 6px 16px rgba(9,6,66,.28);z-index:4}
+.fade{position:absolute;left:0;right:0;bottom:84px;height:90px;background:linear-gradient(rgba(255,255,255,0),#fff 80%)}
+.bar{height:4px;background:#e9ebf3;border-radius:2px;margin-top:7px;overflow:hidden}.bar div{height:100%;background:#05014a}
+.src{padding:12px 22px;font-size:12px;color:#8a8fa0;font-weight:500;line-height:1.55}
+.big{padding:10px 22px 0}.big b{font-size:40px;letter-spacing:-.03em}.big span{font-size:15px;color:#8a8fa0;font-weight:600;margin-left:6px}
+</style></head><body>
+<div class="board">
+<h1>홈 다시 그리기 — 목록 중심 (12-22, 9차)</h1>
+<div class="s">박스와 큰 카드를 걷어 내고 <b>한 줄(아이콘 · 제목 · 값)</b>로만 구성했다. 구분은 여백과 얇은 선, 강조는 남색 글자 하나. 바로가기는 한 줄 칩, 게시판은 글자 탭.</div>
+<div class="row">
+
+<div>
+<div class="cap">A 홈 첫 화면<span>지금 필요한 것 세 줄 → 다가오는 일정 → 바로가기 한 줄</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="tb"></span></div>
+<div class="h">오늘</div>
+<div class="li"><div class="ic" data-i="cal"></div><div class="m"><b>동계 계절학기 개강</b><i>12.22 ~ 1.14</i></div><span class="v">오늘</span></div>
+<div class="li"><div class="ic" data-i="food"></div><div class="m"><b>학생식당 점심</b><i>메뉴 예시 · 6,000원</i></div><span class="v g">11:00~</span></div>
+<div class="li"><div class="ic" data-i="book"></div><div class="m"><b>열람실</b><i>T동 · R동</i></div><span class="v">818석 여유</span></div>
+<div class="h">다가오는 일정<a>전체</a></div>
+<div class="li"><div class="d"><b>25</b><i>금</i></div><div class="m"><b>성탄절</b></div><span class="v g">D-3</span></div>
+<div class="li"><div class="d"><b>29</b><i>화</i></div><div class="m"><b>홍보캐릭터 공모전 마감</b><i>18:00</i></div><span class="v">D-7</span></div>
+<div class="li"><div class="d"><b>4</b><i>월</i></div><div class="m"><b>강의평가·성적 입력 마감</b></div><span class="v g">D-13</span></div>
+<div class="h">바로가기</div>
+<div class="chips" id="ch"></div>
+<div class="fade"></div>
+<div class="nav" id="nv1"></div>
+</div></div>
+
+<div>
+<div class="cap">B 이어서 — 이야기<span>게시판은 글자 탭. 커뮤니티 글이 바로 이어진다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="h" style="padding-top:12px">이야기</div>
+<div class="tabs2"><span class="on">전체</span><span>캠퍼스</span><span>정보</span><span>자유</span><span>질문</span><span>장터</span><span>모집</span></div>
+<div class="pt"><small>질문</small><b>계절학기 수강신청 철회 어떻게 하나요</b><i>댓글 8 · 공감 12 · 14분 전</i></div>
+<div class="pt"><small>정보</small><b>동계 계절학기 개설 과목 정리</b><i>댓글 14 · 공감 31 · 2시간 전</i></div>
+<div class="pt"><small>장터</small><b>전공 서적 나눔 (건축)</b><i>댓글 3 · 공감 5 · 3시간 전</i></div>
+<div class="pt"><small>분실물</small><b>T동 3층에서 검은 필통 주웠어요</b><i>댓글 2 · 공감 1 · 5시간 전</i></div>
+<div class="pt"><small>자유</small><b>방학 중 도서관 늦게까지 여는 날 있나요</b><i>댓글 6 · 공감 4 · 어제</i></div>
+<div class="fab" id="fb"></div>
+<div class="nav" id="nv2"></div>
+</div></div>
+
+<div>
+<div class="cap">C 열람실 — 목록 한 줄에서 들어간 화면<span>방마다 얇은 막대 하나. 방을 누르면 좌석 번호 지도(19b)가 열린다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top" style="font-size:20px">‹ 열람실</div>
+<div class="big"><b>818</b><span>석 여유 · 전체 842</span></div>
+<div class="h" style="padding-top:18px">제4공학관 (T동)</div>
+<div class="li"><div class="m"><b>3층 제1열람실</b><div class="bar"><div style="width:3.6%"></div></div></div><span class="v">162석</span></div>
+<div class="li"><div class="m"><b>4층 제2열람실</b><div class="bar"><div style="width:0"></div></div></div><span class="v">234석</span></div>
+<div class="li"><div class="m"><b>3층 노트북열람실 1</b><div class="bar"><div style="width:9.4%"></div></div></div><span class="v">163석</span></div>
+<div class="li"><div class="m"><b>4층 노트북열람실 2</b><div class="bar"><div style="width:.6%"></div></div></div><span class="v">179석</span></div>
+<div class="h">홍문관 (R동)</div>
+<div class="li"><div class="m"><b>8층 노트북열람실</b><div class="bar"><div style="width:0"></div></div></div><span class="v">80석</span></div>
+<div class="src">06:00 ~ 23:00 · 학교 도서관 현황 기준 · 30초마다 갱신</div>
+<div class="nav" id="nv3"></div>
+</div></div>
+
+</div>
+<div class="note"><b>실제 값</b>: 학사일정·공모전 날짜, 열람실 숫자, 게시판 이름. <b>예시</b>: 학식 메뉴, 게시글. 박스·색 면 없이 목록과 선만 사용, 색은 메인 남색 하나.</div>
+</div>
+<script>
+const P=(d,c='#05014a',w=22,sw=1.9)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2.5 5-2.5 8H16v10"/>',book:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+ srch:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>',pen:'<path d="M14 5l5 5L9 20H4v-5z"/>',
+ home:'<path d="M3 11l9-7 9 7v9H3z"/>',map:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ask:'<path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-8l-4 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ chk:'<path d="M7.5 12.5l3 3 6-6.5"/><rect x="3" y="3" width="18" height="18" rx="4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',award:'<circle cx="12" cy="9" r="5"/><path d="M9 13l-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>'};
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=P(I[e.dataset.i],'#05014a',24));
+document.getElementById('tb').innerHTML=P(I.srch,'#05014a',24)+P(I.bell,'#05014a',24);
+const ch=[['food','학식'],['book','열람실'],['cal','학사일정'],['award','장학·공모'],['chk','수강신청'],['clock','시간표'],['list','공지']];
+document.getElementById('ch').innerHTML=ch.map(c=>`<span>${P(I[c[0]],'#05014a',17)}${c[1]}</span>`).join('');
+const nav=(on)=>[['map','지도'],['home','홈'],['ask','물어보기'],['set','설정']].map(x=>`<div class="${x[1]==on?'on':''}">${P(I[x[0]],x[1]==on?'#05014a':'#9aa0b4',23)}${x[1]}</div>`).join('');
+['nv1','nv2','nv3'].forEach(i=>document.getElementById(i).innerHTML=nav('홈'));
+document.getElementById('fb').innerHTML=P(I.pen,'#fff',22);
+</script>
+</body></html>

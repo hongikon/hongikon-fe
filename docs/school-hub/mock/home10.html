@@ -1,0 +1,117 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:2px 22px 4px}.top b{display:block;font-size:26px;letter-spacing:-.02em}.top i{display:block;font-style:normal;font-size:13px;color:#8a8fa0;font-weight:600;margin-top:2px}.top .r{display:flex;gap:16px;padding-top:6px}
+.h{padding:16px 22px 4px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}.h a{font-size:13px;color:#8a8fa0;font-weight:600}
+.cl{display:flex;align-items:center;gap:14px;padding:9px 22px}
+.cl .t{flex:none;width:48px;font-size:13px;font-weight:700;color:#05014a;line-height:1.35}.cl .t i{display:block;font-style:normal;color:#8a8fa0;font-weight:600;font-size:11.5px}
+.cl .m{flex:1}.cl .m b{display:block;font-size:15px;font-weight:600}.cl .m i{font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500}
+.cl .v{flex:none;font-size:13px;font-weight:700;color:#05014a}
+.cl.done .t,.cl.done .m b,.cl.done .v{color:#b3b7c6}.cl.done .t i{color:#c4c7d4}
+.cl.next{border-left:3px solid #05014a;padding-left:19px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 14px 0}
+.tl{text-align:center;padding:5px 0}.tl .ic2{position:relative;width:48px;height:48px;border-radius:16px;border:1.5px solid #e3e5ee;margin:0 auto 5px;display:grid;place-items:center}
+.tl b{display:block;font-size:12.5px;font-weight:600}
+.bg{position:absolute;right:-6px;top:-6px;min-width:19px;height:19px;border-radius:10px;background:#05014a;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+.hot{margin:10px 22px 0;border:1.5px solid #05014a;border-radius:14px;padding:10px 13px;font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}.hot small{font-size:11.5px;color:#05014a;font-weight:700}
+.tabs2{display:flex;gap:18px;padding:12px 22px 0;border-bottom:1px solid #eef0f6;overflow:hidden}.tabs2 span{flex:none;font-size:14px;font-weight:600;color:#9aa0b4;padding-bottom:9px}.tabs2 .on{color:#05014a;font-weight:700;border-bottom:2.5px solid #05014a}
+.pt{padding:11px 22px;border-bottom:1px solid #f2f4f8}.pt small{font-size:12px;color:#05014a;font-weight:700}.pt b{display:block;font-size:14.5px;font-weight:600;margin:2px 0 2px;line-height:1.4}.pt i{font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500}.pt em{font-style:normal;float:right;font-size:12px;font-weight:700;color:#05014a}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #eef0f6;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;font-weight:700;color:#9aa0b4;z-index:3}.nav div{text-align:center}.nav .on{color:#05014a}.nav svg{display:block;margin:0 auto 3px}
+.fab{position:absolute;right:20px;bottom:100px;width:54px;height:54px;border-radius:50%;background:#05014a;display:grid;place-items:center;box-shadow:0 6px 16px rgba(9,6,66,.28);z-index:4}
+.wk{position:relative;margin:6px 14px 0 38px;height:486px;border-left:1px solid #eef0f6}
+.dh{display:grid;grid-template-columns:repeat(5,1fr);margin:6px 14px 0 38px;font-size:13px;font-weight:700;color:#8a8fa0;text-align:center}.dh span{padding-bottom:8px}.dh .on{color:#05014a}.dh .on:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:#05014a;margin:3px auto 0}
+.hl{position:absolute;left:-38px;right:0;border-top:1px solid #f2f4f8;font-size:10.5px;color:#9aa0b4;font-weight:600}.hl span{position:absolute;left:4px;top:-7px;background:#fff;padding-right:3px}
+.vl{position:absolute;top:0;bottom:0;border-left:1px solid #f6f7fb}
+.blk{position:absolute;border-radius:9px;padding:5px 6px;font-size:11.5px;font-weight:700;line-height:1.3;overflow:hidden;border:1.5px solid #05014a;color:#05014a;background:#fff}.blk i{display:block;font-style:normal;font-size:10px;font-weight:600;opacity:.75}
+.blk.nx{background:#05014a;color:#fff}
+.dim{position:absolute;inset:0;background:rgba(13,15,28,.35);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 0 20px;z-index:6;box-shadow:0 -8px 30px rgba(9,6,66,.18)}
+.grab{width:42px;height:5px;border-radius:3px;background:#d8dae4;margin:0 auto 10px}
+.sh{padding:0 22px 6px}.sh b{font-size:22px;letter-spacing:-.02em}.sh i{display:block;font-style:normal;font-size:13px;color:#8a8fa0;font-weight:600;margin-top:2px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-top:1px solid #f2f4f8}.kv small{display:block;font-size:11.5px;color:#8a8fa0;font-weight:700}.kv b{font-size:15px;font-weight:600}.kv a{font-size:13px;font-weight:700;color:#05014a;flex:none;margin-left:10px}
+.nt{padding:10px 22px;border-top:1px solid #f2f4f8;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}.nt i{font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500;flex:none}
+</style></head><body>
+<div class="board">
+<h1>홈 + 수업 정보 (12-22, 11차)</h1>
+<div class="s">고르신 톤(학교·이야기 두 묶음, 숫자 뱃지, 뜨는 글 줄) 그대로 두고, <b>오늘 수업</b>을 홈 맨 위에 얹었다. 수업을 더 보려면 시간표로 들어가고, 과목을 누르면 상세가 열린다.</div>
+<div class="row">
+
+<div>
+<div class="cap">A 홈<span>오늘 수업 → 학교 → 이야기 → 뜨는 글</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top"><div><b>홈</b><i>12월 22일 화요일 · 마감 앞둔 3건</i></div><span class="r" id="tb"></span></div>
+<div class="h">오늘 수업<a>시간표 ›</a></div>
+<div class="cl done"><div class="t">09:00<i>~10:15</i></div><div class="m"><b>회계원리</b><i>6호관 305</i></div><span class="v"></span></div>
+<div class="cl next"><div class="t">14:00<i>~15:15</i></div><div class="m"><b>경영통계</b><i>3호관 201</i></div><span class="v">1시간 20분 후</span></div>
+<div class="cl"><div class="t">16:00<i>~17:15</i></div><div class="m"><b>마케팅</b><i>2호관 108</i></div><span class="v"></span></div>
+<div class="h" style="padding-top:12px">학교<a>전체 ›</a></div>
+<div class="grid" id="g1"></div>
+<div class="h" style="padding-top:8px">이야기<a>게시판 전체 ›</a></div>
+<div class="grid" id="g2"></div>
+<div class="hot"><small>지금 뜨는 글</small>수강신청 철회 정리</div>
+<div class="tabs2"><span class="on">전체</span><span>공지</span><span>인기</span><span>질문</span><span>모집</span></div>
+<div class="pt"><em>D-17</em><small>공지 · 장학</small><b>2027학년도 1학기 교내장학금 신청</b></div>
+<div class="fab" id="fb"></div>
+<div class="nav" id="nv1"></div>
+</div></div>
+
+<div>
+<div class="cap">B 시간표<span>한 주를 한눈에. 오늘 다음 수업은 진하게</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top"><div><b>시간표</b><i>2026학년도 겨울 · 9학점</i></div><span class="r" id="tb2"></span></div>
+<div class="dh"><span>월</span><span class="on">화</span><span>수</span><span>목</span><span>금</span></div>
+<div class="wk" id="wk"></div>
+<div class="nav" id="nv2"></div>
+</div></div>
+
+<div>
+<div class="cap">C 수업 상세<span>시간·강의실·시험·관련 공지를 한 곳에</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top"><div><b>시간표</b></div></div>
+<div class="dh"><span>월</span><span class="on">화</span><span>수</span><span>목</span><span>금</span></div>
+<div class="wk" id="wk3" style="opacity:.5"></div>
+<div class="dim"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="sh"><b>경영통계</b><i>경영학과 · 3학점</i></div>
+<div class="kv"><div><small>시간</small><b>화·목 14:00 ~ 15:15</b></div><a>수정</a></div>
+<div class="kv"><div><small>강의실</small><b>3호관 201</b></div><a>지도에서 보기</a></div>
+<div class="kv"><div><small>기말고사</small><b>1.14 (목) 14:00</b></div><a>일정에 담김</a></div>
+<div class="kv" style="border-top:1px solid #05014a"><div><small>변경 제안</small><b>기말고사 날짜가 1.15로 바뀐 것 같아요</b></div><a>확인 ›</a></div>
+<div class="h" style="padding-top:12px">관련 공지</div>
+<div class="nt"><span>경영학과 · 기말고사 시간표 안내</span><i>12.20</i></div>
+<div class="nt"><span>경영학과 · 계절학기 개설 안내</span><i>12.18</i></div>
+</div></div></div>
+
+</div>
+<div class="note"><b>예시</b>: 과목·시간·강의실·시험 일정·변경 제안·관련 공지 전부. 시간표는 직접 입력(건물 선택 → 지도 연결)으로 시작한다고 가정. 학교·이야기 이름과 12.22 날짜는 실제.</div>
+</div>
+<script>
+const P=(d,c='#05014a',w=22,sw=1.9)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2.5 5-2.5 8H16v10"/>',book:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',award:'<circle cx="12" cy="9" r="5"/><path d="M9 13l-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/>',
+ srch:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>',pen:'<path d="M14 5l5 5L9 20H4v-5z"/>',plus:'<path d="M12 6v12M6 12h12"/>',
+ home:'<path d="M3 11l9-7 9 7v9H3z"/>',map:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ask:'<path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-8l-4 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',q:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>',shop:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',grid:'<rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/>'};
+const tile=(ic,n,b)=>`<div class="tl"><div class="ic2">${P(I[ic],'#05014a',23)}${b?`<span class="bg">${b}</span>`:''}</div><b>${n}</b></div>`;
+document.getElementById('g1').innerHTML=[['food','학식'],['cal','학사일정'],['award','공모·장학',3],['book','열람실']].map(x=>tile(...x)).join('');
+document.getElementById('g2').innerHTML=[['info','정보'],['q','질문',12],['shop','장터'],['grid','게시판']].map(x=>tile(...x)).join('');
+const bar=P(I.srch,'#05014a',24)+P(I.bell,'#05014a',24);
+document.getElementById('tb').innerHTML=bar;document.getElementById('tb2').innerHTML=P(I.plus,'#05014a',26);
+document.getElementById('fb').innerHTML=P(I.pen,'#fff',22);
+const nav=(on)=>[['map','지도'],['home','홈'],['ask','물어보기'],['set','설정']].map(x=>`<div class="${x[1]==on?'on':''}">${P(I[x[0]],x[1]==on?'#05014a':'#9aa0b4',23)}${x[1]}</div>`).join('');
+['nv1','nv2'].forEach(i=>document.getElementById(i).innerHTML=nav('홈'));
+const H0=9,HH=54,cls=[[0,10.5,11.75,'영어','4호관 210'],[0,13,14.25,'통계실습','5호관 402'],[1,9,10.25,'회계원리','6호관 305'],[1,14,15.25,'경영통계','3호관 201',1],[1,16,17.25,'마케팅','2호관 108'],[2,10.5,11.75,'영어','4호관 210'],[2,13,14.25,'통계실습','5호관 402'],[3,9,10.25,'회계원리','6호관 305'],[3,14,15.25,'경영통계','3호관 201'],[3,16,17.25,'마케팅','2호관 108'],[4,13,15,'교양 글쓰기','1호관 108']];
+function week(id){let h='';for(let k=0;k<=9;k++){h+=`<div class="hl" style="top:${k*HH}px"><span>${H0+k}</span></div>`}for(let d=1;d<5;d++)h+=`<div class="vl" style="left:${d*20}%"></div>`;
+ cls.forEach(c=>{h+=`<div class="blk ${c[5]?'nx':''}" style="left:calc(${c[0]*20}% + 2px);width:calc(20% - 4px);top:${(c[1]-H0)*HH}px;height:${(c[2]-c[1])*HH-3}px">${c[3]}<i>${c[4]}</i></div>`});document.getElementById(id).innerHTML=h}
+week('wk');week('wk3');
+</script>
+</body></html>

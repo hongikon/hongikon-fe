@@ -1,0 +1,97 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.bk{padding:2px 20px 8px;font-size:15px;font-weight:700;color:#05014a;display:flex;justify-content:space-between}.bk em{font-style:normal;color:#8a8fa0;font-size:12px;font-weight:600}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4}.tabs .on{color:#05014a}
+.gh{padding:14px 20px 4px;font-size:13px;font-weight:700;color:#05014a}.gh span{color:#8a8fa0;font-weight:600;margin-left:6px;font-size:12px}
+.rc{margin:8px 20px 0;border:1.5px solid #e6e9f2;border-radius:16px;padding:12px 14px}
+.rc .h{display:flex;justify-content:space-between;align-items:baseline}.rc .h b{font-size:15px}.rc .h i{font-style:normal;font-size:12px;color:#05014a;font-weight:700}
+.rc .m{font-size:11.5px;color:#7a7f92;font-weight:600;margin:2px 0 8px}
+.pb{height:8px;border-radius:4px;background:#eef0fa;overflow:hidden}.pb div{height:100%;background:#05014a;border-radius:4px}
+.sm{display:flex;flex-wrap:wrap;gap:2px;margin-top:9px}.sm u{width:6px;height:6px;border-radius:1.5px;background:#cfd8f4}.sm u.x{background:#05014a}
+.wnb{margin:10px 20px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:10px 13px;font-size:12px;color:#26293d;font-weight:600;line-height:1.55}
+.src{font-size:11px;color:#8a8fa0;font-weight:500;padding:10px 20px;line-height:1.55}
+.stat{display:flex;gap:8px;margin:6px 20px 0}.stat div{flex:1;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:10px 12px}.stat small{display:block;font-size:11px;color:#667;font-weight:700}.stat b{font-size:22px;color:#05014a}
+.leg{display:flex;gap:14px;padding:10px 20px 4px;font-size:11.5px;font-weight:600;color:#555a6e}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.map{margin:6px 14px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:16px;padding:12px 8px 10px}
+.blk{display:flex;gap:4px;justify-content:center;margin-bottom:4px}.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+.sg{width:17px;height:19px;border-radius:3.5px;background:#cfd8f4;font-size:8px;font-weight:700;color:#4a5a99;display:grid;place-items:center;letter-spacing:-.3px}
+.sg.x{background:#05014a;color:#fff}
+.zone{text-align:center;font-size:10.5px;font-weight:700;color:#9aa0b4;margin:6px 0 4px}
+.fl{display:flex;gap:6px;margin:8px 20px 0}.fl span{flex:1;text-align:center;font-size:12px;font-weight:700;border-radius:11px;padding:8px 0;background:#fff;border:1.5px solid #e3e5ee;color:#555a6e}.fl .on{background:#05014a;color:#fff}
+.flow{padding:6px 18px 0}.st{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.stn{flex:none;width:26px;height:26px;border-radius:50%;background:#05014a;color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.stb{flex:1;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:9px 12px}.stb b{display:block;font-size:13px}.stb p{font-size:11.5px;color:#555a6e;font-weight:500;line-height:1.5;margin-top:2px}.stb code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#fff;border-radius:5px;padding:1px 5px;color:#05014a}
+.ar{margin-left:12px;color:#9aa0b4;font-size:13px;height:12px;line-height:12px;margin-bottom:2px}
+</style></head><body>
+<div class="board">
+<h1>도서관 열람실 — 좌석 한 칸씩 다시 그리기 (12-21, 7차)</h1>
+<div class="s">학교 현황 페이지는 <b>좌석 번호가 실제 배치 순서대로</b> 들어 있고, 사용 중인 좌석만 다른 색 클래스(<b>Style10</b>)가 붙어 있다. 이 번호를 읽어 우리 디자인으로 칠하면 된다. 아래 3층 제1열람실은 <b>실제로 받아 온 값</b>(사용 6석: 1·4·6·83·98·124번).</div>
+<div class="row">
+
+<div>
+<div class="cap">① 열람실 목록 — 한눈에 여유 있는 곳<span>방마다 사용률 막대와 작은 좌석 점. 어디가 비었는지 눌러 보기 전에 보인다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ 도서관 열람실</span><em>30초마다 갱신</em></div>
+<div class="stat"><div><small>지금 빈 좌석</small><b>818</b></div><div><small>전체 사용률</small><b>2.9%</b></div></div>
+<div class="gh">제4공학관 (T동) <span>24시간 개방 층 있음</span></div>
+<div class="rc"><div class="h"><b>3층 제1열람실</b><i>162석 여유</i></div><div class="m">전체 168 · 사용 6 · 3.6%</div><div class="pb"><div style="width:3.6%"></div></div><div class="sm" id="sm1"></div></div>
+<div class="rc"><div class="h"><b>4층 제2열람실</b><i>234석 여유</i></div><div class="m">전체 234 · 사용 0 · 0%</div><div class="pb"><div style="width:0%"></div></div></div>
+<div class="rc"><div class="h"><b>3층 노트북열람실 1</b><i>163석 여유</i></div><div class="m">전체 180 · 사용 17 · 9.4%</div><div class="pb"><div style="width:9.4%"></div></div></div>
+<div class="rc"><div class="h"><b>4층 노트북열람실 2</b><i>179석 여유</i></div><div class="m">전체 180 · 사용 1 · 0.6%</div><div class="pb"><div style="width:.6%"></div></div></div>
+<div class="gh">홍문관 (R동)</div>
+<div class="rc"><div class="h"><b>8층 노트북열람실</b><i>80석 여유</i></div><div class="m">전체 80 · 사용 0 · 0%</div><div class="pb"><div style="width:0%"></div></div></div>
+<div class="src">숫자는 학교 도서관 현황 페이지 값(12-21 확인, 방학 중). 중앙도서관(H동)·학생회관은 아래 ③에서 확인할 것이 남아 있어요.</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">② 좌석 지도 — 번호 그대로 칠하기<span>학교 페이지의 좌석 배치(2칸씩 짝, 좌우 두 구역)를 그대로 따르고, 사용 중인 번호만 진하게 칠한다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ T동 3층 제1열람실</span><em>방금 전</em></div>
+<div class="stat"><div><small>빈 좌석</small><b>162</b></div><div><small>사용 중</small><b>6</b></div></div>
+<div class="leg"><span><i style="background:#cfd8f4"></i>빈 좌석</span><span><i style="background:#05014a"></i>사용 중</span></div>
+<div class="map" id="map"></div>
+<div class="src">좌석은 입구의 좌석배정기에서 발급받아 앉아요. 앱에서는 예약할 수 없고, 어디가 비었는지만 보여 줘요.</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">③ 만들려면 — 서버가 대신 읽어서 가공<span>앱이 학교 서버를 직접 부르지 않고, 우리 서버가 한 번 읽어 모두에게 나눠 준다</span></div>
+<div class="ph" style="background:#fff">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>필요한 것</span></div>
+<div class="flow">
+<div class="st"><div class="stn">1</div><div class="stb"><b>좌석 배치표 만들기 (한 번)</b><p>방별 좌석 번호의 줄·칸 위치를 저장. 학교 페이지 표 모양에서 뽑고, 현장 도면과 맞는지 확인</p></div></div>
+<div class="ar">↓</div>
+<div class="st"><div class="stn">2</div><div class="stb"><b>서버가 30~60초마다 읽기</b><p>방마다 <code>Style10</code> 칸의 번호를 모아 사용 좌석 목록으로 변환. 전체·사용·잔여 합계와 맞는지 검산</p></div></div>
+<div class="ar">↓</div>
+<div class="st"><div class="stn">3</div><div class="stb"><b>우리 API로 제공</b><p>방 목록과 '사용 번호 배열'만 내려 줌. 학교 서버 부하는 앱 사용자 수와 무관</p></div></div>
+<div class="ar">↓</div>
+<div class="st"><div class="stn">4</div><div class="stb"><b>앱이 배치표 위에 칠하기</b><p>번호가 사용 목록에 있으면 진하게. 방학·점검 때는 마지막 값과 시각 표시</p></div></div>
+</div>
+<div class="gh" style="padding-top:10px">아직 확인 못 한 것</div>
+<div class="wnb" style="margin-top:4px;font-size:11.5px">· 학관(G동) 서버(203.249.67.222)는 오늘 연결이 안 됐어요. 학교 안내상 G동 열람실은 지금 이용 불가예요.<br>· 중앙도서관(H동) 방들도 이 시스템에 있는지 방 번호별로 열어 봐야 해요.<br>· 학교 서버는 http(암호화 없음)이고 사설 안내용 페이지예요. 정식 API가 아니라 학교 동의 없이 상시 수집하면 안 돼요 → 도서관에 요청 필요.<br>· 좌석 번호는 개인정보가 아니에요(누가 앉았는지 없음).</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+</div>
+<div class="note"><b>실제 값</b>: T동 4개 열람실·R동 노트북열람실의 전체·사용·잔여, 3층 제1열람실의 좌석 배치와 사용 번호 6개(1·4·6·83·98·124) — 학교 현황 페이지(12-21 확인). <b>예시</b>: 화면 문구. 방학 중이라 사용률이 낮아요. 이모지 없이 앱 아이콘 스타일.</div>
+</div>
+<script>
+const used=new Set([1,4,6,83,98,124]);
+function blk(base,pairs){let h='<div class="blk">';for(let k=0;k<pairs;k++){h+='<div class="pair">';for(let r=0;r<6;r++){const a=base+12*k+(6-r),b=base+12*k+7+r;h+=`<div class="sg ${used.has(a)?'x':''}" title="${a}">${a}</div><div class="sg ${used.has(b)?'x':''}" title="${b}">${b}</div>`}h+='</div>'}return h+'</div>'}
+// 한 쌍(2열)의 6행을 위에서 아래로 그리려면 행 단위 grid 가 필요 -> pair 안에서 행 순서대로 채움
+document.getElementById('map').innerHTML='<div class="zone">입구 쪽 구역 (1~96번)</div>'+blk(0,8)+'<div class="zone">안쪽 구역 (97~168번)</div>'+blk(96,6);
+document.getElementById('sm1').innerHTML=Array.from({length:168},(_,i)=>`<u class="${used.has(i+1)?'x':''}"></u>`).join('');
+</script>
+</body></html>

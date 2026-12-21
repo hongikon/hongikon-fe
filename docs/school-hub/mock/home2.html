@@ -1,0 +1,129 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.cap .rec{display:inline-block;background:#05014a;color:#fff;font-size:11px;border-radius:6px;padding:2px 7px;margin:0 0 0 6px;vertical-align:2px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 4px;font-size:24px;font-weight:700}.top .r{display:flex;gap:14px;align-items:center}
+.sub{padding:0 20px 6px;font-size:13px;color:#8a8fa0;font-weight:600}
+.gl{display:flex;justify-content:space-between;padding:8px 20px 0;font-size:12.5px;font-weight:700;color:#05014a}.gl a{color:#8a8fa0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;padding:6px 14px 4px}.tiles.g8{gap:12px 4px}
+.tl{text-align:center}.tl .ic{width:52px;height:52px;margin:0 auto 5px;border-radius:17px;background:#fff;border:1.5px solid #e3e5ee;display:grid;place-items:center;position:relative}
+.tl.c .ic{background:#fff;border:1.5px solid #05014a}
+.tl b{font-size:12px;font-weight:700;color:#26293d}.tl .bd{position:absolute;top:-5px;right:-6px;background:#05014a;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 6px}
+.seg2{display:flex;margin:6px 20px 8px;background:#fff;border:1.5px solid #e3e5ee;border-radius:13px;padding:3px}.seg2 b{flex:1;text-align:center;font-size:14px;padding:8px 0;border-radius:10px;color:#8a8fa0;font-weight:700}.seg2 .on{background:#fff;color:#05014a;box-shadow:0 1px 4px rgba(9,6,66,.12)}
+.tk{margin:8px 20px 2px;background:#05014a;border-radius:14px;padding:10px 14px;color:#fff;display:flex;gap:10px;align-items:center}.tk em{font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);border-radius:6px;padding:2px 7px;flex:none}.tk b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:7px;padding:8px 20px 6px;overflow:hidden}.chip{flex:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:15px;border:1.5px solid #e2e4ee;color:#555a6e}.chip.on{background:#05014a;border-color:#05014a;color:#fff}
+.feed{border-top:8px solid #f4f5f9}
+.it{padding:12px 20px;border-bottom:1px solid #f2f4f8}.it .tg{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}
+.it .ln{font-size:11.5px;color:#7a7f92;font-weight:600;margin-bottom:5px;display:flex;align-items:center}
+.it b{display:block;font-size:15px;line-height:1.4}.it p{font-size:12.5px;color:#4a4f63;font-weight:500;margin-top:3px;line-height:1.5}
+.it .ft{display:flex;gap:12px;font-size:11.5px;color:#7a7f92;font-weight:600;margin-top:6px;align-items:center}.it .ft em{font-style:normal;color:#05014a}
+.dd{font-size:11.5px;font-weight:700;background:#05014a;color:#fff;border-radius:7px;padding:2px 7px;margin-left:auto}
+.dl{display:flex;align-items:center;gap:11px;padding:9px 20px;border-bottom:1px solid #f2f4f8}.dn{flex:none;width:46px;text-align:center;border-radius:9px;padding:5px 0;font-size:12.5px;font-weight:700;background:#fff;border:1.5px solid #e3e5ee;color:#05014a}.dn.hot{background:#05014a;color:#fff}
+.dl .t b{display:block;font-size:14px}.dl .t i{font-style:normal;font-size:11.5px;color:#7a7f92;font-weight:500}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 4px;font-size:13px;font-weight:700;color:#8a8fa0}.sec a{font-size:12.5px;color:#05014a}
+.ch{display:flex;gap:14px;padding:4px 20px 6px}.cc{width:60px;text-align:center}.cc .av{width:50px;height:50px;margin:0 auto 4px;border-radius:16px;background:#05014a;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}.cc .av.o{background:#fff;border:1.5px solid #05014a;color:#05014a}.cc b{font-size:11px}
+.fab{position:absolute;right:20px;bottom:104px;height:48px;padding:0 20px;border-radius:24px;background:#05014a;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;box-shadow:0 8px 20px rgba(5,1,74,.25)}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4}.tabs .on{color:#05014a}
+.fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(255,255,255,0),#fff 72%)}
+.vote{margin:8px 20px 0;border:1.5px solid #05014a;border-radius:16px;padding:10px 14px}.vote .k{font-size:11.5px;color:#05014a;font-weight:700}.vote b{display:block;font-size:14.5px;margin:3px 0 2px}.vote i{font-style:normal;font-size:12px;color:#666b7d;font-weight:500}
+</style></head><body>
+<div class="board">
+<h1>홈 시안 3차 — 커뮤니티를 홈에 동등하게 (12-21)</h1>
+<div class="s">타일 아이콘은 그대로 두고, <b>학교 정보 타일과 커뮤니티 타일을 같은 무게로</b> 올리는 두 가지 방법.<br>지난 시안에서 '익명' 게시판은 실제로 없어서(익명은 글마다 켜는 옵션) 앱의 실제 게시판 이름으로 바로잡았다.</div>
+<div class="row">
+
+<div>
+<div class="cap">A. 한 화면에 두 묶음 — 학교 / 커뮤니티<span class="rec">추천</span><span>타일을 두 줄로 나눠 소제목을 붙인다. 전환 없이 한 번에 보이고, 아래 피드는 지금처럼 섞인다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="hA"></span></div>
+<div class="sub">12월 21일 월요일 · 마감 임박 3건</div>
+<div class="gl"><span>학교</span><a>전체 ›</a></div>
+<div class="tiles" id="tA1"></div>
+<div class="gl"><span>커뮤니티</span><a>게시판 전체 ›</a></div>
+<div class="tiles" id="tA2"></div>
+<div class="tk"><em>지금 뜨는 글</em><b>수강신청 꿀팁 정리 (근거 있음)</b></div>
+<div class="chips"><span class="chip on">전체</span><span class="chip">공지</span><span class="chip">인기</span><span class="chip">질문</span><span class="chip">모집</span><span class="chip">제보</span></div>
+<div class="feed">
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">공지 · 장학</span>대학공지<span class="dd">D-17</span></div><b>2027학년도 1학기 교내장학금 신청</b><div class="ft"><span>댓글 8</span><em>알림 켜기</em></div></div>
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">질문</span>익명 · 12분 전</div><b>계절학기 들은 과목 복수전공 인정돼요?</b><div class="ft"><span>공감 6</span><span>댓글 14</span></div></div>
+</div>
+<div class="fade"></div>
+<div class="fab">글쓰기</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">B-1. 위쪽 전환 — '학교' 보기<span>제목 아래 '학교 | 커뮤니티' 스위치. 학교 보기는 정보 위주로 마감 목록과 공지가 길게 나온다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="hB"></span></div>
+<div class="seg2"><b class="on">학교</b><b>커뮤니티</b></div>
+<div class="tiles" id="tB1"></div>
+<div class="sec"><span>곧 마감</span><a>전체</a></div>
+<div class="dl"><div class="dn hot">D-8</div><div class="t"><b>종로구의회 홍보캐릭터 공모전</b><i>행사·공모전 · ~12.29</i></div></div>
+<div class="dl"><div class="dn">D-14</div><div class="t"><b>2학기 강의평가</b><i>학사 · ~1.4</i></div></div>
+<div class="dl"><div class="dn">D-17</div><div class="t"><b>2027학년도 1학기 교내장학금 신청</b><i>장학 · ~1.7</i></div></div>
+<div class="sec"><span>새 공지</span><a>전체</a></div>
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">공지 · 장학</span>대학공지</div><b>2027학년도 1학기 교내장학금 신청</b><div class="ft"><span>댓글 8</span></div></div>
+<div class="fade"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">B-2. 위쪽 전환 — '커뮤니티' 보기<span>스위치를 누르면 게시판 8개 타일, 뜨는 글, 투표, 기관 채널, 글 피드가 나온다. 커뮤니티가 한 화면을 다 쓴다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="hC"></span></div>
+<div class="seg2"><b>학교</b><b class="on">커뮤니티</b></div>
+<div class="tiles g8" id="tC"></div>
+<div class="tk"><em>지금 뜨는 글</em><b>수강신청 꿀팁 정리 (근거 있음)</b></div>
+<div class="vote"><div class="k">진행 중 투표 · 총학생회 · 재학생 인증 1인 1표</div><b>기말고사 기간 열람실 24시간 개방 수요조사</b><i>1,204명 참여 · 12월 3일 마감</i></div>
+<div class="sec"><span>기관 채널</span><a>전체</a></div>
+<div class="ch"><div class="cc"><div class="av">총학</div><b>총학생회</b></div><div class="cc"><div class="av">미대</div><b>미술대학</b></div><div class="cc"><div class="av">공대</div><b>공과대학</b></div><div class="cc"><div class="av o">+</div><b>채널 신청</b></div></div>
+<div class="feed">
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">질문</span>익명 · 12분 전</div><b>계절학기 들은 과목 복수전공 인정돼요?</b><div class="ft"><span>공감 6</span><span>댓글 14</span></div></div>
+</div>
+<div class="fade"></div>
+<div class="fab">글쓰기</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+</div>
+<div class="note"><b>비교.</b> A는 한 화면에 다 보여서 학교 정보와 커뮤니티가 매일 같이 눈에 들어오지만 위쪽이 빽빽하다. B는 화면이 시원하고 각자 길게 쓸 수 있지만, 한 번 눌러야 하고 사람들이 '학교'만 보고 커뮤니티를 안 열 수 있다. 커뮤니티를 살리는 게 목적이라 <b>A를 추천</b>한다. 이모지 없이 앱 아이콘 스타일. 게시판 이름은 앱의 실제 8개(캠퍼스·정보·자유·질문·장터·모집·분실물·작업). 글 내용·숫자는 예시, 교내장학금 기간은 실제 값.</div>
+</div>
+<script>
+const P=(d)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#05014a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ food:P('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/>'),
+ cal:P('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+ due:P('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9 3h6"/>'),
+ lib:P('<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'),
+ news:P('<path d="M5 4h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2V4zM18 9h2v8a2 2 0 0 1-2 2M8.5 8.5h6M8.5 12h6M8.5 15.5h4"/>'),
+ all:P('<circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/>'),
+ bell:P('<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>'),
+ srch:P('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+ info:P('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+ free:P('<path d="M4 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3 2.5V13a2 2 0 0 1-2-2zM18 9h1a2 2 0 0 1 2 2v6l-2.5-2H14"/>'),
+ q:P('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>'),
+ mkt:P('<path d="M3.5 12.5l8-8.5H19a1 1 0 0 1 1 1v7.5l-8 8.5z"/><circle cx="15.5" cy="8.5" r="1.2"/>'),
+ rec:P('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3.5 3-5 5.5-5s4.7 1.5 5.5 5M16 5.5a3 3 0 0 1 0 6M17.5 14.5c1.7.6 2.8 2 3.2 4.5"/>'),
+ lost:P('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5"/>'),
+ work:P('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.4-1-1.5-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>'),
+ pin:P('<path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+};
+const T=(a,c)=>a.map(t=>`<div class="tl${c?' c':''}"><div class="ic">${I[t[0]]}${t[2]?`<span class="bd">${t[2]}</span>`:''}</div><b>${t[1]}</b></div>`).join('');
+const hd=I.srch+I.bell;['hA','hB','hC'].forEach(i=>document.getElementById(i).innerHTML=hd);
+document.getElementById('tA1').innerHTML=T([['food','학식'],['cal','학사일정'],['due','곧 마감','3'],['lib','열람실']]);
+document.getElementById('tA2').innerHTML=T([['info','정보'],['q','질문','12'],['mkt','장터'],['all','게시판']],true);
+document.getElementById('tB1').innerHTML=T([['food','학식'],['cal','학사일정'],['due','곧 마감','3'],['lib','열람실'],['news','공지'],['q','물어보기'],['pin','지금 캠퍼스'],['all','전체']]);
+document.getElementById('tC').innerHTML=T([['pin','캠퍼스'],['info','정보'],['free','자유'],['q','질문','12'],['mkt','장터'],['rec','모집'],['lost','분실물'],['work','작업']],true);
+</script>
+</body></html>

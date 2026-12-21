@@ -1,0 +1,135 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 6px;font-size:24px;font-weight:700}.top .r{display:flex;gap:14px;align-items:center}
+.bk{padding:2px 20px 8px;font-size:15px;font-weight:700;color:#05014a;display:flex;justify-content:space-between}
+.chips{display:flex;gap:7px;padding:8px 20px 4px;overflow:hidden}.chip{flex:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:15px;border:1.5px solid #e2e4ee;color:#555a6e}.chip.on{background:#05014a;border-color:#05014a;color:#fff}
+.gh{padding:12px 20px 2px;font-size:13px;font-weight:700;color:#05014a}.gh span{color:#8a8fa0;font-weight:600;margin-left:6px}
+.ev{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #f2f4f8}
+.dt{flex:none;width:40px;text-align:center;line-height:1.15}.dt b{display:block;font-size:17px}.dt i{font-style:normal;font-size:11px;color:#8a8fa0;font-weight:700}
+.bar{flex:none;width:4px;align-self:stretch;border-radius:2px;margin:2px 0}
+.ev .t{flex:1;min-width:0}.ev .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev .t i{font-style:normal;font-size:11.5px;color:#7a7f92;font-weight:500}
+.add{flex:none;width:34px;height:34px;border-radius:50%;border:1.7px solid #05014a;display:grid;place-items:center}.add.on{background:#05014a}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4}.tabs .on{color:#05014a}
+.dim{position:absolute;inset:0;background:rgba(13,15,28,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px 28px;box-shadow:0 -8px 30px rgba(9,6,66,.18)}
+.grab{width:42px;height:5px;border-radius:3px;background:#d8dae4;margin:0 auto 14px}
+.sheet h3{font-size:18px;line-height:1.35}.sheet .m{font-size:13px;color:#666b7d;font-weight:600;margin:4px 0 14px}
+.big{background:#05014a;color:#fff;border-radius:16px;padding:15px 16px;text-align:center;font-size:16px;font-weight:700}.big i{display:block;font-style:normal;font-size:12px;font-weight:500;opacity:.8;margin-top:3px}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid #f0f1f6;font-size:14px;font-weight:600}.opt i{font-style:normal;color:#7a7f92;font-weight:600;font-size:13px}
+.tg2{width:42px;height:25px;border-radius:13px;background:#d4d6e0;position:relative}.tg2:after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.pc{margin:8px 20px 0;border:1.5px solid #e6e9f2;border-radius:18px;padding:14px 15px}
+.pc .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.pc .h b{font-size:15.5px}
+.bd{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px}.bd.ok{background:#fff;border:1.5px solid #e3e5ee;color:#05014a}.bd.wn{background:#fff;border:1.5px solid #e3e5ee;color:#26293d}.bd.me{background:#fff;border:1.5px solid #e3e5ee;color:#05014a}
+.df{display:flex;gap:8px;align-items:stretch;margin:10px 0 8px}.df div{flex:1;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:600;line-height:1.5}.df .a{background:#fff;border:1.5px solid #e3e5ee;color:#7a7f92}.df .a s{color:#9aa0b4}.df .b{background:#fff;border:1.5px solid #e3e5ee;color:#05014a}.df small{display:block;font-size:10.5px;font-weight:700;opacity:.75;margin-bottom:2px}
+.df .ar{flex:none;width:18px;padding:0;display:grid;place-items:center;background:none;color:#05014a;font-size:16px}
+.srcl{font-size:11.5px;color:#7a7f92;font-weight:500;line-height:1.5;margin-bottom:10px}
+.bt{display:flex;gap:8px}.bt span{flex:1;text-align:center;font-size:13px;font-weight:700;border-radius:12px;padding:10px 0}.t1{background:#05014a;color:#fff}.t2{background:#fff;color:#05014a;border:1.5px solid #05014a}.t3{background:#fff;border:1.5px solid #e3e5ee;color:#555a6e}
+.src{font-size:11px;color:#8a8fa0;font-weight:500;padding:10px 20px;line-height:1.55}
+.wnb{margin:10px 20px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:10px 13px;font-size:12px;color:#26293d;font-weight:600;line-height:1.55}
+.hero{margin:4px 20px 0;background:#05014a;border-radius:20px;padding:16px 18px;color:#fff}
+.hero .k{font-size:12px;font-weight:700;opacity:.75;display:flex;justify-content:space-between}.hero .k em{font-style:normal;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 8px}
+.hero h2{font-size:34px;margin:8px 0 3px;line-height:1.2}.hero .t{font-size:14px;font-weight:600;opacity:.9;line-height:1.5}
+.hero .pl{display:flex;gap:8px;margin-top:12px}.hero .pl span{font-size:12.5px;font-weight:700;border-radius:11px;padding:8px 13px}.pl .a{background:#fff;color:#05014a}.pl .b{background:rgba(255,255,255,.16);color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px 4px;font-size:13px;font-weight:700;color:#8a8fa0}.sec a{font-size:12.5px;color:#05014a}
+.scn{margin:2px 20px 6px;font-size:11.5px;color:#8a8fa0;font-weight:600}
+.fld{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;border-bottom:1px solid #f2f4f8}.fld small{display:block;font-size:11px;color:#8a8fa0;font-weight:700}.fld b{font-size:15px}.pen{color:#05014a;font-size:12.5px;font-weight:700}
+.sc{margin:8px 20px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:11px 14px;font-size:12.5px;color:#26293d;font-weight:600;line-height:1.55;display:flex;justify-content:space-between;align-items:center}.sc a{color:#05014a;font-weight:700;flex:none;margin-left:10px}
+</style></head><body>
+<div class="board">
+<h1>UX 개선 시안 — 담기·변경 제안·시기별 홈·믿을 수 있는 일정 (12-21, 5차)</h1>
+<div class="s">앞 시안의 '다가오는 일정' 위에서, <b>관심 → 담기 → 알림·캘린더</b>가 한 번에 되고, <b>틀릴 수 있는 정보는 숨기지 않고 고칠 수 있게</b> 하는 네 장면.</div>
+<div class="row">
+
+<div>
+<div class="cap">① 담기 — 버튼 하나, 시트에서 세부<span>줄 오른쪽 + 버튼을 누르면 시트가 열려 한 번에 담긴다. 알림은 기본으로 켜지고 세부는 아래 줄에서 바꾼다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">다가오는 일정<span class="r" id="h1"></span></div>
+<div class="chips"><span class="chip on">전체</span><span class="chip">수업</span><span class="chip">시험</span><span class="chip">마감</span><span class="chip">학사</span></div>
+<div class="gh">다음 주<span>12.29 화</span></div>
+<div class="ev"><div class="dt"><b>29</b><i>화</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>종로구의회 홍보캐릭터 공모전 마감</b><i>행사·공모전 · 18:00</i></div><div class="add"></div></div>
+<div class="gh">1월</div>
+<div class="ev"><div class="dt"><b>4</b><i>월</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>2학기 강의평가·성적 입력 마감</b><i>학사</i></div><div class="add on"></div></div>
+<div class="ev"><div class="dt"><b>7</b><i>목</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>1학기 교내장학금 신청 마감</b><i>장학</i></div><div class="add"></div></div>
+<div class="dim"></div>
+<div class="sheet"><div class="grab"></div>
+<h3>종로구의회 홍보캐릭터 공모전 마감</h3><div class="m">12.29 (화) 18:00 · D-8 · 행사·공모전</div>
+<div class="big">내 일정에 담기<i>앱 캘린더에 추가하고 알림을 켜요</i></div>
+<div class="opt"><span>알림</span><i>하루 전 · 당일 아침 ›</i></div>
+<div class="opt"><span>기기 캘린더에도 추가</span><div class="tg2"></div></div>
+<div class="opt" style="border:0"><span>원문 보기</span><i>›</i></div>
+</div>
+</div></div>
+
+<div>
+<div class="cap">② 변경 제안 — 몰래 바꾸지 않고 이전 → 이후<span>내 시간표에 영향 주는 공지를 찾으면 카드로 제안한다. 반영·무시·직접 수정 중 고른다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ 변경 제안 2</span><span style="color:#8a8fa0">지난 제안</span></div>
+<div class="pc"><div class="h"><b>경영통계 기말고사</b><span class="bd wn">자동 추출 · 확인 필요</span></div>
+<div class="df"><div class="a"><small>지금</small><s>1.13 (수) 14:00<br>3호관 201</s></div><div class="ar">›</div><div class="b"><small>제안</small>1.14 (목) 14:00<br>3호관 201</div></div>
+<div class="srcl">근거 공지: 대학공지 · 2학기 기말고사 일정 변경 안내 (원문 보기 ›)</div>
+<div class="bt"><span class="t1">반영</span><span class="t3">무시</span><span class="t2">직접 수정</span></div></div>
+<div class="pc"><div class="h"><b>수강신청 (3학년)</b><span class="bd ok">운영진 확인됨</span></div>
+<div class="df"><div class="a"><small>지금</small><s>2.23 (화) 09:00</s></div><div class="ar">›</div><div class="b"><small>제안</small>2.23 (화) 10:00</div></div>
+<div class="srcl">근거 공지: 2027학년도 1학기 수강신청 안내 (원문 보기 ›)</div>
+<div class="bt"><span class="t1">반영</span><span class="t3">무시</span><span class="t2">직접 수정</span></div></div>
+<div class="wnb">교수님이 클래스넷에 올리는 과목별 휴강·강의실 변경은 앱이 볼 수 없어요. 그런 변경은 일정에서 직접 고쳐 주세요.</div>
+<div class="src">반영한 뒤에도 일정 상세에서 되돌릴 수 있어요. 직접 고친 일정은 이후 자동 제안이 덮어쓰지 않아요.</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">③ 시기별 홈 — 수강신청 직전<span>맨 위 카드가 시기에 맞게 바뀐다. 평소엔 다음 수업, 수강신청 전엔 내 학년의 수강신청일 카운트다운</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="h3"></span></div>
+<div class="scn">시기별 화면 예시 · 2월 21일 (일)</div>
+<div class="hero"><div class="k"><span>내 수강신청 · 3학년</span><em>D-2</em></div>
+<h2>2.23 (화) 10:00</h2><div class="t">접속 5분 전에 알려 드려요 · 희망 과목은 사전선택에서 담아 둘 수 있어요</div>
+<div class="pl"><span class="a">알림 켜짐</span><span class="b">수강신청 안내</span></div></div>
+<div class="sec"><span>다가오는 일정</span><a>전체</a></div>
+<div class="ev"><div class="dt"><b>22</b><i>월</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>2026학년도 전기 학위수여식</b><i>학사</i></div><div class="add"></div></div>
+<div class="ev"><div class="dt"><b>23</b><i>화</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>수강신청 (예정)</b><i>학사 · 2.23 ~ 2.26</i></div><div class="add on"></div></div>
+<div class="ev"><div class="dt"><b>25</b><i>목</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>1학기 등록·휴학 신청 마감 (예정)</b><i>학사 · 2.19 ~ 2.25</i></div><div class="add"></div></div>
+<div class="src">수강신청 날짜와 시간은 학교 학사일정 기준(예정)이에요. 학년별 시간은 학교 안내를 꼭 확인하세요.</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">④ 일정 상세 — 출처·상태·수정 기록<span>모든 일정에 출처와 확인 상태. 틀리면 바로 고치고, 되돌릴 수 있다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ 일정</span><span style="color:#05014a">삭제</span></div>
+<div style="padding:2px 20px 10px"><span class="bd" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">시험</span><h2 style="font-size:21px;margin:7px 0 6px">경영통계 기말고사</h2>
+<span class="bd me">내가 수정함</span> <span class="bd ok">알림 하루 전</span></div>
+<div class="fld"><div><small>날짜</small><b>1.14 (목)</b></div><span class="pen">수정</span></div>
+<div class="fld"><div><small>시간</small><b>14:00 ~ 15:15</b></div><span class="pen">수정</span></div>
+<div class="fld"><div><small>장소</small><b>3호관 201</b></div><span class="pen">지도</span></div>
+<div class="sc"><span>1.13 → 1.14로 직접 수정했어요. 이후 자동 제안이 덮어쓰지 않아요.</span><a>되돌리기</a></div>
+<div class="gh" style="padding-top:16px">출처</div>
+<div class="fld" style="padding:9px 20px"><div><b style="font-size:13.5px">대학공지 · 2학기 기말고사 일정 변경 안내</b><small>운영진 확인 · 12.20</small></div><span class="pen">원문 ›</span></div>
+<div class="src">시험 일정은 학교 공식 공지를 꼭 다시 확인하세요. 날짜가 틀린 것 같으면 아래에서 알려 주세요.</div>
+<div class="bt" style="padding:0 20px"><span class="t2">잘못된 정보 알리기</span><span class="t1">캘린더에 담김</span></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+</div>
+<div class="note"><b>실제 값</b>: 공모전 마감 12.29 18:00, 강의평가·성적 입력 1.4, 교내장학금 1.7, 2027학년도 1학기 학사일정(수강신청 2.23~26 예정, 등록·휴학 2.19~25 예정, 학위수여식 2.22). <b>예시</b>: 시험 시간·장소, 변경 내용과 근거 공지 제목, 학년별 수강신청 시각. 이모지 없이 앱 아이콘 스타일.</div>
+</div>
+<script>
+const P=(d,c='#05014a',w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const bell=P('<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>'),srch=P('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>');
+['h1','h3'].forEach(i=>document.getElementById(i).innerHTML=srch+bell);
+const plus=P('<path d="M12 6v12M6 12h12"/>','#05014a',18),chk=P('<path d="M5 12.5l4.5 4.5L19 7"/>','#fff',18);
+document.querySelectorAll('.add').forEach(e=>{e.innerHTML=e.classList.contains('on')?chk:plus});
+</script>
+</body></html>

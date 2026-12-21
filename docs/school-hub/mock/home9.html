@@ -1,0 +1,116 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 22px 8px;font-size:26px;font-weight:700;letter-spacing:-.02em}.top .r{display:flex;gap:16px}
+.sr{margin:0 22px;border:1.5px solid #e3e5ee;border-radius:14px;padding:11px 14px;font-size:13.5px;color:#8a8fa0;font-weight:600;display:flex;gap:8px;align-items:center}
+.tk{display:flex;gap:7px;padding:10px 22px 0;overflow:hidden}.tk span{flex:none;font-size:12.5px;font-weight:600;color:#05014a;border:1.5px solid #e3e5ee;border-radius:16px;padding:5px 11px}
+.hero{margin:14px 22px 0;background:#05014a;border-radius:20px;padding:16px 18px 15px;color:#fff}
+.hero .k{font-size:12.5px;font-weight:600;opacity:.75;display:flex;justify-content:space-between}
+.hero h2{font-size:23px;margin:6px 0 2px;line-height:1.3;letter-spacing:-.02em}.hero .t{font-size:13.5px;font-weight:500;opacity:.85}
+.hero .bt{margin-top:12px;display:flex;gap:8px}.hero .bt span{font-size:13px;font-weight:700;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:7px 14px}.hero .bt .f{background:#fff;color:#05014a;border-color:#fff}
+.h{padding:22px 22px 4px;font-size:17px;font-weight:700;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}.h a{font-size:13px;color:#8a8fa0;font-weight:600}.h span{font-size:12px;color:#8a8fa0;font-weight:600}
+.li{display:flex;align-items:center;gap:14px;padding:10px 22px}
+.li .ic{flex:none;width:26px;display:grid;place-items:center}
+.li .m{flex:1;min-width:0}.li .m b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .m i{display:block;font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500;margin-top:2px}
+.li .v{flex:none;font-size:13.5px;font-weight:700;color:#05014a}.li .v.g{color:#8a8fa0;font-weight:600}
+.li .d{flex:none;width:34px;text-align:center}.li .d b{display:block;font-size:19px;line-height:1.1;font-weight:700}.li .d i{font-style:normal;font-size:11px;color:#8a8fa0;font-weight:600}
+.ad{flex:none;width:32px;height:32px;border-radius:50%;border:1.6px solid #05014a;display:grid;place-items:center}.ad.on{background:#05014a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 14px 0}
+.tl{text-align:center;padding:6px 0}.tl .ic2{width:50px;height:50px;border-radius:17px;background:#eef0fa;margin:0 auto 5px;display:grid;place-items:center}
+.tl b{display:block;font-size:12.5px;font-weight:700}.tl i{display:block;font-style:normal;font-size:10.5px;color:#8a8fa0;font-weight:600;margin-top:1px;white-space:nowrap}.tl i.lv{color:#05014a;font-weight:700}
+.pt{padding:12px 22px;border-bottom:1px solid #f2f4f8}.pt small{font-size:12px;color:#05014a;font-weight:700}.pt b{display:block;font-size:15px;font-weight:600;margin:2px 0 3px;line-height:1.4}.pt i{font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #eef0f6;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;font-weight:700;color:#9aa0b4;z-index:3}.nav div{text-align:center}.nav .on{color:#05014a}.nav svg{display:block;margin:0 auto 3px}
+.fab{position:absolute;right:20px;bottom:100px;width:54px;height:54px;border-radius:50%;background:#05014a;display:grid;place-items:center;box-shadow:0 6px 16px rgba(9,6,66,.28);z-index:4}
+.fade{position:absolute;left:0;right:0;bottom:84px;height:90px;background:linear-gradient(rgba(255,255,255,0),#fff 80%)}
+.sug{margin:12px 22px 0;border:1.5px solid #05014a;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.sug b{display:block;font-size:14px}.sug i{font-style:normal;font-size:12px;color:#8a8fa0;font-weight:500}.sug a{font-size:13px;font-weight:700;color:#05014a;flex:none}
+</style></head><body>
+<div class="board">
+<h1>홈 종합안 (12-22, 10차)</h1>
+<div class="s">앞 시안에서 좋다고 하신 것만 모았다. <b>다음 일정 카드(16)</b> · <b>아이콘 타일 두 묶음(15a·20)</b> · <b>목록 줄(21)</b> · <b>담기 / 변경 제안(17)</b>. 색은 남색 하나와 회색.</div>
+<div class="row">
+
+<div>
+<div class="cap">A 처음 쓰는 사람 (시간표 없음)<span>검색 → 다음 일정 카드 → 다가오는 일정 → 학교 서비스 타일</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="tb1"></span></div>
+<div class="sr"><span id="sx"></span>학교 이야기·공지 검색</div>
+<div class="tk"><span>수강신청</span><span>계절학기</span><span>장학금</span><span>분실물</span><span>학식</span></div>
+<div class="hero"><div class="k"><span>다음 일정</span><span>오늘</span></div><h2>동계 계절학기 개강</h2><div class="t">12.22 (화) ~ 1.14 (목)</div><div class="bt"><span class="f">내 일정에 담기</span><span>원문</span></div></div>
+<div class="h">다가오는 일정<a>전체</a></div>
+<div class="li"><div class="d"><b>25</b><i>금</i></div><div class="m"><b>성탄절</b><i>공휴일 · D-3</i></div><div class="ad" data-a="0"></div></div>
+<div class="li"><div class="d"><b>29</b><i>화</i></div><div class="m"><b>홍보캐릭터 공모전 마감</b><i>18:00 · D-7</i></div><div class="ad" data-a="0"></div></div>
+<div class="li"><div class="d"><b>4</b><i>월</i></div><div class="m"><b>강의평가·성적 입력 마감</b><i>D-13</i></div><div class="ad on" data-a="1"></div></div>
+<div class="h">학교 서비스<a>전체</a></div>
+<div class="grid" id="g1"></div>
+<div class="fade"></div>
+<div class="nav" id="nv1"></div>
+</div></div>
+
+<div>
+<div class="cap">B 이어서 — 이야기와 뜨는 글<span>같은 타일 두 묶음, 그 아래 글 목록. 글쓰기 버튼은 항상 떠 있다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="h" style="padding-top:8px">학교 서비스<span>실시간 정보</span></div>
+<div class="grid" id="g2"></div>
+<div class="h" style="padding-top:16px">이야기<span>학교 인증하면 글을 볼 수 있어요</span></div>
+<div class="grid" id="g3"></div>
+<div class="h" style="padding-top:14px">지금 뜨는 글<a>더보기</a></div>
+<div class="pt"><small>질문</small><b>계절학기 수강신청 철회 어떻게 하나요</b><i>댓글 8 · 공감 12 · 14분 전</i></div>
+<div class="pt"><small>정보</small><b>동계 계절학기 개설 과목 정리</b><i>댓글 14 · 공감 31 · 2시간 전</i></div>
+<div class="fab" id="fb"></div>
+<div class="nav" id="nv2"></div>
+</div></div>
+
+<div>
+<div class="cap">C 시간표를 만든 사람<span>첫 카드가 '다음 수업'이 되고, 변경 제안과 내가 담은 일정이 보인다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="tb3"></span></div>
+<div class="hero"><div class="k"><span>다음 수업</span><span>1시간 20분 후</span></div><h2>경영통계</h2><div class="t">14:00 ~ 15:15 · 3호관 201</div><div class="bt"><span class="f">지도에서 보기</span><span>시간표</span></div></div>
+<div class="sug"><div><b>변경 제안 1건</b><i>경영통계 기말고사 날짜가 바뀐 것 같아요</i></div><a>확인 ›</a></div>
+<div class="h">오늘</div>
+<div class="li"><div class="ic" data-i="food"></div><div class="m"><b>학생식당 점심</b><i>메뉴 예시 · 6,000원</i></div><span class="v g">11:00~</span></div>
+<div class="li"><div class="ic" data-i="book"></div><div class="m"><b>열람실</b><i>T동 · R동</i></div><span class="v">818석 여유</span></div>
+<div class="h">내가 담은 일정<a>전체</a></div>
+<div class="li"><div class="d"><b>29</b><i>화</i></div><div class="m"><b>홍보캐릭터 공모전 마감</b><i>18:00 · D-7</i></div><div class="ad on" data-a="1"></div></div>
+<div class="li"><div class="d"><b>14</b><i>목</i></div><div class="m"><b>경영통계 기말고사</b><i>내가 수정함 · D-23</i></div><div class="ad on" data-a="1"></div></div>
+<div class="h">이야기</div>
+<div class="pt"><small>질문</small><b>계절학기 수강신청 철회 어떻게 하나요</b><i>댓글 8 · 공감 12 · 14분 전</i></div>
+<div class="fab" id="fb3"></div>
+<div class="nav" id="nv3"></div>
+</div></div>
+
+</div>
+<div class="note"><b>실제 값</b>: 학사일정·공모전 날짜, 열람실 818석, 게시판 8개 이름. <b>예시</b>: 수업·강의실·시험 시간, 학식, 게시글, 변경 제안. 이모지·색 면 없음(타일 아이콘 바탕만 연한 남색).</div>
+</div>
+<script>
+const P=(d,c='#05014a',w=22,sw=1.9)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2.5 5-2.5 8H16v10"/>',book:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+ srch:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',bell:'<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>',pen:'<path d="M14 5l5 5L9 20H4v-5z"/>',
+ home:'<path d="M3 11l9-7 9 7v9H3z"/>',map:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ask:'<path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-8l-4 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ chk:'<path d="M7.5 12.5l3 3 6-6.5"/><rect x="3" y="3" width="18" height="18" rx="4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',award:'<circle cx="12" cy="9" r="5"/><path d="M9 13l-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ more:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',campus:'<path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-6h4v6"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',chat:'<path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-8l-4 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z"/>',q:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>',shop:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',join:'<circle cx="9" cy="9" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M17 6v6M14 9h6"/>',lost:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',work:'<path d="M14 5l5 5L9 20H4v-5z"/>',plus:'<path d="M12 6v12M6 12h12"/>',tick:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=P(I[e.dataset.i],'#05014a',24));
+document.querySelectorAll('[data-a]').forEach(e=>e.innerHTML=e.dataset.a=='1'?P(I.tick,'#fff',16,2.4):P(I.plus,'#05014a',16,2.4));
+const bar=P(I.srch,'#05014a',24)+P(I.bell,'#05014a',24);
+document.getElementById('tb1').innerHTML=bar;document.getElementById('tb3').innerHTML=bar;
+document.getElementById('sx').innerHTML=P(I.srch,'#8a8fa0',17);
+const tile=(ic,n,l,cl)=>`<div class="tl"><div class="ic2">${P(I[ic],'#05014a',24)}</div><b>${n}</b></div>`;
+const svc=[['food','학식','오늘 메뉴'],['book','열람실','818석 여유','lv'],['cal','학사일정','다음 12.25'],['award','장학·공모','장학 1.7 마감'],['list','학과공지','새 글 3'],['chk','수강신청','다음 2.23 예정'],['clock','시간표','만들기'],['more','전체','']];
+document.getElementById('g1').innerHTML=svc.slice(0,4).map(x=>tile(...x)).join('');
+document.getElementById('g2').innerHTML=svc.map(x=>tile(...x)).join('');
+const bd=[['campus','캠퍼스','새 글 5'],['info','정보','새 글 9'],['chat','자유','새 글 14'],['q','질문','새 글 6'],['shop','장터','새 글 3'],['join','모집','새 글 2'],['lost','분실물','새 글 1'],['work','작업','새 글 0']];
+document.getElementById('g3').innerHTML=bd.map(x=>tile(...x)).join('');
+document.getElementById('fb').innerHTML=P(I.pen,'#fff',22);document.getElementById('fb3').innerHTML=P(I.pen,'#fff',22);
+const nav=(on)=>[['map','지도'],['home','홈'],['ask','물어보기'],['set','설정']].map(x=>`<div class="${x[1]==on?'on':''}">${P(I[x[0]],x[1]==on?'#05014a':'#9aa0b4',23)}${x[1]}</div>`).join('');
+['nv1','nv2','nv3'].forEach(i=>document.getElementById(i).innerHTML=nav('홈'));
+</script>
+</body></html>

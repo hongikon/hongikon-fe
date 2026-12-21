@@ -1,0 +1,144 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 6px;font-size:24px;font-weight:700}.top .r{display:flex;gap:14px;align-items:center}
+.sub{padding:0 20px 8px;font-size:13px;color:#8a8fa0;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;padding:6px 14px 8px}
+.tl{text-align:center}.tl .ic{width:54px;height:54px;margin:0 auto 5px;border-radius:18px;background:#fff;border:1.5px solid #e3e5ee;display:grid;place-items:center;position:relative}
+.tl b{font-size:12px;font-weight:700;color:#26293d}.tl .bd{position:absolute;top:-5px;right:-6px;background:#05014a;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 6px}
+.chips{display:flex;gap:7px;padding:8px 20px 6px;overflow:hidden}.chip{flex:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:15px;border:1.5px solid #e2e4ee;color:#555a6e}.chip.on{background:#05014a;border-color:#05014a;color:#fff}
+.feed{border-top:8px solid #f4f5f9}
+.it{padding:13px 20px;border-bottom:1px solid #f2f4f8}.it .tg{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px}
+.it .ln{font-size:11.5px;color:#7a7f92;font-weight:600;margin-bottom:5px;display:flex;align-items:center}
+.it b{display:block;font-size:15px;line-height:1.4}.it p{font-size:12.5px;color:#4a4f63;font-weight:500;margin-top:3px;line-height:1.5}
+.it .ft{display:flex;gap:12px;font-size:11.5px;color:#7a7f92;font-weight:600;margin-top:7px;align-items:center}.it .ft em{font-style:normal;color:#05014a}
+.dd{font-size:11.5px;font-weight:700;background:#05014a;color:#fff;border-radius:7px;padding:2px 7px;margin-left:auto}
+.fab{position:absolute;right:20px;bottom:104px;height:48px;padding:0 20px;border-radius:24px;background:#05014a;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;box-shadow:0 8px 20px rgba(5,1,74,.25)}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4}.tabs .on{color:#05014a}
+.fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(255,255,255,0),#fff 72%)}
+.gh{padding:14px 20px 4px;font-size:13px;font-weight:700;color:#8a8fa0}
+.ml{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid #f2f4f8}.ml .ic{width:38px;height:38px;border-radius:12px;background:#fff;border:1.5px solid #e3e5ee;display:grid;place-items:center;flex:none}.ml b{font-size:14.5px;display:block}.ml i{font-style:normal;font-size:11.5px;color:#7a7f92;font-weight:500}.ml .c{margin-left:auto;color:#c4c4c4;font-size:18px}.ml .n{margin-left:auto;font-size:12px;font-weight:700;color:#05014a}
+.bk{padding:2px 20px 8px;font-size:15px;font-weight:700;color:#05014a;display:flex;justify-content:space-between}
+.hd{padding:2px 20px 12px;border-bottom:1px solid #eef0f6}.hd h2{font-size:19px;line-height:1.4;margin:6px 0 4px}.hd .m{font-size:12px;color:#7a7f92;font-weight:600}
+.al{margin:12px 20px 4px;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:12px 14px}.al b{font-size:14px}.al i{font-style:normal;font-size:12px;color:#5a5f78;font-weight:500;display:block;margin-top:2px}
+.bt{display:flex;gap:8px;margin-top:10px}.bt span{flex:1;text-align:center;font-size:12.5px;font-weight:700;border-radius:11px;padding:9px 0}.t1{background:#05014a;color:#fff}.t2{background:#fff;color:#05014a;border:1.5px solid #05014a}
+.cm{display:flex;gap:10px;padding:11px 20px}.av{flex:none;width:32px;height:32px;border-radius:50%;background:#e9ebf3;display:grid;place-items:center;font-size:11px;font-weight:700;color:#5a5f78}
+.cm b{font-size:13px}.cm b em{font-style:normal;font-size:10.5px;color:#05014a;background:#fff;border:1.5px solid #e3e5ee;border-radius:5px;padding:1px 5px;margin-left:5px;font-weight:700}.cm p{font-size:13px;color:#26293d;font-weight:500;margin-top:2px;line-height:1.5}.cm i{font-style:normal;font-size:11px;color:#8a8fa0;font-weight:600;display:block;margin-top:3px}
+.inp{position:absolute;left:16px;right:16px;bottom:24px;height:50px;border-radius:25px;background:#fff;border:1.5px solid #e3e5ee;display:flex;align-items:center;padding:0 18px;font-size:13px;color:#8a8fa0;font-weight:500;justify-content:space-between}.inp b{color:#05014a}
+.pn{width:393px;height:852px;border-radius:24px;background:#fff;border:1.5px solid #e3e5ee;padding:22px 20px;position:relative}
+.pn h3{font-size:14px;color:#05014a;margin-bottom:8px}
+.mt{background:#fff;border-radius:18px;height:50px;display:flex;justify-content:space-around;align-items:center;font-size:12px;font-weight:700;color:#8a8fa0;box-shadow:0 2px 8px rgba(9,6,66,.07);margin-bottom:6px}.mt .rm{color:#05014a;text-decoration:line-through}.mt .nw{color:#05014a;background:#fff;border:1.5px solid #e3e5ee;border-radius:10px;padding:5px 10px}
+.arr{text-align:center;color:#05014a;font-weight:700;font-size:20px;margin:6px 0}
+.mp{background:#fff;border-radius:14px;padding:11px 13px;margin-top:8px;font-size:12.5px;line-height:1.55;color:#3b4054;font-weight:500}.mp b{color:#05014a}
+.rk{margin-top:12px;font-size:12px;line-height:1.6;color:#26293d;background:#fff;border:1.5px solid #e3e5ee;border-radius:12px;padding:10px 13px;font-weight:600}
+</style></head><body>
+<div class="board">
+<h1>홈 시안 — 소식 + 커뮤니티를 하나로 (12-21, 2차)</h1>
+<div class="s">'소식'과 '커뮤니티' 탭을 합쳐 <b>홈</b> 하나로. 위는 홈 메뉴 타일(학식·학사일정·곧 마감…), 아래는 학교 공지와 학생 글이 한 피드에 섞인다.<br>공지 밑에도 학생 댓글이 붙어서, 정보를 보다가 바로 이야기가 시작된다.</div>
+<div class="row">
+
+<div>
+<div class="cap">① 홈 — 메뉴 타일 + 섞인 피드<span>타일은 눌러서 들어가는 서비스, 아래 칩은 피드 거르기. 공지(공식)·질문·모집·제보·투표가 한 줄에</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="hdr"></span></div>
+<div class="sub">12월 21일 월요일 · 마감 임박 3건</div>
+<div class="tiles" id="tiles"></div>
+<div class="chips"><span class="chip on">전체</span><span class="chip">공지</span><span class="chip">인기</span><span class="chip">질문</span><span class="chip">모집</span><span class="chip">제보</span></div>
+<div class="feed">
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">공지 · 장학</span>대학공지<span class="dd">D-17</span></div><b>2027학년도 1학기 교내장학금 신청</b><p>신청 11.24 ~ 1.7. 대상과 방법은 원문 공지를 확인하세요.</p><div class="ft"><span>댓글 8</span><span>북마크</span><em>알림 켜기</em></div></div>
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">질문</span>익명 · 12분 전</div><b>계절학기 들은 과목 복수전공 인정돼요?</b><p>동계 계절학기 신청하려는데 전공 인정 기준이 헷갈려서요…</p><div class="ft"><span>공감 6</span><span>댓글 14</span></div></div>
+<div class="it"><div class="ln"><span class="tg" style="background:#fff;border:1.5px solid #e3e5ee;color:#05014a">지금 캠퍼스</span>학생회관 G동 · 진행 중</div><b>학생회관 앞 플리마켓</b><div class="ft"><span>오늘 12:00~17:00</span><span>공감 12</span><em>지도에서 보기</em></div></div>
+</div>
+<div class="fade"></div>
+<div class="fab">글쓰기</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">② 전체 메뉴 — 타일 '전체'를 누르면<span>자주 쓰는 8개만 타일로, 나머지는 여기. 기존 소식 탭의 구독·학과 찾기·북마크도 이쪽으로</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ 전체 메뉴</span></div>
+<div class="gh">학교 정보</div>
+<div id="m1"></div>
+<div class="gh">공지·소식</div>
+<div id="m2"></div>
+<div class="gh">커뮤니티</div>
+<div id="m3"></div>
+<div class="gh">내 활동</div>
+<div id="m4"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">③ 공지 상세 + 학생 댓글<span>공식 공지는 그대로 보여 주고, 마감·알림·캘린더 담기를 위에. 아래는 인증한 학생들의 댓글</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk"><span>‹ 공지</span><span>북마크</span></div>
+<div class="hd"><span style="display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:#fff;border:1.5px solid #e3e5ee;color:#05014a">장학</span><span style="font-size:11.5px;color:#7a7f92;font-weight:600;margin-left:6px">대학공지</span>
+<h2>2027학년도 1학기 교내장학금 신청</h2><div class="m">학교 홈페이지 공지 · 원문은 아래 버튼</div></div>
+<div class="al"><b>신청 11.24 ~ 1.7</b><i>17일 남았어요 · 학사일정에서 확인한 기간</i>
+<div class="bt"><span class="t1">마감 하루 전 알림</span><span class="t2">캘린더에 담기</span></div></div>
+<div class="bt" style="padding:6px 20px 0"><span class="t2">원문 보기</span></div>
+<div class="gh" style="padding-top:18px">댓글 3 · 인증한 학생만 쓸 수 있어요</div>
+<div class="cm"><div class="av">익1</div><div><b>익명1<em>재학생 인증</em></b><p>작년에 신청했는데 성적 기준은 첨부 PDF를 꼭 보세요.</p><i>1시간 전 · 공감 5 · 답글</i></div></div>
+<div class="cm"><div class="av">익2</div><div><b>익명2<em>재학생 인증</em></b><p>신청 끝나고 서류 제출 따로 있나요?</p><i>35분 전 · 공감 1 · 답글</i></div></div>
+<div class="inp"><span>학교 구글 계정으로 인증하면 댓글을 쓸 수 있어요</span><b>인증</b></div>
+</div></div>
+
+<div>
+<div class="cap">④ 탭 구조 — 5칸에서 4칸으로<span>합친 뒤 어디로 가는지</span></div>
+<div class="pn">
+<h3>지금</h3>
+<div class="mt"><span>지도</span><span class="rm">소식</span><span class="rm">커뮤니티</span><span>물어보기</span><span>설정</span></div>
+<div class="arr">↓</div>
+<h3>합친 뒤</h3>
+<div class="mt"><span>지도</span><span class="nw">홈</span><span>물어보기</span><span>설정</span></div>
+<div class="mp"><b>소식</b> → 홈 피드의 '공지' 칩 + 전체 메뉴의 '내 구독 게시판·학과 찾기·북마크·소식 검색'</div>
+<div class="mp"><b>커뮤니티</b> → 홈 피드(질문·모집·제보·투표) + 전체 메뉴의 '게시판 8개·기관 채널'</div>
+<div class="mp"><b>푸시 알림</b> → 눌렀을 때 홈의 해당 글·공지 상세로 바로 열림</div>
+<div class="mp"><b>글쓰기</b> → 홈 오른쪽 아래 버튼 한 곳(공지 밑 댓글은 상세에서)</div>
+<div class="rk">정할 것: 탭 이름을 '홈'으로 할지 '캠퍼스'로 할지, 지도·물어보기를 그대로 둘지. 기존 소식 탭의 구독·북마크 기능은 없애지 않고 전체 메뉴로 옮긴다. 앱 구조가 바뀌는 큰 변경이라 확정 전에 한 번 더 보자.</div>
+</div></div>
+
+</div>
+<div class="note">시안이라 일부는 예시다. <b>실제 값</b>: 교내장학금 신청 기간(11.24~1.7)과 D-17. <b>예시</b>: 질문·플리마켓·댓글·숫자, 메뉴 구성. 이모지 없이 앱 아이콘 스타일(선 아이콘)로 그렸다.</div>
+</div>
+<script>
+const P=(d)=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#05014a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ food:P('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/>'),
+ cal:P('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+ due:P('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9 3h6"/>'),
+ lib:P('<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'),
+ news:P('<path d="M5 4h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2V4zM18 9h2v8a2 2 0 0 1-2 2M8.5 8.5h6M8.5 12h6M8.5 15.5h4"/>'),
+ board:P('<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4.5 3.5V17H6a2 2 0 0 1-2-2z"/>'),
+ vote:P('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
+ all:P('<circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/>'),
+ bell:P('<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>'),
+ srch:P('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+ bm:P('<path d="M7 4h10v16l-5-3.5L7 20z"/>'),
+ me:P('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/>'),
+ mail:P('<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 8l8 5.5L20 8"/>'),
+ ask:P('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>'),
+};
+const small=(s)=>s.replace(/width="26" height="26"/,'width="22" height="22"');
+const mid=(s)=>s.replace(/width="26" height="26"/,'width="24" height="24"');
+document.getElementById('hdr').innerHTML=mid(I.srch)+mid(I.bell);
+const tiles=[['food','학식'],['cal','학사일정'],['due','곧 마감','3'],['lib','열람실'],['news','공지'],['board','게시판'],['vote','투표','1'],['all','전체']];
+document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tl"><div class="ic">${I[t[0]]}${t[2]?`<span class="bd">${t[2]}</span>`:''}</div><b>${t[1]}</b></div>`).join('');
+const rows=(arr)=>arr.map(r=>`<div class="ml"><div class="ic">${small(I[r[0]])}</div><div><b>${r[1]}</b><i>${r[2]}</i></div>${r[3]?`<span class="n">${r[3]}</span>`:'<span class="c">›</span>'}</div>`).join('');
+document.getElementById('m1').innerHTML=rows([['food','오늘 학식','제2기숙사·교직원'],['cal','학사일정','학부·대학원 달력'],['due','곧 마감','장학·행사·학사','3'],['lib','열람실','학생 제보 기준'],['ask','규정·학칙','물어보기로 이동']]);
+document.getElementById('m2').innerHTML=rows([['news','내 구독 게시판','학과·대학공지 3곳'],['srch','학과 찾기·소식 검색','단과대 → 학과 → 전공'],['bm','북마크','저장한 공지 7']]);
+document.getElementById('m3').innerHTML=rows([['board','게시판','정보·자유·익명·질문 외 4'],['mail','기관 채널','총학생회·단과대'],['vote','투표','진행 중 1','1']]);
+document.getElementById('m4').innerHTML=rows([['me','내 글·댓글',''],['bell','알림 설정','분야·키워드·마감']]);
+</script>
+</body></html>

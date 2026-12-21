@@ -1,0 +1,144 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:34px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 6px;font-size:24px;font-weight:700}.top .r{display:flex;gap:14px}
+.sr{margin:2px 20px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:11px 14px;font-size:13.5px;color:#8a8fa0;font-weight:600;display:flex;gap:8px;align-items:center}
+.tk{display:flex;gap:7px;padding:9px 20px 2px;overflow:hidden}.tk span{flex:none;font-size:12px;font-weight:700;color:#05014a;background:#fff;border:1.5px solid #e3e5ee;border-radius:14px;padding:5px 11px}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4;z-index:3}.tabs .on{color:#05014a}
+.hero{margin:12px 20px 0;background:#05014a;border-radius:20px;padding:15px 18px;color:#fff}
+.hero .k{font-size:12px;font-weight:700;opacity:.75;display:flex;justify-content:space-between}.hero .k em{font-style:normal;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 8px}
+.hero h2{font-size:21px;margin:7px 0 2px;line-height:1.3}.hero .t{font-size:13px;font-weight:600;opacity:.88}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 4px;font-size:15px;font-weight:700}.sec a{font-size:12.5px;color:#05014a;font-weight:700}.sec span{font-size:12px;color:#8a8fa0;font-weight:600}
+.ev{display:flex;align-items:center;gap:11px;padding:8px 20px;border-bottom:1px solid #f2f4f8}
+.dt{flex:none;width:36px;text-align:center;line-height:1.15}.dt b{display:block;font-size:16px}.dt i{font-style:normal;font-size:10.5px;color:#8a8fa0;font-weight:700}
+.bar{flex:none;width:4px;align-self:stretch;border-radius:2px;margin:2px 0}
+.ev .t{flex:1;min-width:0}.ev .t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev .t i{font-style:normal;font-size:11px;color:#7a7f92;font-weight:500}
+.dd{flex:none;font-size:11.5px;font-weight:700;color:#05014a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;padding:6px 14px 0}
+.tl{text-align:center;padding:6px 0}.tl .ic{width:48px;height:48px;border-radius:16px;background:#fff;border:1.5px solid #e3e5ee;margin:0 auto 5px;display:grid;place-items:center}
+.tl b{display:block;font-size:12.5px}.tl i{display:block;font-style:normal;font-size:10.5px;color:#7a7f92;font-weight:600;margin-top:1px;white-space:nowrap}.tl i.lv{color:#05014a;font-weight:700}
+.lc{display:flex;gap:9px;padding:6px 20px 0;overflow:hidden}.lc div{flex:none;width:158px;border:1.5px solid #e6e9f2;border-radius:15px;padding:10px 12px}.lc small{font-size:10.5px;color:#05014a;font-weight:700}.lc b{display:block;font-size:13px;margin:3px 0 2px;line-height:1.35}.lc i{font-style:normal;font-size:11px;color:#7a7f92;font-weight:600}
+.pr{padding:10px 20px;border-bottom:1px solid #f2f4f8}.pr small{font-size:11px;color:#05014a;font-weight:700}.pr b{display:block;font-size:14px;margin:2px 0 3px}.pr i{font-style:normal;font-size:11.5px;color:#8a8fa0;font-weight:600}
+.fab{position:absolute;right:20px;bottom:104px;background:#05014a;color:#fff;border-radius:26px;padding:13px 18px;font-size:14px;font-weight:700;display:flex;gap:7px;align-items:center;box-shadow:0 8px 20px rgba(9,6,66,.3);z-index:4}
+.fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#fff 75%)}
+.jn{margin:12px 20px 0;background:#fff;border:1.5px solid #e3e5ee;border-radius:16px;padding:12px 14px;font-size:12.5px;font-weight:600;color:#26293d;display:flex;justify-content:space-between;align-items:center;gap:10px}.jn a{color:#05014a;font-weight:700;flex:none}
+.pn{width:560px;background:#fff;border:1.5px solid #e3e5ee;border-radius:24px;padding:20px 22px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}th{text-align:left;font-size:11px;color:#8a8fa0;padding:4px 6px;border-bottom:1.5px solid #e2e4ee}td{padding:7px 6px;border-bottom:1px solid #eceef5;font-weight:600;color:#3b4054;vertical-align:top;line-height:1.45}
+.tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 7px}.t1{background:#fff;border:1.5px solid #e3e5ee;color:#05014a}.t2{background:#fff;border:1.5px solid #e3e5ee;color:#26293d}.t3{background:#fff;border:1.5px solid #e3e5ee;color:#05014a}
+.pn p{font-size:12px;color:#555a6e;font-weight:500;line-height:1.6;margin-bottom:6px}
+</style></head><body>
+<div class="board">
+<h1>홈 전체 구성 — 스크롤 한 벌 (12-22, 8차)</h1>
+<div class="s">커뮤니티 홈을 <b>학교 정보 홈</b>으로 넓히는 구성. 위에서부터 <b>내 일정 → 학교 서비스 → 커뮤니티(게시판·뜨는 글)</b> 순서. 커뮤니티는 두 번째 화면부터가 아니라 <b>두 번째 화면에서 바로 보이고</b>, 글쓰기 버튼은 항상 떠 있다.</div>
+<div class="row">
+
+<div>
+<div class="cap">A 첫 화면 — 내 일정<span>검색과 인기 검색어는 지금 그대로. 그 아래 다음 일정 하나와 다가오는 일정</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="bar"></span></div>
+<div class="sr"><span id="sx"></span>학교 이야기·공지 검색</div>
+<div class="tk"><span>수강신청</span><span>계절학기</span><span>장학금</span><span>분실물</span><span>학식</span></div>
+<div class="hero"><div class="k"><span>다음 일정</span><em>오늘</em></div><h2>동계 계절학기 개강</h2><div class="t">12.22 (화) ~ 1.14 (목)</div></div>
+<div class="sec">다가오는 일정<a>전체 ›</a></div>
+<div class="ev"><div class="dt"><b>25</b><i>금</i></div><div class="bar" style="background:#9aa0b4"></div><div class="t"><b>성탄절</b><i>공휴일</i></div><span class="dd">D-3</span></div>
+<div class="ev"><div class="dt"><b>29</b><i>화</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>종로구의회 홍보캐릭터 공모전 마감</b><i>행사·공모전 · 18:00</i></div><span class="dd">D-7</span></div>
+<div class="ev"><div class="dt"><b>4</b><i>월</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>2학기 강의평가·성적 입력 마감</b><i>학사</i></div><span class="dd">D-13</span></div>
+<div class="sec">학교 서비스<a>전체 ›</a></div>
+<div class="grid" id="g1"></div>
+<div class="fade"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">B 이어서 — 학교 서비스와 게시판<span>같은 4열 타일 두 묶음. 학교 쪽엔 실시간 한 줄, 이야기 쪽엔 새 글 수</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="sec" style="padding-top:8px">학교 서비스<span>실시간 정보가 붙어요</span></div>
+<div class="grid" id="g2"></div>
+<div class="sec" style="padding-top:18px">이야기<span>학교 인증하면 글을 볼 수 있어요</span></div>
+<div class="grid" id="g3"></div>
+<div class="jn"><span>학교 이메일로 인증하면 게시판을 모두 쓸 수 있어요</span><a>인증하기 ›</a></div>
+<div class="fade"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">C 아래쪽 — 지금 캠퍼스와 뜨는 글<span>지금 앱에 있는 두 구역은 그대로 아래로 내려간다. 글쓰기 버튼은 화면에 계속 떠 있다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="sec" style="padding-top:8px">지금 캠퍼스에서<a>지도에서 보기 ›</a></div>
+<div class="lc"><div><small>제보 · 방금</small><b>홍문관 앞 공사 소음</b><i>R동 앞 · 3분 전</i></div><div><small>제보 · 12분 전</small><b>학생회관 엘리베이터 점검</b><i>G동 · 12분 전</i></div></div>
+<div class="sec">지금 뜨는 글<span>최근 3일</span></div>
+<div class="pr"><small>질문</small><b>계절학기 수강신청 철회 어떻게 하나요</b><i>댓글 8 · 공감 12</i></div>
+<div class="pr"><small>정보</small><b>동계 계절학기 개설 과목 정리</b><i>댓글 14 · 공감 31</i></div>
+<div class="pr"><small>장터</small><b>전공 서적 나눔 (건축)</b><i>댓글 3 · 공감 5</i></div>
+<div class="pr"><small>분실물</small><b>T동 3층에서 검은 필통 주웠어요</b><i>댓글 2 · 공감 1</i></div>
+<div class="fade"></div>
+<div class="fab" id="fb"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div class="pn">
+<div class="cap" style="margin-bottom:6px">지금 앱 → 새 홈 (코드 대응)</div>
+<table><tr><th>구역</th><th>지금</th><th>새 홈</th></tr>
+<tr><td>검색·인기 검색어</td><td>TrendingTicker, 검색 바</td><td><span class="tg t1">그대로</span> 공지·학교 이야기 함께 검색</td></tr>
+<tr><td>다음 일정 / 다가오는 일정</td><td>없음</td><td><span class="tg t2">새로</span> 학사일정 기반, 담은 일정 우선</td></tr>
+<tr><td>학교 서비스 타일</td><td>없음</td><td><span class="tg t2">새로</span> BoardTiles 모양 재사용, 실시간 한 줄</td></tr>
+<tr><td>게시판 타일</td><td>BoardTiles (8개)</td><td><span class="tg t1">그대로</span> '이야기'로 이름 변경</td></tr>
+<tr><td>지금 캠퍼스에서</td><td>LiveCampusCard</td><td><span class="tg t3">아래로</span> 위치만 이동</td></tr>
+<tr><td>지금 뜨는 글</td><td>PostListItem 목록</td><td><span class="tg t1">그대로</span></td></tr>
+<tr><td>학교 인증 안내</td><td>JoinStudentCard</td><td><span class="tg t3">이동</span> 게시판 묶음 아래</td></tr>
+<tr><td>소식 탭 (대학·학과 공지)</td><td>별도 탭</td><td><span class="tg t3">흡수</span> 타일 '학과공지'·'장학공모'로 진입</td></tr></table>
+<div class="cap" style="margin-bottom:6px">커뮤니티가 묻히지 않게</div>
+<p>· 학교 서비스 타일은 8개까지만. 넘치면 '전체'로 보낸다.</p>
+<p>· 이야기 타일과 뜨는 글이 두 번째 화면에서 바로 보인다.</p>
+<p>· 글쓰기 버튼은 홈에서 항상 떠 있고, 누르면 게시판을 고른다.</p>
+<p>· 인증 전이면 이야기는 잠금 표시, 일정과 학교 서비스는 그대로 열린다. 학교 정보는 누구에게나 도움이 되고, 이야기는 인증 후에 열리는 구성.</p>
+<div class="cap" style="margin:12px 0 6px">정할 것</div>
+<p>· 탭 이름: 홈 / 캠퍼스</p>
+<p>· 서비스 타일 8개 확정 (시안: 학식·열람실·학사일정·장학공모·학과공지·수강신청·시간표·전체)</p>
+<p>· 인증 전 사용자에게 일정 담기·시간표를 열어 줄지 (기기 저장이라 열어도 문제는 없음)</p>
+</div>
+
+</div>
+<div class="note"><b>실제 값</b>: 게시판 8개 이름(communityBoards.ts), 학사일정·공모전 날짜, 열람실 합계 818석 여유. <b>예시</b>: 게시글·제보 내용과 숫자, 학식 메뉴, 새 글 수. 이모지 없이 앱 아이콘 스타일.</div>
+</div>
+<script>
+const P=(d,c='#05014a',w=24)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const D={
+ 학식:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2.5 5-2.5 8H16v10"/>',
+ 열람실:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+ 학사일정:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ 장학공모:'<circle cx="12" cy="9" r="5"/><path d="M9 13l-1.5 7 4.5-2.5 4.5 2.5-1.5-7"/>',
+ 학과공지:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ 수강신청:'<path d="M7.5 12.5l3 3 6-6.5"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
+ 시간표:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ 전체:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',
+ 캠퍼스:'<path d="M3 20h18M5 20V9l7-5 7 5v11M10 20v-6h4v6"/>',
+ 정보:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
+ 자유:'<path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 17h-8l-4 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 6z"/>',
+ 질문:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>',
+ 장터:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ 모집:'<circle cx="9" cy="9" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M17 6v6M14 9h6"/>',
+ 분실물:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+ 작업:'<path d="M14 5l5 5L9 20H4v-5z"/>'};
+const tile=(n,l,cl)=>`<div class="tl"><div class="ic">${P(D[n])}</div><b>${n}</b></div>`;
+const svc=[['학식','오늘 점심 예시'],['열람실','818석 여유','lv'],['학사일정','다음 12.25'],['장학공모','장학 1.7 마감'],['학과공지','새 글 3'],['수강신청','다음 2.23 예정'],['시간표','시간표 만들기'],['전체','']];
+document.getElementById('g1').innerHTML=svc.slice(0,4).map(x=>tile(...x)).join('');
+document.getElementById('g2').innerHTML=svc.map(x=>tile(...x)).join('');
+const bd=[['캠퍼스','새 글 5'],['정보','새 글 9'],['자유','새 글 14'],['질문','새 글 6'],['장터','새 글 3'],['모집','새 글 2'],['분실물','새 글 1'],['작업','새 글 0']];
+document.getElementById('g3').innerHTML=bd.map(x=>tile(...x)).join('');
+const srch='<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>';
+document.getElementById('bar').innerHTML=P(srch)+P('<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>');
+document.getElementById('sx').innerHTML=P(srch,'#8a8fa0',17);
+document.getElementById('fb').innerHTML=P(D.작업,'#fff',18)+'글쓰기';
+</script>
+</body></html>

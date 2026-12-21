@@ -1,0 +1,119 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:500;src:url(Pretendard-Medium.woff2)}@font-face{font-family:P;font-weight:600;src:url(Pretendard-SemiBold.woff2)}@font-face{font-family:P;font-weight:700;src:url(Pretendard-Bold.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d9dce6;font-family:P,sans-serif;padding:30px;color:#171a2b}
+.board{background:#fff;padding:44px 48px 40px;width:max-content}
+h1{font-size:32px;font-weight:700;letter-spacing:-.02em}.s{font-size:17px;color:#666b7d;margin:8px 0 28px;font-weight:500;line-height:1.55}
+.row{display:flex;gap:40px;align-items:flex-start}
+.cap{font-size:16px;font-weight:700;color:#05014a;margin-bottom:10px}.cap span{display:block;font-size:13.5px;color:#666b7d;font-weight:500;margin-top:3px;line-height:1.5;max-width:393px}
+.note{margin-top:26px;font-size:13.5px;color:#666b7d;font-weight:500;line-height:1.7;border-top:1px solid #eef0f6;padding-top:14px}
+.ph{width:393px;height:852px;border-radius:52px;border:11px solid #0d0f1c;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 6px;font-size:24px;font-weight:700}.top .r{display:flex;gap:14px;align-items:center}
+.hero{margin:4px 20px 0;background:#05014a;border-radius:20px;padding:16px 18px;color:#fff}
+.hero .k{font-size:12px;font-weight:700;opacity:.75;display:flex;justify-content:space-between}.hero .k em{font-style:normal;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 8px}
+.hero h2{font-size:22px;margin:8px 0 3px;line-height:1.3}.hero .t{font-size:14px;font-weight:600;opacity:.9}
+.hero .pl{display:flex;gap:8px;margin-top:12px}.hero .pl span{font-size:12.5px;font-weight:700;border-radius:11px;padding:8px 13px}.pl .a{background:#fff;color:#05014a}.pl .b{background:rgba(255,255,255,.16);color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px 4px;font-size:13px;font-weight:700;color:#8a8fa0}.sec a{font-size:12.5px;color:#05014a}
+.ev{display:flex;align-items:center;gap:12px;padding:9px 20px;border-bottom:1px solid #f2f4f8}
+.dt{flex:none;width:40px;text-align:center;line-height:1.15}.dt b{display:block;font-size:17px}.dt i{font-style:normal;font-size:11px;color:#8a8fa0;font-weight:700}
+.bar{flex:none;width:4px;align-self:stretch;border-radius:2px;margin:2px 0}
+.ev .t{flex:1;min-width:0}.ev .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev .t i{font-style:normal;font-size:11.5px;color:#7a7f92;font-weight:500}
+.dd{flex:none;font-size:12px;font-weight:700;color:#05014a;background:#fff;border:1.5px solid #e3e5ee;border-radius:8px;padding:3px 8px}.dd.h{background:#05014a;color:#fff}
+.gl{display:flex;justify-content:space-between;padding:10px 20px 0;font-size:12.5px;font-weight:700;color:#05014a}.gl a{color:#8a8fa0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;padding:6px 14px 2px}
+.tl{text-align:center}.tl .ic{width:48px;height:48px;margin:0 auto 4px;border-radius:16px;background:#fff;border:1.5px solid #e3e5ee;display:grid;place-items:center}.tl.c .ic{background:#fff;border:1.5px solid #05014a}.tl b{font-size:11.5px;font-weight:700;color:#26293d}
+.chips{display:flex;gap:7px;padding:8px 20px 4px;overflow:hidden}.chip{flex:none;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:15px;border:1.5px solid #e2e4ee;color:#555a6e}.chip.on{background:#05014a;border-color:#05014a;color:#fff}
+.gh{padding:12px 20px 2px;font-size:13px;font-weight:700;color:#05014a}.gh span{color:#8a8fa0;font-weight:600;margin-left:6px}
+.tabs{position:absolute;left:16px;right:16px;bottom:24px;height:64px;background:#fff;border-radius:24px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 6px 18px rgba(9,6,66,.12);font-size:11px;font-weight:700;color:#9aa0b4}.tabs .on{color:#05014a}
+.fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(255,255,255,0),#fff 72%)}
+.bk{padding:2px 20px 8px;font-size:15px;font-weight:700;color:#05014a}
+.ban{margin:6px 20px 6px;background:#fff;border:1.5px solid #e3e5ee;border-radius:16px;padding:13px 15px}.ban b{font-size:15px}.ban i{font-style:normal;display:block;font-size:12px;color:#5a5f78;font-weight:500;margin-top:3px;line-height:1.5}
+.ex{display:flex;gap:12px;padding:12px 20px;border-bottom:1px solid #f2f4f8;align-items:flex-start}
+.ck{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid #c9ccd9;margin-top:2px;display:grid;place-items:center}.ck.on{background:#05014a;border-color:#05014a}
+.ex b{display:block;font-size:14.5px}.ex .m{font-size:12.5px;color:#4a4f63;font-weight:600;margin-top:2px}.ex i{font-style:normal;font-size:11.5px;color:#7a7f92;font-weight:500;display:block;margin-top:3px}
+.wn{display:inline-block;font-size:10.5px;font-weight:700;background:#fff;border:1.5px solid #e3e5ee;color:#26293d;border-radius:6px;padding:1px 6px;margin-left:5px}
+.cta{position:absolute;left:20px;right:20px;bottom:104px;background:#05014a;color:#fff;border-radius:16px;text-align:center;padding:15px 0;font-size:15px;font-weight:700}
+.src{font-size:11px;color:#8a8fa0;font-weight:500;padding:8px 20px;line-height:1.5}
+</style></head><body>
+<div class="board">
+<h1>홈 시안 4차 — '다가오는 일정'이 맨 위 (12-21)</h1>
+<div class="s">수업·시험·마감·학사일정을 <b>한 줄 시간순</b>으로 모으고, 가장 가까운 것 하나를 맨 위 카드로 크게 띄운다.<br>타일(학교/커뮤니티)과 피드는 그 아래에 그대로. 시험 일정은 OCR로 올라온 것 중 내 과목만 골라 캘린더에 담는다.</div>
+<div class="row">
+
+<div>
+<div class="cap">① 홈 — 다음 일정 + 다가오는 일정<span>맨 위 카드가 지금 가장 가까운 일정. 아래 줄은 날짜순이라 한눈에 앞으로가 보인다</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">홈<span class="r" id="h1"></span></div>
+<div class="hero"><div class="k"><span>다음 일정 · 내일 12.22 (화)</span><em>D-1</em></div>
+<h2>경영통계 (동계 계절학기)</h2><div class="t">09:00 ~ 12:00 · 3호관 201 · 개강일</div>
+<div class="pl"><span class="a">지도에서 보기</span><span class="b">알림 켜기</span></div></div>
+<div class="sec"><span>다가오는 일정</span><a>전체</a></div>
+<div class="ev"><div class="dt"><b>29</b><i>화</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>종로구의회 홍보캐릭터 공모전 마감</b><i>행사·공모전 · 18:00</i></div><span class="dd">D-8</span></div>
+<div class="ev"><div class="dt"><b>4</b><i>월</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>2학기 강의평가·성적 입력 마감</b><i>학사</i></div><span class="dd">D-14</span></div>
+<div class="ev"><div class="dt"><b>7</b><i>목</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>1학기 교내장학금 신청 마감</b><i>장학</i></div><span class="dd">D-17</span></div>
+<div class="gl"><span>학교</span><a>전체 ›</a></div>
+<div class="tiles" id="t1"></div>
+<div class="gl"><span>커뮤니티</span><a>게시판 전체 ›</a></div>
+<div class="tiles" id="t2"></div>
+<div class="fade"></div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">② 다가오는 일정 전체 — 시간순 한 줄<span>수업·시험·마감·학사를 색으로 구분. 칩으로 거르고, 눌러서 내 캘린더에 담기</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="top">다가오는 일정<span class="r" id="h2"></span></div>
+<div class="chips"><span class="chip on">전체</span><span class="chip">수업</span><span class="chip">시험</span><span class="chip">마감</span><span class="chip">학사</span></div>
+<div class="gh">내일<span>12.22 화</span></div>
+<div class="ev"><div class="dt"><b>09:00</b></div><div class="bar" style="background:#05014a"></div><div class="t"><b>경영통계 (동계 계절학기)</b><i>수업 · 3호관 201</i></div><span class="dd">지도</span></div>
+<div class="gh">이번 주<span>12.25 금</span></div>
+<div class="ev"><div class="dt"><b>25</b><i>금</i></div><div class="bar" style="background:#8a8fa0"></div><div class="t"><b>크리스마스</b><i>휴일</i></div></div>
+<div class="gh">다음 주<span>12.29 화</span></div>
+<div class="ev"><div class="dt"><b>29</b><i>화</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>종로구의회 홍보캐릭터 공모전 마감</b><i>행사·공모전 · 18:00</i></div><span class="dd h">D-8</span></div>
+<div class="gh">1월</div>
+<div class="ev"><div class="dt"><b>4</b><i>월</i></div><div class="bar" style="background:#8f9bd6"></div><div class="t"><b>2학기 강의평가·성적 입력 마감</b><i>학사</i></div><span class="dd">D-14</span></div>
+<div class="ev"><div class="dt"><b>7</b><i>목</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>1학기 교내장학금 신청 마감</b><i>장학</i></div><span class="dd">D-17</span></div>
+<div class="ev"><div class="dt"><b>13</b><i>수</i></div><div class="bar" style="background:#05014a"></div><div class="t"><b>경영통계 기말고사</b><i>시험 · 14:00 · 3호관 201</i></div><span class="dd">D-23</span></div>
+<div class="src">내 캘린더에 담은 일정만 알림을 받아요. 담은 일정은 기기 캘린더로도 내보낼 수 있어요.</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+<div>
+<div class="cap">③ 시험 일정 확인 — OCR로 올라온 것 중 내 과목<span>운영진이 검수해 공개한 시험표에서 내 시간표 과목과 맞는 후보를 찾아 보여 준다. 내 것만 체크해 한 번에 담기</span></div>
+<div class="ph">
+<div class="sb"><span>9:41</span><span>●●●</span></div>
+<div class="bk">‹ 시험 일정</div>
+<div class="ban"><b>내 과목 시험 3건을 찾았어요</b><i>시간표에 있는 과목과 이름이 같은 시험이에요. 내 분반이 맞는지 확인하고 담아 주세요.</i></div>
+<div class="ex"><div class="ck on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div><b>경영통계</b><div class="m">1.13 (수) 14:00 ~ 15:15 · 3호관 201</div><i>학교 시험 공지 · 운영진 확인됨</i></div></div>
+<div class="ex"><div class="ck on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div><b>마케팅원론</b><div class="m">1.12 (화) 10:30 ~ 11:45 · 5호관 112</div><i>학교 시험 공지 · 운영진 확인됨</i></div></div>
+<div class="ex"><div class="ck"></div><div><b>회계원리<span class="wn">분반 확인</span></b><div class="m">1.14 (목) 09:00 ~ 10:15 · 3호관 305</div><i>같은 이름의 분반이 2개예요. 내 분반일 때만 체크하세요.</i></div></div>
+<div class="src" style="padding-top:12px">날짜가 틀린 것 같으면 '잘못된 정보 알리기'로 알려 주세요. 시험 일정은 학교 공식 공지를 꼭 다시 확인하세요.</div>
+<div class="cta">내 캘린더에 담기 (2)</div>
+<div class="tabs"><span>지도</span><span class="on">홈</span><span>물어보기</span><span>설정</span></div>
+</div></div>
+
+</div>
+<div class="note"><b>실제 값</b>: 개강(12.22), 크리스마스, 공모전 마감(12.29 18:00), 강의평가·성적 입력(1.4), 교내장학금 신청(1.7)과 D-day. <b>예시</b>: 수업·시험 과목, 강의실, 시험 시간. 수업·시험 칸은 사용자가 시간표를 넣어야 나온다(안 넣으면 마감·학사만). 이모지 없이 앱 아이콘 스타일.</div>
+</div>
+<script>
+const P=(d)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05014a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ food:P('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/>'),
+ cal:P('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+ due:P('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2M9 3h6"/>'),
+ lib:P('<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'),
+ info:P('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),
+ q:P('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.1"/>'),
+ mkt:P('<path d="M3.5 12.5l8-8.5H19a1 1 0 0 1 1 1v7.5l-8 8.5z"/><circle cx="15.5" cy="8.5" r="1.2"/>'),
+ all:P('<circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/>'),
+ bell:P('<path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5L6 17zM10 20h4"/>'),
+ srch:P('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+};
+const T=(a,c)=>a.map(t=>`<div class="tl${c?' c':''}"><div class="ic">${I[t[0]]}</div><b>${t[1]}</b></div>`).join('');
+['h1','h2'].forEach(i=>document.getElementById(i).innerHTML=I.srch+I.bell);
+document.getElementById('t1').innerHTML=T([['food','학식'],['cal','학사일정'],['due','곧 마감'],['lib','열람실']]);
+document.getElementById('t2').innerHTML=T([['info','정보'],['q','질문'],['mkt','장터'],['all','게시판']],true);
+</script>
+</body></html>
