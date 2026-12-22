@@ -3,7 +3,7 @@ import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
 import { RADIUS } from '../../constants/spacing'
 import { useWheelPicker } from '../../hooks/common/useWheelPicker'
-import { WHEEL_ITEM_HEIGHT, IS_WEB, DEFAULT_VISIBLE_ROWS, type WheelItem } from '../../utils/common/wheelPicker'
+import { WHEEL_ITEM_HEIGHT, DEFAULT_VISIBLE_ROWS, type WheelItem } from '../../utils/common/wheelPicker'
 
 export interface WheelPickerProps<T> {
   items: readonly WheelItem<T>[]
@@ -34,7 +34,22 @@ export default function WheelPicker<T>({
   visibleRows = DEFAULT_VISIBLE_ROWS,
   style,
 }: WheelPickerProps<T>) {
-  const { padRows, scrollRef, selectedIndex, centerIndex, lastY, dragging, userScroll, programmatic, initialOffset, scrollToIndex, commit, clearSettle, settleNow, scheduleSettle, handleScroll, handleAccessibilityAction, webKeyProps } = useWheelPicker<T>({ items, value, onChange, visibleRows })
+  const {
+    padRows,
+    scrollRef,
+    selectedIndex,
+    centerIndex,
+    initialOffset,
+    commit,
+    handleLayout,
+    handleScroll,
+    handleScrollBeginDrag,
+    handleScrollEndDrag,
+    handleMomentumScrollBegin,
+    handleMomentumScrollEnd,
+    handleAccessibilityAction,
+    webKeyProps,
+  } = useWheelPicker<T>({ items, value, onChange, visibleRows })
 
   return (
     <View
@@ -62,35 +77,13 @@ export default function WheelPicker<T>({
         nestedScrollEnabled
         scrollEventThrottle={16}
         onScroll={handleScroll}
-        onScrollBeginDrag={() => {
-          dragging.current = true
-          userScroll.current = true
-          programmatic.current = null
-          clearSettle()
-        }}
-        onScrollEndDrag={(event) => {
-          dragging.current = false
-          lastY.current = event.nativeEvent.contentOffset.y
-          // 관성·스냅 없이 그 자리에 멈췄으면 멈춤 이벤트가 안 온다 — 잠깐 기다렸다 맞춘다.
-          // 관성이 이어지면(onMomentumScrollBegin) 이 타이머를 지우고 멈춤 이벤트에서 확정한다. 웹은 뒤 스크롤 이벤트가 미룬다.
-          scheduleSettle()
-        }}
-        onMomentumScrollBegin={() => {
-          if (!IS_WEB) clearSettle()
-        }}
-        onMomentumScrollEnd={(event) => {
-          // 코드로 돌린 애니메이션이 끝나도 이 이벤트가 온다 — 사용자가 돌린 것만 값으로 받는다.
-          if (!userScroll.current || dragging.current) return
-          lastY.current = event.nativeEvent.contentOffset.y
-          settleNow()
-        }}
+        onScrollBeginDrag={handleScrollBeginDrag}
+        onScrollEndDrag={handleScrollEndDrag}
+        onMomentumScrollBegin={handleMomentumScrollBegin}
+        onMomentumScrollEnd={handleMomentumScrollEnd}
         contentOffset={initialOffset}
         contentContainerStyle={{ paddingVertical: WHEEL_ITEM_HEIGHT * padRows }}
-        // 처음 그릴 때 고른 칸으로 맞춘다(웹은 contentOffset 을 무시한다).
-        onLayout={() => {
-          lastY.current = -1
-          scrollToIndex(selectedIndex, false)
-        }}
+        onLayout={handleLayout}
         importantForAccessibility="no-hide-descendants"
       >
         {items.map((item, index) => {
@@ -99,7 +92,7 @@ export default function WheelPicker<T>({
             <Pressable
               key={String(item.value)}
               style={styles.item}
-              onPress={() => !item.disabled && commit(index)}
+              onPress={() => commit(index)}
               disabled={item.disabled}
               accessible={false}
             >
