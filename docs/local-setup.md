@@ -43,6 +43,7 @@
 2. `.env.example` 을 `.env` 로 복사합니다. 서버 주소는 로컬 서버를 가리켜야 합니다.
    - 웹·iOS 시뮬레이터: `EXPO_PUBLIC_API_BASE_URL=http://localhost:8080`
    - 간단히는 `pnpm dev:local`(이 값으로 띄움). 웹은 `pnpm dev:local` 실행 후 `w`.
+   - **Windows 는 `pnpm dev:local` 이 동작하지 않습니다**(환경 변수를 앞에 붙이는 형태라서). `.env` 에 `EXPO_PUBLIC_API_BASE_URL=http://localhost:8080` 을 넣고 `pnpm dev` 로 띄웁니다.
 3. 테스트 로그인 도우미를 `public/` 에 복사합니다(복사본은 `.gitignore` 라 깃에 올라가지 않습니다).
    ```
    cp scripts/dev/dev-login.html public/dev-login.html
@@ -78,3 +79,23 @@
 - 이 방식은 **로컬 확인용**입니다. 운영(hongikon.com)에서 보려면 서버·앱을 `main` 으로 릴리스해야 합니다.
 - 학교 Google 로그인(사파리 등)을 실제 계정으로 확인하려면 Google 콘솔의 승인된 리디렉션 URI 가 필요합니다. 진행 상황은 이슈 #130.
 - TestFlight·스토어 앱에는 이 변경이 아직 없습니다(새 빌드·OTA 필요).
+
+## 5. 카카오 로그인을 로컬에서 확인하기
+
+관리자로 만드는 테스트 로그인(2번) 대신 실제 카카오 로그인을 로컬에서 보고 싶을 때 씁니다.
+
+1. 서버 README 의 '개발용 카카오 앱 만들기' 순서로 **내 개발용 카카오 앱**을 만들고, 서버 `application-local.properties` 에 내 키를 넣습니다. 운영 카카오 앱의 키는 쓰지 않고, 키 값은 메신저·문서·커밋에 남기지 않습니다.
+2. 서버를 `local` 프로필로 띄웁니다(위 1번).
+3. 서버 로그인 화면만 따로 보려면 브라우저에서 `http://localhost:8080/oauth2/authorization/kakao` 를 엽니다. 카카오 동의 화면이 뜨고, 끝나면 로컬 DB 의 `users` 에 회원이 생깁니다.
+4. 이 뒤의 `hongikon://auth/callback` 이동은 앱을 여는 주소라 PC 브라우저에서는 열리지 않는 것이 정상입니다.
+
+### 로그인이 자꾸 풀리거나 이상할 때
+
+| 증상 | 원인과 해결 |
+|---|---|
+| 로컬 서버에 붙었는데 로그인이 만료됐다고 반복해서 나옴 | 브라우저 `localhost:8081` 의 저장소(localStorage)에 **운영 서버에서 받은 토큰**이 남아 있음. 개발자 도구 > Application > Local Storage > `http://localhost:8081` 의 항목을 지우고 새로고침 |
+| 심사용 로그인 호출이 404 | 로컬 서버는 심사용 로그인이 꺼져 있어서 정상 |
+
+### 운영 서버에 연결된 채로 테스트할 때 주의
+
+`.env` 의 `EXPO_PUBLIC_API_BASE_URL` 이 운영 서버를 가리키면, 올린 **테스트 제보가 바로 공개**됩니다(새 제보 자동 게시가 기본값). 테스트는 로컬 서버로 하고, 운영에 올렸다면 바로 직접 삭제합니다.
