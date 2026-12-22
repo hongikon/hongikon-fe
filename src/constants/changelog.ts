@@ -18,6 +18,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.2.0',
+    date: '2026-12-22',
+    title: '웹 선택 다이얼 오류 수정',
+    kind: 'ota',
+    items: [
+      '웹에서 층·날짜 등을 고르는 다이얼의 위·아래 칸을 눌렀을 때 바로 움직이지 않던 문제를 고쳤어요.',
+    ],
+  },
+  {
+    version: '1.2.0',
     date: '2026-12-15',
     title: '아이패드 지원',
     kind: 'app',
