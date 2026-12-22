@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { newsSearchQuery, parseAskAppCommand } from '../../src/utils/ask/askAppCommand'
+import { foundNotice, newsSearchQuery, parseAskAppCommand } from '../../src/utils/ask/askAppCommand'
 
 const ids = (text: string) => {
   const command = parseAskAppCommand(text)
@@ -44,4 +44,12 @@ test('notice search phrase becomes a news search query', () => {
   assert.equal(newsSearchQuery('공지사항에서 교환학생 검색해줘'), '교환학생')
   assert.equal(newsSearchQuery('장학금 언제 들어와'), null)
   assert.equal(newsSearchQuery('공지 찾아줘'), null)
+})
+
+test('공지 찾기: 질문의 군말로 검색하지 않고, 찾은 공지는 바로 연다', () => {
+  assert.equal(newsSearchQuery('공지 글 찾아줄 수 있나'), null)
+  const notice = { title: '2026학년도 에세이 쓰기 대회 접수 재공고', url: 'https://example.com/notice/1' }
+  assert.equal(foundNotice('공지 글 찾아줄 수 있나', [{ title: '학식 2026-12-16', url: 'https://example.com/menu' }, notice]), notice)
+  assert.equal(foundNotice('공지 글 찾아줄 수 있나', [{ title: '제목만', url: null }]), null)
+  assert.equal(foundNotice('에세이 대회 언제 마감이야', [notice]), null)
 })

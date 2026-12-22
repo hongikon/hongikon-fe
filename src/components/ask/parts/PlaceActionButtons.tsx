@@ -1,10 +1,10 @@
-import { Text, TouchableOpacity } from "react-native";
+import { Linking, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../../../constants/colors";
 import type { ChatMessageOf } from "../../../utils/ask/chatTypes";
 import { firstSentence } from "../../../utils/ask/replyText";
 import { placeName } from "../../../utils/ask/places";
-import { newsSearchQuery } from "../../../utils/ask/askAppCommand";
+import { foundNotice, newsSearchQuery } from "../../../utils/ask/askAppCommand";
 import { askStyles } from "../askStyles";
 import type { AskMessageEnv } from "../messages/types";
 
@@ -69,9 +69,24 @@ export function RouteButton({ item, env }: { item: ChatMessageOf<"reply">; env: 
   );
 }
 
-/** '○○ 공지 찾아줘'(11-09)면 답 아래 "소식에서 검색" — 서버 답(공지 링크)에 더해 소식 탭에서 더 찾아볼 수 있게. */
+/** '○○ 공지 찾아줘'(11-09)면 답 아래 버튼 — 서버가 공지를 찾았으면 그 글을 바로 열고(12-16), 못 찾았으면 "소식에서 검색". */
 export function NewsSearchButton({ item, env }: { item: ChatMessageOf<"reply">; env: AskMessageEnv }) {
   const { onSearchNews } = env;
+  const notice = foundNotice(item.question, item.links);
+  if (notice) {
+    return (
+      <TouchableOpacity
+        style={askStyles.mapButton}
+        activeOpacity={0.7}
+        onPress={() => void Linking.openURL(notice.url).catch(() => {})}
+        accessibilityRole="link"
+        accessibilityLabel={`${notice.title} 공지 열기`}
+      >
+        <Ionicons name="open-outline" size={15} color={COLORS.white} />
+        <Text style={askStyles.mapButtonText} numberOfLines={1}>공지 열기 · {notice.title}</Text>
+      </TouchableOpacity>
+    );
+  }
   const query = onSearchNews ? newsSearchQuery(item.question) : null;
   if (!query || !onSearchNews) return null;
   return (
