@@ -49,3 +49,10 @@ export function parseSchoolGoogleCallback(hash: string, expectedState: string | 
   }
   return { kind: 'ok', idToken }
 }
+
+/** 팝업으로 연 로그인의 state 앞머리. Google 을 다녀오면 window.opener·window.name 이 끊길 수 있어 state 로 알아본다. */
+export const POPUP_STATE_PREFIX = 'p.'
+
+export function isPopupCallbackHash(hash: string): boolean {
+  return new URLSearchParams(hash.replace(/^#/, '')).get('state')?.startsWith(POPUP_STATE_PREFIX) === true
+}

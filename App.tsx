@@ -131,9 +131,12 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   link.href = `/favicon.ico?v=${FAVICON_VERSION}`
 }
 
+/** 학교 Google 로그인 팝업이 돌아온 창이면 앱을 그리지 않는다(결과만 넘기고 닫힌다). */
+let isGooglePopupReturn = false
+
 if (Platform.OS === 'web' && typeof window !== 'undefined') {
   // 학교 Google 인증 페이지에서 막 돌아왔으면 결과를 남기고 주소를 원래 화면으로 돌린다(아래 주소 적기보다 먼저).
-  takeSchoolGoogleCallback()
+  isGooglePopupReturn = takeSchoolGoogleCallback()
   // 아래 공유 링크 처리가 주소를 `/` 로 바꾸기 전에, 처음 연 주소부터 적어 둔다.
   captureWebReturnPath()
   // 관리 탭(`/manage`)은 관리자 확인(서버 응답) 뒤에야 하단 탭에 붙어, 새로고침하면 linking 이 그 탭을 못 찾고 지도로 열었다.
@@ -161,7 +164,7 @@ SplashScreen.preventAutoHideAsync()
 export default function App() {
   const { fontsLoaded, fontError } = useApp()
 
-  if (!fontsLoaded && !fontError) {
+  if (isGooglePopupReturn || (!fontsLoaded && !fontError)) {
     return null
   }
 

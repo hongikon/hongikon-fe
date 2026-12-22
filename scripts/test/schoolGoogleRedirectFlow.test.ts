@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildSchoolGoogleAuthUrl, parseSchoolGoogleCallback } from '../../src/lib/schoolGoogleRedirectFlow'
+import { buildSchoolGoogleAuthUrl, isPopupCallbackHash, parseSchoolGoogleCallback, POPUP_STATE_PREFIX } from '../../src/lib/schoolGoogleRedirectFlow'
 
 test('인증 주소에 ID 토큰·nonce·state·학교 도메인이 들어간다', () => {
   const url = new URL(
@@ -34,4 +34,10 @@ test('state 가 다르거나 없거나 토큰이 없으면 오류', () => {
 test('사용자가 거절하면 취소, 다른 오류는 오류', () => {
   assert.equal(parseSchoolGoogleCallback('#error=access_denied&state=st', 'st').kind, 'canceled')
   assert.equal(parseSchoolGoogleCallback('#error=server_error&state=st', 'st').kind, 'error')
+})
+
+test('팝업 콜백은 state 앞머리로 알아본다', () => {
+  assert.equal(isPopupCallbackHash(`#id_token=a&state=${POPUP_STATE_PREFIX}abc`), true)
+  assert.equal(isPopupCallbackHash('#id_token=a&state=abc'), false)
+  assert.equal(isPopupCallbackHash(''), false)
 })

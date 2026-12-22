@@ -1,39 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { GOOGLE_WEB_CLIENT_ID } from '../../constants/googleAuth'
-import { createAppleNonce } from '../../lib/appleNonce'
-import { isFedcmSupported, startSchoolGoogleRedirect } from '../../lib/schoolGoogleRedirect'
+import { startSchoolGoogleSignIn } from '../../lib/schoolGoogleRedirect'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
-
-const SCRIPT = 'https://accounts.google.com/gsi/client'
-
-type GoogleId = {
-  initialize: (options: object) => void
-  renderButton: (parent: HTMLElement, options: object) => void
-}
-
-const googleId = () => (window as unknown as { google?: { accounts: { id: GoogleId } } }).google?.accounts.id
 
 /** 웹은 늘 쓸 수 있다. 네이티브(SchoolGoogleButton.tsx)는 바이너리마다 달라 같은 이름의 함수로 맞춘다. */
 export function isSchoolGoogleAvailable(): boolean {
   return true
 }
 
-/** Google 이 그려 주는 공식 버튼. hd 로 학교 계정 선택을 먼저 보여 주고, 도메인 검사는 서버가 한다. */
-export default function SchoolGoogleButton({ onToken }: { onToken: (idToken: string, nonce: string) => void }) {
-  // 크롬처럼 FedCM 이 되면 Google 버튼(계정 선택창), 사파리 등은 팝업이 결과를 못 넘기고 흰 화면에서 멈추므로
-  // Google 인증 페이지로 이동했다가 돌아오는 방식을 쓴다.
-  if (!isFedcmSupported()) return <RedirectButton />
-  return <GsiButton onToken={onToken} />
-}
+/** 누르면 Google 로그인 팝업을 연다. hd 로 학교 계정을 먼저 보여 주고, 도메인 검사는 서버가 한다. */
+export default function SchoolGoogleButton({
+  onToken,
+  onError,
+  disabled = false,
+}: {
+  onToken: (idToken: string, nonce: string) => void
+  onError?: (error: unknown) => void
+  disabled?: boolean
+}) {
+  // 팝업이 떠 있는 동안 부모가 다시 그려질 수 있어 끝났을 때의 콜백을 부른다. 인증 창을 닫았으면 인증하지 않는다(한 번 하면 못 바꾼다).
+  const callbacksRef = useRef({ onToken, onError })
+  callbacksRef.current = { onToken, onError }
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
-function RedirectButton() {
+  const handlePress = () =>
+    startSchoolGoogleSignIn((result) => {
+      if (!mountedRef.current) return
+      if (result.kind === 'ok') callbacksRef.current.onToken(result.idToken, result.nonce)
+      else callbacksRef.current.onError?.(new Error(result.message))
+    })
+
   return (
     <View style={styles.box}>
       <Pressable
-        onPress={startSchoolGoogleRedirect}
-        style={({ pressed }) => [styles.redirect, pressed && { opacity: 0.8 }]}
+        onPress={handlePress}
+        disabled={disabled}
+        style={({ pressed }) => [styles.redirect, (pressed || disabled) && { opacity: 0.6 }]}
         accessibilityRole="button"
         accessibilityLabel="Google 계정으로 계속하기"
       >
@@ -56,49 +65,6 @@ function GoogleG() {
   )
 }
 
-function GsiButton({ onToken }: { onToken: (idToken: string, nonce: string) => void }) {
-  const box = useRef<View>(null)
-  const onTokenRef = useRef(onToken)
-  onTokenRef.current = onToken
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    const render = () => {
-      const api = googleId()
-      const parent = box.current as unknown as HTMLElement | null
-      if (!alive || !api || !parent) return
-      const nonce = createAppleNonce()
-      api.initialize({
-        client_id: GOOGLE_WEB_CLIENT_ID,
-        hd: 'g.hongik.ac.kr',
-        // 팝업 창(accounts.google.com/gsi/transform)이 결과를 못 넘기고 흰 화면에서 멈추는 일이 있어(12-16 확인),
-        // 브라우저 자체 계정 선택창(FedCM)을 먼저 쓴다. 지원하지 않는 브라우저는 기존 팝업으로 돌아간다.
-        use_fedcm_for_button: true,
-        nonce: nonce.hashed,
-        callback: ({ credential }: { credential: string }) => onTokenRef.current(credential, nonce.raw),
-      })
-      api.renderButton(parent, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ko', width: 320 })
-    }
-    if (googleId()) {
-      render()
-    } else {
-      const script = document.createElement('script')
-      script.src = SCRIPT
-      script.async = true
-      script.onload = render
-      script.onerror = () => alive && setFailed(true)
-      document.head.appendChild(script)
-    }
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  if (failed) return <Text style={styles.failed}>Google 로그인을 불러오지 못했어요. 새로고침해 다시 시도해 주세요.</Text>
-  return <View ref={box} style={styles.box} />
-}
-
 const styles = StyleSheet.create({
   box: { alignItems: 'center', minHeight: 44 },
   redirect: {
@@ -114,5 +80,4 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   redirectText: { fontFamily: FONTS.medium, fontSize: 14, color: '#3C4043' },
-  failed: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textSecondary },
 })
