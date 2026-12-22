@@ -111,9 +111,10 @@ function insertBreaks(raw: string): string {
   // 문장 끝에 홀로 남은 "-"(원문 표의 빈칸 흔적)는 지운다.
   s = s.replace(/\s+-\s*$/g, '')
   // " 1. 제목" / " 2) 제목" / " 가. 제목" / "① 제목": 번호 순서를 보고 소제목 자리만 줄을 나눈다(breakAtOrdinals).
-  // 번호 1~20, 뒤가 숫자가 아닌 글자(날짜 "2026. 11. 27." 은 제외).
-  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\.)\s+(?=[^\d\s])/g, (m) => parseInt(m, 10))
-  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\))\s+(?=[^\d\s])/g, (m) => parseInt(m, 10))
+  // 번호 1~20. "1." 뒤는 숫자가 아닌 글자이거나 연도(2027년)여야 한다(날짜 "2026. 11. 27." 은 제외).
+  // "1)" 은 날짜에 쓰지 않으므로 뒤에 숫자가 와도 후보다. 여기서 빠지면 뒤의 2) 3) 까지 목록으로 인정되지 않는다.
+  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\.)\s+(?=[^\d\s]|(?:19|20)\d{2}\s*(?:년|학년도))/g, (m) => parseInt(m, 10))
+  s = breakAtOrdinals(s, /(^|\s)((?:[1-9]|1\d|20)\))\s+(?=\S)/g, (m) => parseInt(m, 10))
   s = s.replace(/\s*([①-⑳])\s*/g, `${BREAK}$1 `)
   s = breakAtOrdinals(s, /(^|\s)([가나다라마바사아자차카타파하]\.)\s+(?=\S)/g, (m) => KOREAN_ORDER.indexOf(m[0]) + 1)
   return s
