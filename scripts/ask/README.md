@@ -40,10 +40,11 @@ python3 -I scripts/ask/depthome.py --faculty  # 교수진 페이지(헤드리스
 ```
 
 ```sh
-python3 -I scripts/ask/regs.py                # 규정집 학칙·학사내규 전문 → data/rag-regs.json(장마다 한 쪽, 부칙은 따로)
+python3 -I scripts/ask/regs.py                # 규정집 학칙·학사내규·학생/장학/학사행정 규정 19개 전문 → data/rag-regs.json(장마다 한 쪽, 장 없는 규정은 길이로, 부칙은 따로)
 ```
 
 - 규정 원문은 `page:reg-…` 문단이 된다. 학교가 규정을 고치면(규정집 '개정' 날짜) 다시 돌리고 색인을 다시 만든다.
+- 답변에 장 본문만 선택돼도 시행일을 확인할 수 있도록 `regs.py`의 `attach_addenda`가 검토한 부칙을 출처와 함께 장 끝에 붙인다. 학생설계전공 제8조 제1항은 캠퍼스자율전공의 주전공 선택 장에도 연결한다. 개정 시 연결 대상과 회차를 확인하고 `python3 -m unittest discover -s scripts/ask -p test_regs.py`로 검증한다.
 - 원문을 그대로 넣고 낱말 목록은 짜지 않는다. 백엔드 `tools/embed-server/build_index.py` 가 `data/rag-*.json` 을 색인에 함께 넣는다. 이 파일이나 `sources.json` 이 바뀌면 색인을 다시 만든다(BE `docs/ask-embedding-plan.md`).
 - **개인정보:** 교수진 페이지는 이름·직위·연구분야만 옮긴다(10-31 운영진 결정, `--faculty`). 학위·출신 학교·연구실·전화·이메일·사진은 읽지도 저장하지도 않는다. 교직원·연구랩·조교 소개는 페이지 위치만 남긴다. 학번 줄과 게시판 목록은 빼고, 휴대전화 번호는 지운다. 새 학과를 넣으면 결과 파일에 학생 실명·연락처가 남지 않았는지 확인한다.
 
