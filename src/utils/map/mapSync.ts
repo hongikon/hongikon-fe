@@ -1,7 +1,7 @@
 import type { Building, Exhibition, Facility, FacilityKind, Partner } from '../../types'
 import { withExhibitionHints } from './exhibitions'
 import { facilityMarkers } from './facilities'
-import { toMarker } from './partner/partnerMarker'
+import { toMarkers } from './partner/partnerMarker'
 import { filterPartners, hasActiveFilter, type PartnerFilter } from './partner/partners'
 
 interface OverlayInput {
@@ -22,7 +22,7 @@ export function overlayMarkerMessages({ partners, buildings, facilities, exhibit
   let partnersMessage: object | null = null
   if (hasActiveFilter(activeFilter)) {
     filteredPartners = filterPartners(partners, activeFilter)
-    partnersMessage = { type: 'setPartners', partners: filteredPartners.map(toMarker), bounds: null }
+    partnersMessage = { type: 'setPartners', partners: toMarkers(filteredPartners), bounds: null }
   }
   const facilitiesMessage =
     facilityKind === null

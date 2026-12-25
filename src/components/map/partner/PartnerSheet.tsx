@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SheetHandle from "../SheetHandle";
 import {
@@ -29,13 +29,23 @@ interface PartnerSheetProps {
   onClose: () => void;
   /** 시트 맨 아래 "정보 수정 요청" — 그 가게로 정보 제보(수정) 창을 연다. 없으면 줄을 그리지 않는다. */
   onSuggestEdit?: () => void;
+  /** 같은 건물로 묶인 업체들(자기 포함). 둘 이상일 때만 목록과 '같은 건물' 돌아가기를 쓴다. */
+  group?: Partner[];
+  /** 묶음 핀을 눌러 막 열렸으면 목록부터 보여 준다. */
+  listFirst?: boolean;
+  /** 목록에서 한 곳을 골랐다. 부르는 쪽이 그 업체를 선택으로 바꾼다. */
+  onSelectMember?: (partner: Partner) => void;
 }
 
 /**
  * 제휴 업체 상세. 혜택이 가장 중요하므로 카드로 강조한다.
  * benefit / address / hours / contact / link 는 값이 있을 때만 렌더한다.
  */
-function PartnerSheet({ partner, onClose, onSuggestEdit }: PartnerSheetProps) {
+function PartnerSheet({ partner, onClose, onSuggestEdit, group = [], listFirst = false, onSelectMember }: PartnerSheetProps) {
+  const inGroup = group.length > 1;
+  // 묶음 핀으로 열렸으면 목록 → 한 곳 → 목록으로 오간다. 처음 한 번만 정하고 이후엔 사용자가 바꾼다(시트 key 가 묶음 단위).
+  const [showList, setShowList] = useState(inGroup && listFirst);
+  const showingList = inGroup && showList;
   // 손잡이(회색 줄)로 머리줄만 → 작게 → 보통 → 화면 위 끝까지 크기 조절(useSheetSizing).
   const { translateY, bodyHeight, panHandlers, chromeHandlers, onChromeLayout, onContentSizeChange, bodyGesture } = useSheetSizing(onClose, {
     smallRatio: 0.22,
@@ -48,21 +58,53 @@ function PartnerSheet({ partner, onClose, onSuggestEdit }: PartnerSheetProps) {
       <View onLayout={onChromeLayout} {...chromeHandlers}>
       <SheetHandle panHandlers={panHandlers} />
 
-      <View style={styles.header}>
-        <View style={[styles.badge, { backgroundColor: meta.color }]}>
-          <Text style={styles.badgeText}>{partner.category}</Text>
+      {showingList ? (
+        <View style={styles.header}>
+          <View style={styles.listHead}>
+            <Text style={styles.name}>같은 건물 제휴 {group.length}곳</Text>
+            {group[0].address && <Text style={styles.listSub}>{group[0].address}</Text>}
+          </View>
+          <IconButton
+            icon="close"
+            size={20}
+            color={COLORS.textTertiary}
+            onPress={onClose}
+            accessibilityLabel="닫기"
+            style={sheetCloseStyle}
+          />
         </View>
-        <IconButton
-          icon="close"
-          size={20}
-          color={COLORS.textTertiary}
-          onPress={onClose}
-          accessibilityLabel="닫기"
-          style={sheetCloseStyle}
-        />
-      </View>
+      ) : (
+        <>
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              {inGroup && (
+                <TouchableOpacity
+                  style={styles.backChip}
+                  onPress={() => setShowList(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`같은 건물 제휴 ${group.length}곳 목록으로`}
+                >
+                  <Ionicons name="chevron-back" size={14} color={COLORS.primary} />
+                  <Text style={styles.backChipText}>같은 건물 {group.length}곳</Text>
+                </TouchableOpacity>
+              )}
+              <View style={[styles.badge, { backgroundColor: meta.color }]}>
+                <Text style={styles.badgeText}>{partner.category}</Text>
+              </View>
+            </View>
+            <IconButton
+              icon="close"
+              size={20}
+              color={COLORS.textTertiary}
+              onPress={onClose}
+              accessibilityLabel="닫기"
+              style={sheetCloseStyle}
+            />
+          </View>
 
-      <Text style={styles.name}>{partner.name}</Text>
+          <Text style={styles.name}>{partner.name}</Text>
+        </>
+      )}
 
       </View>
 
@@ -72,6 +114,40 @@ function PartnerSheet({ partner, onClose, onSuggestEdit }: PartnerSheetProps) {
         style={[styles.body, { height: bodyHeight }]}
         contentContainerStyle={styles.bodyContent}
       >
+        {showingList ? (
+          group.map((member) => {
+            const memberMeta = partnerCategoryMeta(member.category);
+            return (
+              <TouchableOpacity
+                key={member.id}
+                style={styles.memberRow}
+                onPress={() => {
+                  onSelectMember?.(member);
+                  setShowList(false);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${member.name} 자세히 보기`}
+              >
+                <View style={[styles.memberIcon, { backgroundColor: memberMeta.color }]}>
+                  <Ionicons name={memberMeta.icon} size={18} color={COLORS.white} />
+                </View>
+                <View style={styles.memberText}>
+                  <Text style={styles.memberName} numberOfLines={1}>
+                    {member.name}
+                    <Text style={styles.memberCategory}>{`  ${member.category}`}</Text>
+                  </Text>
+                  {member.benefit && (
+                    <Text style={styles.memberBenefit} numberOfLines={2}>
+                      {member.benefit}
+                    </Text>
+                  )}
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={COLORS.textTertiary} />
+              </TouchableOpacity>
+            );
+          })
+        ) : (
+          <>
         {partner.benefit && <PartnerBenefitCard partner={partner} benefit={partner.benefit} color={meta.color} />}
 
         {hasAlcoholBenefit(partner) && (
@@ -143,6 +219,8 @@ function PartnerSheet({ partner, onClose, onSuggestEdit }: PartnerSheetProps) {
             <Text style={styles.suggestEditText}>정보 수정 요청</Text>
           </TouchableOpacity>
         )}
+          </>
+        )}
       </SheetScrollBody>
     </Animated.View>
   );
@@ -174,6 +252,35 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  // 같은 건물 목록으로 돌아가는 알약. 채우지 않고 얇은 선만 둬 시트의 다른 작은 버튼과 같은 결로 둔다.
+  backChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingLeft: 6,
+    paddingRight: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  backChipText: { fontSize: 12, fontFamily: FONTS.semibold, color: COLORS.primary },
+  listHead: { flex: 1, paddingRight: 8 },
+  listSub: { ...TYPE.caption, color: COLORS.textSecondary, marginTop: 2 },
+  memberRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.border,
+  },
+  memberIcon: { width: 36, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  memberText: { flex: 1 },
+  memberName: { fontSize: 15, fontFamily: FONTS.bold, color: COLORS.textPrimary },
+  memberCategory: { fontSize: 11.5, fontFamily: FONTS.semibold, color: COLORS.textSecondary },
+  memberBenefit: { fontSize: 13, fontFamily: FONTS.regular, lineHeight: 18, color: COLORS.textSecondary, marginTop: 3 },
   badge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
