@@ -4,7 +4,7 @@ import type { Building, Exhibition, Facility, FacilityKind, MapLayer, Partner, P
 import { withExhibitionHints } from '../../utils/map/exhibitions'
 import { facilityMarkers } from '../../utils/map/facilities'
 import { CAMPUS_VIEW_BOX, viewBoundsScript } from '../../utils/map/mapBounds'
-import { toMarker } from '../../utils/map/partner/partnerMarker'
+import { toMarkers } from '../../utils/map/partner/partnerMarker'
 import { filterPartners, hasActiveFilter, type PartnerFilter } from '../../utils/map/partner/partners'
 
 interface Options {
@@ -70,7 +70,7 @@ export function useMapFilters({
         farViewPartnerIdRef.current = null
         webViewRef.current?.injectJavaScript(viewBoundsScript(CAMPUS_VIEW_BOX))
       }
-      postToMap({ type: 'setPartners', partners: filterPartners(partners, filter).map(toMarker), bounds: null })
+      postToMap({ type: 'setPartners', partners: toMarkers(filterPartners(partners, filter)), bounds: null })
     },
     [partners, postToMap, searchedPartnerIdRef, farViewPartnerIdRef, webViewRef],
   )

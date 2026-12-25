@@ -837,3 +837,16 @@ iOS 클라이언트 ID 는 번들 ID 마다 달라 `app.config.ts` 가 `APP_VARI
 - test-routing 2935/2935, `pnpm test` 338/338, `tsc --noEmit` 0 오류(lockfile 대로 설치한 임시 복사본에서).
 
 > **미결**: 서버(hongikon-be)에 새 catalog.json·sources.json 반영은 아직. 공식 공지가 나오면 링크를 바꾼다.
+
+## 2026-12-25 · 지도: 같은 건물 제휴 업체를 핀 하나로 묶기
+
+- 요청(사용자): 같은 건물에 제휴 업체가 여럿일 때 표시를 바꾸는 UI. 시안 A(핀 + 업체 수 배지, 목록 시트)로, 지금 UI 기조를 크게 벗어나지 않게.
+- 문제: 같은 자리 업체 핀이 포개져 한 곳만 있는 것처럼 보이고, 핀을 반복해서 눌러야 다른 업체가 나왔다(`selectPartner` 순회).
+- 고침:
+  - `groupPartnersByBuilding`(`utils/map/partner/partners.ts`): `PARTNER_SAME_BUILDING_METERS`(15m) 안이면 한 건물. 먼저 나온 업체가 대표, 대표와만 비교(연쇄 안 붙임). 줌과 무관.
+  - `toMarkers`(`partnerMarker.ts`): 대표 핀에만 `memberIds`. 필터·칩으로 올리는 두 곳(`mapSync`, `useMapFilters`)이 쓴다. 검색·먼 지점 핀은 한 곳씩이라 그대로.
+  - 지도 페이지(`html/partners.ts`): 배지 모서리에 업체 수, 상호명 "○○ 외 N곳". 멤버 id 로 선택해도 대표 핀이 강조된다. 묶음 핀을 누르면 `partnerTap` 에 `groupIds`.
+  - `useMapSelection`: 눌렀던 묶음을 기억해 `partnerGroup`·`partnerListFirst` 로 내보낸다(시트가 닫히면 지움).
+  - `PartnerSheet`: 묶음 핀으로 열면 "같은 건물 제휴 N곳" 목록(업종 색 아이콘·상호·혜택 요약) → 한 곳을 누르면 기존 상세, 위쪽 "‹ 같은 건물 N곳" 알약으로 목록 복귀. 묶음이 아니면 그대로.
+- 확인: `scripts/test/partnerBuildingGroup.test.ts` 5개, `pnpm test` 359/359, `tsc --noEmit` 0 오류. 지도 페이지 스크립트는 문법 파싱과 가짜 지도로 배지·"외 1곳"·`groupIds`·멤버 선택 강조를 확인했다.
+- **확인하지 못한 것:** 실제 기기·실제 네이버 지도에서의 화면(배지 위치, 상호명 길이, 시트 높이). 서버·DB 변경 없음, 새로 저장하는 값 없음.

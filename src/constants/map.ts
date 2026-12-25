@@ -62,6 +62,13 @@ export const MARKER_CLICK_GUARD_MS = 350
 export const PARTNER_OVERLAP_CYCLE_PX = 40
 
 /**
+ * 제휴 업체끼리 이 거리(m) 안이면 "같은 건물"로 보고 지도에 핀 하나(업체 수 배지)로 묶는다.
+ * 줌과 상관없이 같은 기준이라, 확대해도 같은 건물 가게가 한 핀으로 남는다.
+ * 데이터상 같은 건물 업체는 좌표가 같거나 몇 m 안이다(`groupPartnersByBuilding`).
+ */
+export const PARTNER_SAME_BUILDING_METERS = 15
+
+/**
  * 지도를 끌어 옮길 수 있는 범위 — 캠퍼스 중심에서 동서남북 이 거리(m)까지(홍대·합정·상수·신촌 일대).
  * 그 밖으로 끌면 범위 안으로 돌아온다. 캠퍼스 앱이라 서울 전체를 볼 일이 없고, 엉뚱한 곳으로 가 헤매지 않게 한다(10-05 요청).
  * 제휴 화면 맞춤 반경(PARTNER_FOCUS_RADIUS_METERS)보다 넉넉해야 근처 제휴 마커가 잘리지 않는다.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { setOpenReport } from '../../lib/mapIntents'
 import type { Building, Facility, Partner, ReportListItem } from '../../types'
 import { hasActiveFilter, type PartnerFilter } from '../../utils/map/partner/partners'
@@ -6,7 +6,8 @@ import { hasActiveFilter, type PartnerFilter } from '../../utils/map/partner/par
 /** 지도 페이지가 보내는, 무언가를 누른 메시지(시트 열고 닫기). */
 export type MapTapMessage =
   | { type: 'buildingTap'; name: string }
-  | { type: 'partnerTap'; id: string }
+  /** groupIds: 같은 건물 업체가 묶인 핀일 때 묶인 업체 id 전체(대표 포함). */
+  | { type: 'partnerTap'; id: string; groupIds?: string[] }
   | { type: 'reportTap'; id: number }
   | { type: 'facilityTap'; buildingName?: string | null }
   | { type: 'reportLongPress'; lat: number; lng: number; buildingName?: string | null }
@@ -47,6 +48,8 @@ export function useMapSelection({
 
   const [selectedBuilding, setSelectedBuilding] = useState<Building | null>(null)
   const [selectedPartner, setSelectedPartner] = useState<Partner | null>(null)
+  /** 마지막으로 누른 '같은 건물 묶음 핀'. 대표 업체 id 와 묶인 업체 id 전체. 묶음이 아닌 핀을 누르면 null. */
+  const [tappedPartnerGroup, setTappedPartnerGroup] = useState<{ leaderId: string; ids: string[] } | null>(null)
   const [selectedReport, setSelectedReport] = useState<ReportListItem | null>(null)
   /** 편의시설 핀을 누른 건물. 그 건물의 (지금 고른 종류) 시설이 몇 층 어디에 있는지 보여 준다. */
   const [selectedFacilityBuilding, setSelectedFacilityBuilding] = useState<string | null>(null)
@@ -133,6 +136,22 @@ export function useMapSelection({
     [postToMap],
   )
 
+  // 업체 시트가 닫히면 묶음 핀의 기억도 지운다. 안 지우면 나중에 검색으로 같은 업체를 열 때 목록부터 뜬다.
+  useEffect(() => {
+    if (selectedPartner === null) setTappedPartnerGroup(null)
+  }, [selectedPartner])
+
+  /**
+   * 지금 고른 업체와 같은 건물로 묶인 업체들(자기 포함, 둘 이상일 때만). 묶음 핀을 눌러 연 시트에서 목록과 '같은 건물' 돌아가기에 쓴다.
+   * 고른 업체가 눌렀던 묶음에 없으면(검색으로 연 업체 등) 빈 배열.
+   */
+  const partnerGroup = useMemo(() => {
+    if (!tappedPartnerGroup || !selectedPartner || !tappedPartnerGroup.ids.includes(selectedPartner.id)) return []
+    return tappedPartnerGroup.ids.flatMap((id) => partners.find((p) => p.id === id) ?? [])
+  }, [tappedPartnerGroup, selectedPartner, partners])
+  /** 묶음 핀을 눌러 막 열었으면 목록부터 보여 준다(대표 업체가 열린 상태). */
+  const partnerListFirst = partnerGroup.length > 1 && tappedPartnerGroup?.leaderId === selectedPartner?.id
+
   /** 제보 시트를 연다. 건물·업체·편의시설 시트는 닫는다. */
   const openReport = useCallback((report: ReportListItem | null) => {
     setSelectedBuilding(null)
@@ -183,6 +202,7 @@ export function useMapSelection({
         }
         case 'partnerTap': {
           const partner = partners.find((p) => p.id === msg.id) ?? null
+          setTappedPartnerGroup(msg.groupIds && msg.groupIds.length > 1 ? { leaderId: msg.id, ids: msg.groupIds } : null)
           setSelectedBuilding(null)
           setSelectedFacilityBuilding(null)
           setSelectedReport(null)
@@ -235,6 +255,8 @@ export function useMapSelection({
     setSelectedBuilding,
     selectedPartner,
     setSelectedPartner,
+    partnerGroup,
+    partnerListFirst,
     selectedReport,
     setSelectedReport,
     selectedFacilityBuilding,

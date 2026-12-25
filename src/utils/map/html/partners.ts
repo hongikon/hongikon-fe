@@ -34,19 +34,27 @@ export const partnersScript = /* js */ `
       var nameColor = selected ? safeColor(partner.color) : '#33363d';
       var nameWeight = selected ? 700 : 600;
       var iconSVG = PARTNER_ICONS[partner.iconKey] || PARTNER_ICONS['기타'];
+      // 같은 건물 업체가 묶인 핀: 배지 모서리에 업체 수, 상호명은 대표 한 곳 + "외 N곳".
+      var memberCount = partner.memberIds ? partner.memberIds.length : 1;
+      var countEl = memberCount > 1
+        ? '<div style="position:absolute;top:-8px;right:-9px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;'
+          + 'background:#fff;border:2px solid ' + safeColor(partner.color) + ';color:' + safeColor(partner.color) + ';font-family:' + PARTNER_FONT
+          + ';font-size:10px;font-weight:700;line-height:14px;text-align:center;pointer-events:none;">' + memberCount + '</div>'
+        : '';
+      var shownName = memberCount > 1 ? partner.name + ' 외 ' + (memberCount - 1) + '곳' : partner.name;
 
       // 배지만 탭 대상으로 둔다(pointer-events:auto). 이름·바깥 박스는 아래에서 none.
       var badgeEl = '<div style="width:' + badge + 'px;height:' + badge + 'px;border-radius:'
         + Math.round(badge * 0.32) + 'px;background:' + safeColor(partner.color)
-        + ';box-shadow:0 1px 4px rgba(0,0,0,0.28),0 0 0 2px #fff;pointer-events:auto;'
+        + ';box-shadow:0 1px 4px rgba(0,0,0,0.28),0 0 0 2px #fff;pointer-events:auto;position:relative;'
         + 'display:flex;align-items:center;justify-content:center;">'
-        + '<span style="width:' + glyph + 'px;height:' + glyph + 'px;display:block;">' + iconSVG + '</span></div>';
+        + '<span style="width:' + glyph + 'px;height:' + glyph + 'px;display:block;">' + iconSVG + '</span>' + countEl + '</div>';
 
       // 상호명은 알약 배경 없이 흰 후광(text-shadow)만 둘러 지도 위에서 읽히게 한다.
       var nameEl = '<div style="margin-top:3px;white-space:nowrap;font-family:' + PARTNER_FONT
         + ';font-size:' + nameSize + 'px;font-weight:' + nameWeight + ';color:' + nameColor
         + ';letter-spacing:-0.2px;text-shadow:0 0 3px #fff,0 0 2px #fff,0 1px 1px rgba(255,255,255,0.9);">'
-        + escapeHTML(partner.name) + '</div>';
+        + escapeHTML(shownName) + '</div>';
 
       return '<div style="display:flex;flex-direction:column;align-items:center;width:100%;pointer-events:none;">'
         + badgeEl + nameEl + '</div>';
@@ -59,6 +67,7 @@ export const partnersScript = /* js */ `
     }
 
     // 업체 id → { marker, partner }. 선택이 바뀔 때 전체(약 120개)를 다시 만들지 않고 바뀐 두 개만 고친다.
+    // 같은 건물로 묶인 업체(partner.memberIds)는 모두 대표 핀 하나의 항목을 가리킨다.
     var partnerMarkerById = {};
     // 상호명이 길어도 가운데 정렬이 유지되도록 넉넉한 고정 너비를 두고, 좌표에는 배지의 중심이 오도록 앵커를 잡는다.
     var PARTNER_BOX_W = 140;
@@ -137,14 +146,16 @@ export const partnersScript = /* js */ `
       }
 
       changeSelectedPartner(nextId);
-      post({ type: 'partnerTap', id: nextId });
+      var picked = currentPartners.filter(function(p) { return p.id === nextId; })[0];
+      post({ type: 'partnerTap', id: nextId, groupIds: picked && picked.memberIds ? picked.memberIds : undefined });
     }
 
     // 업체 목록이 바뀔 때만(setPartners) 전부 다시 만든다. 선택만 바뀔 때는 changeSelectedPartner.
     function renderPartners() {
       removePartnerOverlays();
       currentPartners.forEach(function(partner) {
-        var selected = partner.id === selectedPartnerId;
+        var members = partner.memberIds || [partner.id];
+        var selected = members.indexOf(selectedPartnerId) !== -1;
         var marker = new naver.maps.Marker({
           position: new naver.maps.LatLng(partner.lat, partner.lng),
           map: map,
@@ -157,7 +168,8 @@ export const partnersScript = /* js */ `
         });
         tapOnlyBadge(marker);
         partnerMarkers.push(marker);
-        partnerMarkerById[partner.id] = { marker: marker, partner: partner };
+        var entry = { marker: marker, partner: partner };
+        members.forEach(function(memberId) { partnerMarkerById[memberId] = entry; });
       });
     }
 `
