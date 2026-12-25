@@ -161,6 +161,38 @@ def split(key, name, cat, raw):
     return pages
 
 
+def attach_addenda(pages):
+    """장 전체가 답변 근거로 쓰이므로, 적용 범위를 바꾸는 부칙을 출처와 함께 덧붙인다."""
+    by_key = {p['key']: p for p in pages}
+    # 같은 조 번호라도 규정마다 의미가 다르다. 검토한 조문과 개정 회차만 연결한다.
+    # (부칙 출처, 조문, 대상 장, 예상 회차 수)
+    links = [
+        ('designed', '제8조 제1항', ['designed-ch02', 'campus-auto-ch03'], 1),
+        ('convergence', '제9조', ['convergence-ch02'], 3),
+        ('disability', '제12조', ['disability-ch03'], 1),
+        ('sw-cert', '제3조', ['sw-cert-ch01'], 1),
+    ]
+    for key, article, targets, expected in links:
+        source = by_key[f'reg-{key}-add01']
+        title = source['title'].split(' 부칙')[0]
+        heading = re.compile(r'(?m)^' + article.split()[0] + r'\s*\(([^)]+)\)')
+        match = heading.search(by_key[f'reg-{targets[0]}']['text'])
+        if not match:
+            raise SystemExit(f'{key}: {article} 위치 확인 필요')
+        # 개정 회차별로 시행일과 경과조치를 같이 보존한다. 줄 중간에서 끊긴 문장도 포함한다.
+        blocks = re.split(r'(?m)^부[ \t]*칙[ \t]*$', source['text'])[1:]
+        matches = [' '.join(block.split()) for block in blocks if article in block]
+        if len(matches) != expected:
+            raise SystemExit(f'{key} {article}: 부칙이 변경됨 — 적용 대상과 시행일 확인 필요')
+        for target in targets:
+            page = by_key[f'reg-{target}']
+            if target == 'campus-auto-ch03' and '학생설계전공을 주전공으로' not in page['text']:
+                raise SystemExit('캠퍼스자율전공 주전공 선택 조문 확인 필요')
+            # 색인기가 줄 단위로 자르므로 출처와 적용 조건을 한 줄에 둔다.
+            scope = ' · 신입생 입학연도별 이수학점 적용 기준' if key == 'convergence' else ''
+            page['text'] += f'\n[관련 부칙 · {title} {article}({match[1]}){scope}] ' + ' / '.join(matches)
+
+
 def main():
     offline = '--offline' in sys.argv
     pages = []
@@ -169,6 +201,7 @@ def main():
         arts = sum(len(re.findall(r'(?m)^제\s*\d+\s*조(?:의\s*\d+)?\s*\(', p['text'])) for p in got)
         print(f'{name}: 쪽 {len(got)} · 조문 {arts} · 글자 {sum(len(p["text"]) for p in got):,}')
         pages += got
+    attach_addenda(pages)
     json.dump({'crawledAt': time.strftime('%Y-%m-%d'), 'pages': pages}, open(OUT, 'w', encoding='utf-8'),
               ensure_ascii=False, indent=1)
     print('→', os.path.relpath(OUT, HERE), len(pages), '쪽')
