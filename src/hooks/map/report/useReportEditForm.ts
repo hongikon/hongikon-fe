@@ -56,6 +56,8 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
   /** 로비층(L)이 있는 건물만 그 건물의 층 목록(작성창과 같다). 없으면 null. */
   const floorLevels =
     buildingFloorDialItems(buildings.find((b) => b.id !== undefined && b.id === report?.buildingId) ?? null)?.map((item) => item.value) ?? null
+  /** 층 없이 올린 제보(건물 근처·캠퍼스 밖)는 작성창처럼 층 항목이 없다. */
+  const hasFloor = inBuilding && report?.floor != null
   const trimmedTitle = title.trim()
   const trimmedPlace = placeLabel.trim()
   const isEtc = category === 'ETC'
@@ -101,7 +103,7 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
       const saved = await updateReport(
         report.id,
         {
-          floor: inBuilding ? floor : undefined,
+          floor: hasFloor ? floor : undefined,
           category,
           customCategoryLabel: isEtc && customLabel.trim() ? customLabel.trim() : undefined,
           title: trimmedTitle,
@@ -148,6 +150,7 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     saving,
     error,
     inBuilding,
+    hasFloor,
     isEtc,
     problem,
     startMs,

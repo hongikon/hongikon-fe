@@ -56,6 +56,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
     saving,
     error,
     inBuilding,
+    hasFloor,
     isEtc,
     problem,
     startMs,
@@ -118,7 +119,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
                 accessibilityLabel="장소 설명"
               />
 
-              {inBuilding && (
+              {hasFloor && (
                 <>
                   <Text style={styles.label}>층</Text>
                   <View style={styles.floorRow}>
