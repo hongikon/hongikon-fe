@@ -8,6 +8,7 @@ import { RADIUS } from '../../../constants/spacing'
 import { FONTS } from '../../../constants/typography'
 import MapCrosshair from './MapCrosshair'
 import { isRoutePurpose, locationText, type PickerPurpose, type PickerCenter } from '../../../utils/map/picker/locationPickerOverlay'
+import { useMapData } from '../../../lib/mapData'
 
 interface Props {
   purpose: PickerPurpose
@@ -48,6 +49,7 @@ const CONFIRM: Record<PickerPurpose, string> = {
  * 지도에서 위치 고르기: 가운데 고정 핀 + 위 안내 줄 + 아래 위치·확인 카드. 지도를 움직여 핀 아래로 위치를 맞춘다.
  */
 function LocationPickerOverlay({ purpose, center, routeBuildingName, showTopBar = true, top, bottom, side, onCancel, onConfirm }: Props) {
+  const { buildings } = useMapData()
   const inset = { left: 12 + side, right: 12 + side }
   return (
     <>
@@ -87,7 +89,7 @@ function LocationPickerOverlay({ purpose, center, routeBuildingName, showTopBar 
         <View style={styles.locationRow}>
           <Ionicons name="location" size={16} color={COLORS.primary} />
           <Text style={styles.locationText} numberOfLines={1}>
-            {locationText(purpose, center, routeBuildingName)}
+            {locationText(purpose, center, routeBuildingName, buildings)}
           </Text>
           {/* 위쪽 안내 줄의 X 까지 손을 뻗지 않아도 되게 아래 카드에도 취소를 둔다(10-27 요청).
               오른손 엄지가 닿는 오른쪽, 위치 문구와 같은 줄. */}
