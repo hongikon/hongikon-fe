@@ -3,6 +3,7 @@ import type { Building, ReportListItem } from '../../../types'
 import { formatFloor } from '../../common/floors'
 import { haversineMeters } from '../../common/geo'
 import { formatReportSchedule } from './reportSchedule'
+import { nearPlaceText } from './nearPlace'
 
 /** 공유 링크. 웹판(hongikon.com)의 `/r/{id}` 가 지도를 열고 그 제보 시트를 띄운다(App.tsx `sharedReportIdFromPath`). */
 export const SHARE_ORIGIN = 'https://hongikon.com'
@@ -25,9 +26,14 @@ export function nearestBuildingName(lat: number, lng: number, buildings: readonl
 }
 
 export function reportPlaceText(
-  report: Pick<ReportListItem, 'lat' | 'lng' | 'floor' | 'placeLabel'>,
+  report: Pick<ReportListItem, 'lat' | 'lng' | 'floor' | 'placeLabel' | 'buildingId'>,
   buildings: readonly Building[],
 ): string {
+  // 건물은 있는데 층이 없으면 근처 제보 — 건물명을 함께 보여 준다.
+  if (report.buildingId != null && report.floor == null) {
+    const near = buildings.find((b) => b.id === report.buildingId)
+    if (near) return nearPlaceText(near.name, report.placeLabel, near.shortName)
+  }
   // 작성자가 적은(또는 앱이 채운) 장소 설명이 있으면 그대로 쓴다.
   if (report.placeLabel && report.placeLabel.trim()) return report.placeLabel.trim()
   const building = nearestBuildingName(report.lat, report.lng, buildings)
