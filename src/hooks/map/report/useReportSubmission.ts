@@ -163,7 +163,7 @@ export function useReportSubmission({ target, form, images, checkRequired, reset
       }
 
       if (isStale()) return
-      // 서버 건물 id. 캠퍼스 안 제보는 buildingId·floor 가 필수다(없으면 400). 지도 데이터(`GET /map/data`)의 건물에는
+      // 서버 건물 id. 캠퍼스 안 제보는 buildingId 가 필수다(floor 는 건물 근처면 비운다). 지도 데이터(`GET /map/data`)의 건물에는
       // id 가 실려 오므로 그대로 쓰고, 혹시 없으면(id 를 싣지 않는 서버) 예전처럼 이름으로 서버 건물 목록에서 찾는다.
       // 캠퍼스 밖 제보는 건물·층 없이 보낸다.
       const buildingId = building ? building.id ?? (await getServerBuildingId(building.name)) : undefined

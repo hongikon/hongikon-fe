@@ -24,6 +24,8 @@ interface ComposerPlaceSectionProps {
   onChangePlace: (value: string) => void
   /** 핀 근처 학교 건물을 찾았는지. 없으면 층 다이얼 대신 안내 상자를 보여 준다. */
   hasBuilding: boolean
+  /** 핀이 건물 근처(외곽선 밖)면 층 다이얼을 숨긴다. */
+  nearBuilding: boolean
   offCampus: boolean
   /** 건물 안내 상자를 깜빡이는 애니메이션 스타일(`useAttentionFlash`). */
   buildingFlash: ReturnType<typeof useAttentionFlash>
@@ -48,6 +50,7 @@ export default function ComposerPlaceSection({
   placeEdited,
   onChangePlace,
   hasBuilding,
+  nearBuilding,
   offCampus,
   buildingFlash,
   basement,
@@ -95,7 +98,7 @@ export default function ComposerPlaceSection({
               : `캠퍼스와 홍대 근처(캠퍼스에서 ${REPORT_OFF_CAMPUS_MAX_METERS / 1000}km 안)까지만 제보할 수 있어요. 창을 닫고 핀을 더 가까이 옮겨 주세요.`}
           </Text>
         </Animated.View>
-      ) : (
+      ) : nearBuilding ? null : (
         <>
           <Text style={composerStyles.sectionLabel}>몇 층인가요?</Text>
           {buildingFloorItems ? (
