@@ -7,7 +7,8 @@ import { canLocate } from '../../lib/nearbyPartners/platform'
 import { MY_LOCATION_BUTTON_FROM } from '../../constants/route'
 import { buildMapHTML } from '../../utils/map/mapHtml'
 import { kstTodayYmd } from '../../utils/map/exhibitions'
-import type { ReportListItem } from '../../types'
+import { FOCUS_ZOOM } from '../../constants/map'
+import type { Building, ReportListItem } from '../../types'
 import { useNearbyDebugTools } from './useNearbyDebugTools'
 import { useMapReports } from './useMapReports'
 import { useMapBackHandler } from './useMapBackHandler'
@@ -403,6 +404,26 @@ export function useMapScreen() {
     resyncPicker: picker.resync,
   });
 
+  /** 지도에서 건물을 누를 때처럼 다른 시트를 닫고 건물 시트를 연 뒤, 그 건물로 옮겨 확대한다(강의실 검색·다른 화면의 요청). */
+  const openBuilding = (building: Building) => {
+    search.hide();
+    setSelectedPartner(null);
+    setSelectedFacilityBuilding(null);
+    setSelectedReport(null);
+    setSelectedBuilding(building);
+    postToMap({ type: 'selectBuilding', name: building.name });
+    postToMap({ type: 'focusReport', lat: building.lat, lng: building.lng, zoom: FOCUS_ZOOM });
+  };
+  /** 도착을 정하고 길찾기를 시작한다. 출발을 안 주면 내 위치로 잡는다. */
+  const startRouteTo = ({ building, floor, from }: { building: Building; floor: number | null; from: Building | null }) => {
+    search.hide();
+    setSelectedPartner(null);
+    setSelectedReport(null);
+    route.commitTo(building, floor);
+    if (from) route.commitFrom(from, null);
+    else void myLocation.selectForRoute();
+  };
+
   // 다른 화면에서 넘어온 지도 요청(제보 알림·물어보기·관리 탭 미리보기·정보 제보 위치 찍기 등).
   useMapIntents({
     accessToken,
@@ -422,13 +443,7 @@ export function useMapScreen() {
     showNearbyGroup: search.showNearbyGroup,
     selectPartner: search.selectPartner,
     openFacility: facilityNav.openFacility,
-    openBuilding: (building) => {
-      search.hide();
-      setSelectedPartner(null);
-      setSelectedFacilityBuilding(null);
-      setSelectedReport(null);
-      setSelectedBuilding(building);
-    },
+    openBuilding,
     setAskCard: preview.setAskCard,
     clearPreview: preview.clearPreview,
     showPreview: (target) => {
@@ -438,14 +453,7 @@ export function useMapScreen() {
       setSelectedFacilityBuilding(null);
       preview.showPreview(target);
     },
-    startRouteTo: ({ building, floor, from }) => {
-      search.hide();
-      setSelectedPartner(null);
-      setSelectedReport(null);
-      route.commitTo(building, floor);
-      if (from) route.commitFrom(from, null);
-      else void myLocation.selectForRoute();
-    },
+    startRouteTo,
   });
 
   // ---- 길찾기 가운데 핀(11-30 요청) ----
@@ -668,6 +676,8 @@ export function useMapScreen() {
     handleSwapRoute,
     handleClearRoute,
     handleSelectRouteBuilding,
+    openBuilding,
+    startRouteTo,
     handleRouteEndpointPress,
     handleRouteStripHeight,
     canShowMyLocationButton,

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import { getLiveReports } from '../../apis/reports'
 import { useToast } from '../../components/common/Toast'
-import { FOCUS_ZOOM } from '../../constants/map'
 import { ROUTE_FINDING_ENABLED } from '../../constants/route'
 import { consumeMapIntent, subscribeMapIntent } from '../../lib/mapIntents'
 import type { Building, Facility, Partner, ReportListItem } from '../../types'
@@ -156,10 +155,7 @@ export function useMapIntents({ accessToken, postToMap, buildings, facilities, p
       } else if (kind === 'building') {
         const building = buildings.find((b) => b.code === id)
         if (building) {
-          // 지도에서 건물을 누를 때와 같은 정리(다른 시트를 닫고 건물 배너), 그 건물로 옮겨 확대.
           cb.openBuilding(building)
-          postToMap({ type: 'selectBuilding', name: building.name })
-          postToMap({ type: 'focusReport', lat: building.lat, lng: building.lng, zoom: FOCUS_ZOOM })
           title = building.name
         }
       }

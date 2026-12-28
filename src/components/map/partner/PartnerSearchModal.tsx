@@ -2,8 +2,8 @@ import { View, Text, StyleSheet, SectionList } from 'react-native'
 import { COLORS } from "../../../constants/colors";
 import { FONTS } from "../../../constants/typography";
 import { type PinnedPartnerGroup } from '../../../utils/map/partner/partnerSearchSections'
-import { CategoryHeader, FacilityRow, FarPartnersBlock, PartnerRow } from "./search/SearchRows";
-import type { Facility, Partner } from '../../../types'
+import { CategoryHeader, FacilityRow, FarPartnersBlock, PartnerRow, RoomRow } from "./search/SearchRows";
+import type { Building, Facility, Partner } from '../../../types'
 import ContentColumn from "../../common/ContentColumn";
 import ScreenHeader from "../../common/ScreenHeader";
 import { ModalPanel } from "../../settings/ModalHeader";
@@ -23,6 +23,10 @@ export interface PartnerSearchModalProps {
   onSelect: (partner: Partner) => void;
   /** 편의시설 결과를 골랐다(지도에서 그 시설 종류·건물 시트를 연다). */
   onSelectFacility: (facility: Facility) => void;
+  /** 강의실 결과를 골랐다(지도에서 그 건물 시트를 연다). */
+  onSelectBuilding: (building: Building) => void;
+  /** 강의실 결과의 '길 보기'(그 층을 도착으로 길찾기). */
+  onRouteToRoom: (building: Building, floor: number) => void;
   /**
    * 검색어가 없을 때 목록 맨 위에 따로 모아 보여 줄 업체들. 지도 위 "지도에 안 보이는 N곳" 안내에서
    * 열 때 그 업체들을 바로 고르게 하려고 쓴다.
@@ -33,7 +37,7 @@ export interface PartnerSearchModalProps {
 }
 
 /**
- * 지도 검색(제휴 업체 + 편의시설).
+ * 지도 검색(강의실 코드 + 제휴 업체 + 편의시설).
  * 이미 받아 둔 지도 데이터만 훑기 때문에 네트워크를 타지 않고 한 글자마다 즉시 반응한다.
  * 제휴는 상호명 외에 혜택·주소·소속으로도 걸리므로 '10%할인', '상수동', '총학생회' 같은 검색도 된다.
  * 편의시설은 부서 이름('교무처')·종류('프린터', 별칭 '인쇄')·건물로 찾는다 — 칩만으로 찾기 어려운 행정 부서 등(10-12 요청).
@@ -44,10 +48,12 @@ export default function PartnerSearchModal({
   onClose,
   onSelect,
   onSelectFacility,
+  onSelectBuilding,
+  onRouteToRoom,
   pinned,
   autoFocus = true,
 }: PartnerSearchModalProps) {
-  const { query, setQuery, inputRef, nearbyState, setNearbyState, partners, data, status, reload, resultSections, resultCount, hasQuery, browseSections, pinnedGroup, farCollapsed, setFarCollapsed, farOnTop, collapsedCategories, toggleCategory, visibleSections, handleClose, handleSelect, handleSelectFacility } = usePartnerSearchModal({ visible, onClose, onSelect, onSelectFacility, pinned })
+  const { query, setQuery, inputRef, nearbyState, setNearbyState, partners, data, status, reload, room, resultSections, resultCount, hasQuery, browseSections, pinnedGroup, farCollapsed, setFarCollapsed, farOnTop, collapsedCategories, toggleCategory, visibleSections, handleClose, handleSelect, handleSelectFacility, handleSelectBuilding, handleRouteToRoom } = usePartnerSearchModal({ visible, onClose, onSelect, onSelectFacility, onSelectBuilding, onRouteToRoom, pinned })
 
   const farBlock = pinnedGroup ? (
     <FarPartnersBlock
@@ -75,8 +81,8 @@ export default function PartnerSearchModal({
             inputRef={inputRef}
             value={query}
             onChangeText={setQuery}
-            placeholder="제휴 업체·편의시설 검색"
-            accessibilityLabel="제휴 업체·편의시설 검색"
+            placeholder="강의실·제휴·편의시설 검색"
+            accessibilityLabel="강의실·제휴·편의시설 검색"
             style={styles.searchBar}
           />
         </ScreenHeader>
@@ -105,6 +111,7 @@ export default function PartnerSearchModal({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.list}
             stickySectionHeadersEnabled={false}
+            ListHeaderComponent={room ? <RoomRow room={room} onSelect={handleSelectBuilding} onRoute={handleRouteToRoom} /> : null}
             renderSectionHeader={({ section }) =>
               section.title ? <Text style={styles.resultHeader}>{section.title}</Text> : null
             }
@@ -128,7 +135,7 @@ export default function PartnerSearchModal({
                 {farOnTop && farBlock}
                 <NearbyPartners partners={partners} onSelect={handleSelect} state={nearbyState} onStateChange={setNearbyState} />
                 <Text style={styles.browseHint}>
-                  제휴 업체는 상호명·혜택·주소·소속으로, 편의시설은 부서·종류·건물로 찾을 수 있어요. 예: 총학생회 · 10%할인 · 교무처 · 프린터
+                  제휴 업체는 상호명·혜택·주소·소속으로, 편의시설은 부서·종류·건물로, 강의실은 코드로 찾을 수 있어요. 예: C803 · 총학생회 · 10%할인 · 교무처 · 프린터
                 </Text>
               </>
             }

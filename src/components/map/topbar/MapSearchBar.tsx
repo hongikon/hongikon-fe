@@ -11,7 +11,7 @@ interface Props {
   onPress: () => void
 }
 
-/** 지도 맨 위 검색바. 누르면 제휴 업체·편의시설 검색 창이 열린다(여기서 직접 입력하지 않는다). */
+/** 지도 맨 위 검색바. 누르면 강의실·제휴·편의시설 검색 창이 열린다(여기서 직접 입력하지 않는다). */
 function MapSearchBar({ sideGutter, onPress }: Props) {
   return (
     <View style={[styles.wrap, sideGutter > 0 && { paddingHorizontal: sideGutter }]}>
@@ -20,10 +20,10 @@ function MapSearchBar({ sideGutter, onPress }: Props) {
         activeOpacity={0.7}
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel="제휴 업체·편의시설 검색"
+        accessibilityLabel="강의실·제휴·편의시설 검색"
       >
         <Ionicons name="search" size={18} color={COLORS.textTertiary} />
-        <Text style={styles.placeholder}>제휴 업체·편의시설 검색</Text>
+        <Text style={styles.placeholder}>강의실·제휴·편의시설 검색</Text>
       </TouchableOpacity>
     </View>
   )

@@ -18,6 +18,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.2.0',
+    date: '2026-12-28',
+    title: '강의실 찾기',
+    kind: 'ota',
+    items: [
+      '지도 검색에 C803 같은 강의실 코드를 치면 건물과 층을 알려 주고, 그 층까지 길을 볼 수 있어요.',
+      '소식 검색에서 학과를 고른 뒤 소식 탭을 다시 눌러도 학과 소식에서 나오지 못하던 문제를 고쳤어요.',
+    ],
+  },
+  {
+    version: '1.2.0',
     date: '2026-12-22',
     title: '웹 선택 다이얼 오류 수정',
     kind: 'ota',

@@ -5,10 +5,63 @@ import { facilityKindMeta } from "../../../../constants/facilityKinds";
 import { partnerCategoryMeta } from "../../../../constants/partnerCategories";
 import { RADIUS } from "../../../../constants/spacing";
 import { FONTS } from "../../../../constants/typography";
-import type { Facility, Partner, PartnerCategory } from "../../../../types";
+import type { Building, Facility, Partner, PartnerCategory } from "../../../../types";
 import type { FacilitySearchResult } from "../../../../utils/map/facilitySearch";
 import type { PinnedPartnerGroup } from "../../../../utils/map/partner/partnerSearchSections";
+import type { RoomHint } from "../../../../utils/map/roomCode";
+import Button from "../../../common/Button";
 import { KindIcon } from "../../ChipIcon";
+
+/** 강의실 코드로 찾은 건물·층(결과 맨 위). 층까지 알 때만 '길 보기'를 붙인다. */
+export function RoomRow({
+  room,
+  onSelect,
+  onRoute,
+}: {
+  room: RoomHint<Building>;
+  onSelect: (building: Building) => void;
+  onRoute: (building: Building, floor: number) => void;
+}) {
+  if (room.type === "notice") {
+    return (
+      <View style={styles.roomBox}>
+        <Text style={styles.roomNotice}>{room.message}</Text>
+      </View>
+    );
+  }
+  const { building, floor, title, note } = room;
+  return (
+    <View style={styles.roomBox}>
+      {/* 글자를 키우면 버튼이 아래 줄로 내려간다(고정 높이 없음). */}
+      <View style={styles.roomLine}>
+        <TouchableOpacity
+          style={styles.roomMain}
+          activeOpacity={0.7}
+          onPress={() => onSelect(building)}
+          accessibilityRole="button"
+          accessibilityLabel={`서울캠퍼스 ${title}, ${note ? `${note}, ` : ""}건물 보기`}
+        >
+          <Text style={styles.name}>{title}</Text>
+          <Text style={styles.address}>{note ? `서울캠퍼스 · ${note}` : "서울캠퍼스"}</Text>
+        </TouchableOpacity>
+        {floor !== null && (
+          <Button
+            label="길 보기"
+            variant="outline"
+            size="sm"
+            fullWidth={false}
+            onPress={() => onRoute(building, floor)}
+            accessibilityLabel={`${title}까지 길 보기`}
+          />
+        )}
+      </View>
+      <Text style={styles.roomHint}>
+        세종캠퍼스와 기숙사에도 같은 코드가 있어요. 강의계획서의 캠퍼스를 확인해 주세요.
+        {floor !== null && " 길을 그리면 도착 건물과 층은 서버로 보내요."}
+      </Text>
+    </View>
+  );
+}
 
 /** 검색 결과의 편의시설 한 줄(종류 아이콘 · 이름 · 건물·층). */
 export function FacilityRow({
@@ -183,6 +236,16 @@ export function CategoryHeader({
 }
 
 const styles = StyleSheet.create({
+  roomBox: {
+    gap: 8,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
+  },
+  roomLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
+  roomMain: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 4 },
+  roomNotice: { fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular, color: COLORS.textPrimary },
+  roomHint: { fontSize: 12, lineHeight: 17, fontFamily: FONTS.regular, color: COLORS.textTertiary },
   pinnedBox: { paddingBottom: 4 },
   pinnedBoxTop: { marginTop: 4, borderBottomWidth: 1, borderBottomColor: COLORS.border },
   pinnedBoxBottom: { marginTop: 8, borderTopWidth: 1, borderTopColor: COLORS.border },

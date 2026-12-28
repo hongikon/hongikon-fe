@@ -136,6 +136,7 @@ function routeForNotification(data: PushNotificationData): void {
   if (!navigationRef.isReady()) return
 
   const target = notificationTarget(data)
+  // pop: true — 소식 상세 등을 보던 중이면 밑에 있는 Main 으로 돌아간다. 없으면 지도까지 든 Main 이 하나 더 쌓인다.
   switch (target.kind) {
     case 'news':
       navigationRef.navigate('NewsDetail', { newsId: target.newsId })
@@ -144,21 +145,21 @@ function routeForNotification(data: PushNotificationData): void {
       if (target.focusReportId !== null) requestMapIntent({ type: 'focusReport', reportId: target.focusReportId })
       if (target.nearbyPartnerIds) requestMapIntent({ type: 'nearbyGroup', partnerIds: target.nearbyPartnerIds })
       else if (target.focusPartnerId) requestMapIntent({ type: 'focusPartner', partnerId: target.focusPartnerId })
-      navigationRef.navigate('Main', { screen: 'Map' })
+      navigationRef.navigate('Main', { screen: 'Map' }, { pop: true })
       return
     case 'myReports':
       requestSettingsIntent({ type: 'openMyReports', reportId: target.reportId })
-      navigationRef.navigate('Main', { screen: 'Settings' })
+      navigationRef.navigate('Main', { screen: 'Settings' }, { pop: true })
       return
     case 'admin':
       requestAdminIntent(target.intent)
       navigateToAdminTab()
       return
     case 'settings':
-      navigationRef.navigate('Main', { screen: 'Settings' })
+      navigationRef.navigate('Main', { screen: 'Settings' }, { pop: true })
       return
     case 'community':
-      navigationRef.navigate('Main', { screen: 'Community', params: { screen: 'CommunityHome' } })
+      navigationRef.navigate('Main', { screen: 'Community', params: { screen: 'CommunityHome' } }, { pop: true })
       return
     case 'none':
       return

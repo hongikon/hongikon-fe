@@ -33,8 +33,8 @@ export function useNewsSearchScreen({ navigation, route }: Pick<Props, 'navigati
   )
 
   const handleSelectDept = useCallback(
-    (id: string, name: string) => // 학과 소식은 소식 탭 안의 화면이다(탭바 유지). 검색 화면은 닫고 그쪽으로 간다.
-      navigation.navigate('Main', { screen: 'News', params: { screen: 'DeptNews', params: { deptId: id, deptName: name } } }),
+    (id: string, name: string) => // initial: false 로 소식 첫 화면을 밑에 깔고(탭을 다시 누르면 나온다), pop: true 로 Main 을 하나 더 쌓지 않는다. 학과 소식은 소식 탭 안의 화면이다(탭바 유지). 검색 화면은 닫고 그쪽으로 간다.
+      navigation.navigate('Main', { screen: 'News', params: { screen: 'DeptNews', initial: false, params: { deptId: id, deptName: name } } }, { pop: true }),
     [navigation],
   )
 
