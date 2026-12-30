@@ -18,10 +18,12 @@ interface Props {
   onAdd?: () => void
   /** 수정창: 목록 0번이 대표 핀이다(작성창은 대표 핀이 위에 따로 있다). */
   mainFirst?: boolean
+  /** 작성창: 추가·삭제·위치는 핀 편집 화면에서 다룬다. */
+  fixedPins?: boolean
 }
 
 /** 핀 카드 목록과 '장소 추가'. */
-export default function ComposerExtraPlaces({ form, onAdd, mainFirst = false }: Props) {
+export default function ComposerExtraPlaces({ form, onAdd, mainFirst = false, fixedPins = false }: Props) {
   const { extraPlaces } = form
   const max = REPORT_MAX_EXTRA_PLACES + (mainFirst ? 1 : 0)
   const several = !mainFirst || extraPlaces.length > 1
@@ -36,7 +38,7 @@ export default function ComposerExtraPlaces({ form, onAdd, mainFirst = false }: 
           <View key={`${draft.key}-${index}`} style={[styles.card, isMain && styles.mainCard]}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>{name}</Text>
-              {!isMain && (
+              {!isMain && !fixedPins && (
                 <Pressable
                   onPress={() => form.removePlace(draft.key)}
                   hitSlop={10}
@@ -67,7 +69,7 @@ export default function ComposerExtraPlaces({ form, onAdd, mainFirst = false }: 
               </View>
             )}
             {place.problem && <Text style={composerStyles.fieldHint}>{place.problem}</Text>}
-            {mainFirst && !isMain && (
+            {mainFirst && !isMain && !fixedPins && (
               <Pressable
                 onPress={() => form.promotePlace(draft.key)}
                 style={({ pressed }) => [styles.promote, pressed && styles.pressed]}

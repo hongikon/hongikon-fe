@@ -24,6 +24,7 @@ import { useFacilityNavigation } from './useFacilityNavigation'
 import { useMapSearch } from './useMapSearch'
 import { useMapSelection } from './useMapSelection'
 import { useReportComposer } from './useReportComposer'
+import { newPin, usePinEditor } from './report/usePinEditor'
 import { useMapNotices } from './useMapNotices'
 import { useSheetActions } from './useSheetActions'
 import { useMapCamera } from './useMapCamera'
@@ -154,7 +155,7 @@ export function useMapScreen() {
       setSelectedPartner(null);
       setSelectedReport(null);
       setSelectedFacilityBuilding(null);
-      reportComposer.open(at);
+      pinEditor.open([newPin(at)], reportComposer.open);
     },
     onLeaveBuildingFacility: () => facilityNav.leave(),
   });
@@ -166,7 +167,7 @@ export function useMapScreen() {
     logout,
     reportsOn,
     retryReports: reportsResource.retry,
-    startPicker: () => picker.start("report"),
+    startPicker: () => pinEditor.open([], reportComposer.open),
   });
   const { reportTarget, requireLogin } = reportComposer;
   // 지도 위에 얹는 검토용 임시 핀과 물어보기 설명 카드.
@@ -226,7 +227,6 @@ export function useMapScreen() {
       if (purpose !== "reportExtra") setSelectedReport(null);
       setSelectedFacilityBuilding(null);
     },
-    onConfirmReport: (center) => reportComposer.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
     onConfirmReportExtra: (center) => onPlacePickedRef.current?.(center),
     onConfirmPartner: (center) =>
       infoSuggest.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
@@ -236,6 +236,10 @@ export function useMapScreen() {
     onCancelPartner: (previous) => infoSuggest.open(previous),
   });
   const pickingLocation = picker.picking;
+  const pinEditor = usePinEditor(postToMap, picker);
+  const handleEditReportPins = () => {
+    if (reportComposer.reportPins) pinEditor.open(reportComposer.reportPins, reportComposer.open, true);
+  };
   const pickingExtraPlace = picker.picking && picker.purpose === "reportExtra";
   const startPicker = picker.start;
   const handleRequestReportPlace = useCallback(
@@ -356,6 +360,7 @@ export function useMapScreen() {
     handleRouteTap: route.handleRouteTap,
     ignoresMapTap: route.ignoresMapTap,
     handlePickerCenter: picker.handleCenterMessage,
+    handleEditorPinTap: pinEditor.select,
     handleNearbyCenter: nearbyDebug.handleCenter,
     reportMapAuthFailure,
     handleSelectionTap,
@@ -503,7 +508,7 @@ export function useMapScreen() {
 
   // 안드로이드 뒤로가기(웹은 Esc): 열린 창·위치 고르기·시트를 위에서부터 하나씩 닫는다.
   useMapBackHandler({
-    windowOpen: search.visible || showRoute || (reportTarget !== null && !pickingExtraPlace) || infoSuggest.visible,
+    windowOpen: search.visible || showRoute || (reportTarget !== null && !pickingExtraPlace && !pinEditor.active) || infoSuggest.visible,
     pickingLocation,
     cancelPicker: handleCancelReportPicker,
     selectedReport,
@@ -701,6 +706,8 @@ export function useMapScreen() {
     handleSelectHotReport,
     handleFocusReportPlace,
     pickingExtraPlace,
+    pinEditor,
+    handleEditReportPins,
     handleRequestReportPlace,
     handleShowOffscreenPartners,
     handleSelectMyLocationPress,

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { getServerBuildingId } from '../../../apis/buildings'
 import type { Building, CreateReportInput } from '../../../types'
-import { resolvePlaceDraft, type ReportPlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
+import { resolvePlaceDraft, syncDrafts, type ReportPin, type ReportPlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
 
 /** 작성·수정창이 함께 쓰는 추가 핀 목록. */
 export function usePlaceDrafts() {
@@ -29,6 +29,7 @@ export function usePlaceDrafts() {
         ;[next[0], next[at]] = [next[at], next[0]]
         return next
       }),
+    syncPins: (pins: readonly ReportPin[]) => setExtraPlaces((prev) => syncDrafts(prev, pins)),
     removePlace: (key: number) => setExtraPlaces((prev) => prev.filter((place) => place.key !== key)),
     loadPlaces: (subtitle: string, drafts: Omit<ReportPlaceDraft, 'key'>[]) => {
       setPlaceSubtitle(subtitle)

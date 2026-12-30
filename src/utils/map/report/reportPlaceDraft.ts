@@ -68,3 +68,30 @@ export function splitForUpdate(list: readonly ReportPlaceDraft[]) {
   extras[at - 1] = list[0]
   return { main: list[at], extras, mainPlaceIndex: at - 1 }
 }
+
+/** 핀 편집 화면이 주고받는 핀 하나. 목록 0번이 대표다. */
+export interface ReportPin {
+  key: number
+  lat: number
+  lng: number
+  buildingName: string | null
+}
+
+/** 핀 목록에 맞춰 입력값을 옮긴다. 입력값은 key 를 따라가고, 건물이 바뀐 핀의 장소 설명은 새 건물 이름으로 되돌린다. */
+export function syncDrafts(prev: readonly ReportPlaceDraft[], pins: readonly ReportPin[]): ReportPlaceDraft[] {
+  return pins.map((pin) => {
+    const old = prev.find((draft) => draft.key === pin.key)
+    if (!old) return { ...pin, subtitle: '', floor: 1, placeLabel: null }
+    return { ...old, ...pin, placeLabel: old.buildingName === pin.buildingName ? old.placeLabel : null }
+  })
+}
+
+/** 핀 목록에 보일 위치 이름. blocked 면 그 위치로는 제보할 수 없다. */
+export function pinPlace(pin: ReportPin, buildings: readonly Building[]): { label: string; blocked: boolean } {
+  const { building, nearBuilding, problem } = resolvePlaceDraft(
+    { ...pin, subtitle: '', floor: 1, placeLabel: '-' },
+    buildings,
+  )
+  if (building) return { label: nearBuilding ? `${building.name} 근처` : building.name, blocked: false }
+  return problem ? { label: '제보할 수 없는 위치', blocked: true } : { label: '캠퍼스 밖', blocked: false }
+}

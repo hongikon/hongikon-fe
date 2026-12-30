@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ReportTarget } from '../../components/map/report/ReportComposerModal'
+import type { ReportPin } from '../../utils/map/report/reportPlaceDraft'
 import { promptLogin } from '../../utils/map/report/reports'
 
 interface Options {
@@ -19,8 +20,9 @@ interface Options {
 export function useReportComposer(options: Options) {
   const optionsRef = useRef(options)
   optionsRef.current = options
-  // 지도를 길게 눌러 잡은 제보 위치. null 이면 작성창이 닫혀 있다.
-  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
+  // 핀 편집 화면에서 확정한 핀(0번이 대표). null 이면 작성창이 닫혀 있다.
+  const [reportPins, setReportPins] = useState<ReportPin[] | null>(null)
+  const reportTarget: ReportTarget | null = reportPins?.[0] ?? null
 
   /** 제보는 로그인이 필요하다. 게스트면 로그인을 묻고 false. */
   const requireLogin = useCallback((): boolean => {
@@ -48,7 +50,7 @@ export function useReportComposer(options: Options) {
     if (reportsOn) retryReports()
   }, [])
 
-  const close = useCallback(() => setReportTarget(null), [])
+  const close = useCallback(() => setReportPins(null), [])
 
-  return { reportTarget, open: setReportTarget, close, requireLogin, handleStartPicker, handleCreated }
+  return { reportTarget, reportPins, open: setReportPins, close, requireLogin, handleStartPicker, handleCreated }
 }

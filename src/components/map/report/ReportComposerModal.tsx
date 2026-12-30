@@ -9,6 +9,8 @@ import {
 import AppModal from '../../common/AppModal'
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context'
 import { COLORS } from '../../../constants/colors'
+import { FONTS } from '../../../constants/typography'
+import type { ReportPin } from '../../../utils/map/report/reportPlaceDraft'
 import { SHEET_MAX_WIDTH } from '../../../constants/layout'
 import ScreenHeader from '../../common/ScreenHeader'
 import Button from '../../common/Button'
@@ -17,7 +19,6 @@ import TextField from '../../common/TextField'
 import { REPORT_CONTENT_MAX_LENGTH, REPORT_TITLE_MAX_LENGTH } from '../../../constants/report'
 import ReportScheduleFields from '../ReportScheduleFields'
 import { ToastViewport } from '../../common/Toast'
-import { useAttentionFlash } from '../../../hooks/common/useAttentionFlash'
 import { useReportComposerForm } from '../../../hooks/map/report/useReportComposerForm'
 import { useReportImages } from '../../../hooks/map/report/useReportImages'
 import { useRequiredFieldFlash } from '../../../hooks/map/report/useRequiredFieldFlash'
@@ -25,7 +26,6 @@ import { useReportSubmission } from '../../../hooks/map/report/useReportSubmissi
 import type { Report } from '../../../types'
 import { RADIUS } from '../../../constants/spacing'
 import ComposerSuccess from './composer/ComposerSuccess'
-import ComposerPlaceSection from './composer/ComposerPlaceSection'
 import ComposerCategorySection from './composer/ComposerCategorySection'
 import ComposerExtraPlaces from './composer/ComposerExtraPlaces'
 import ComposerPhotoSection from './composer/ComposerPhotoSection'
@@ -41,13 +41,13 @@ export interface ReportTarget {
 }
 
 interface ReportComposerModalProps {
-  target: ReportTarget | null
+  /** 핀 편집 화면에서 확정한 핀(0번이 대표). null 이면 닫힘. */
+  pins: ReportPin[] | null
   onClose: () => void
   onCreated: (report: Report) => void
-  /** 추가 핀을 고르는 동안 창을 숨긴다(입력값은 유지). */
+  /** 핀 위치를 고치는 동안 창을 숨긴다(입력값은 유지). */
   hidden: boolean
-  /** 지도에서 위치를 고르게 하고, 확인하면 그 위치를 넘겨 준다. */
-  onRequestPlace: (onPicked: (at: ReportTarget) => void) => void
+  onEditPins: () => void
 }
 
 /**
@@ -60,17 +60,17 @@ interface ReportComposerModalProps {
  * 등록 흐름(사진 업로드 → 등록 → 완료 화면)은 `useReportSubmission` 이 맡는다.
  */
 export default function ReportComposerModal({
-  target,
+  pins,
   onClose,
   onCreated,
   hidden,
-  onRequestPlace,
+  onEditPins,
 }: ReportComposerModalProps) {
-  const form = useReportComposerForm(target)
+  const target = pins?.[0] ?? null
+  const form = useReportComposerForm(pins)
   const images = useReportImages()
   const required = useRequiredFieldFlash(form.missing)
   const { flash, flaggedMessage } = required
-  const buildingFlash = useAttentionFlash(flash.building, required.missingMessage('building') !== null, COLORS.warningSoft)
   const {
     submitting,
     submitError,
@@ -127,28 +127,13 @@ export default function ReportComposerModal({
                   // 키보드를 띄운 채로도 아래로 끌어 내리면 키보드가 따라 내려간다(가려진 '제보 올리기'로 갈 수 있게).
                   keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'}
                 >
-                  <ComposerPlaceSection
-                    target={target}
-                    shownPlace={form.shownPlace}
-                    placeEdited={form.placeEdited}
-                    onChangePlace={form.handleChangePlace}
-                    subtitle={form.placeSubtitle}
-                    onChangeSubtitle={form.extraPlaces.length > 0 ? form.setPlaceSubtitle : undefined}
-                    hasBuilding={form.building !== null}
-                    nearBuilding={form.noFloor}
-                    offCampus={form.offCampus}
-                    buildingFlash={buildingFlash}
-                    basement={form.basement}
-                    onChangeBasement={form.setBasement}
-                    floorItems={form.floorItems}
-                    floorNumber={form.floorNumber}
-                    onChangeFloorNumber={form.setFloorNumber}
-                    buildingFloorItems={form.buildingFloorItems}
-                    buildingFloor={form.buildingFloor}
-                    onChangeBuildingFloor={form.setBuildingFloor}
-                  />
-
-                  <ComposerExtraPlaces form={form} onAdd={() => onRequestPlace(form.addPlace)} />
+                  <View style={styles.placeHeader}>
+                    <Text style={composerStyles.sectionLabel}>장소</Text>
+                    <Pressable onPress={onEditPins} hitSlop={8} accessibilityRole="button">
+                      <Text style={styles.editPins}>위치 수정</Text>
+                    </Pressable>
+                  </View>
+                  <ComposerExtraPlaces form={form} mainFirst fixedPins />
 
                   <ComposerCategorySection
                     labelRef={required.categoryLabelRef}
@@ -287,6 +272,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   scrollArea: { flex: 1 },
+  placeHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  editPins: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.primary },
   body: { padding: 16, paddingBottom: 24 },
   belowField: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   belowFieldHint: { flex: 1, marginTop: 4 },

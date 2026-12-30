@@ -215,6 +215,34 @@ export const messagesScript = /* js */ `
           map.panTo(new naver.maps.LatLng(${CAMPUS_CENTER.lat}, ${CAMPUS_CENTER.lng}), { duration: 420, easing: 'easeOutCubic' });
         }
 
+        if (msg.type === 'movePicker') {
+          cancelFocus();
+          map.setCenter(new naver.maps.LatLng(msg.lat, msg.lng));
+        }
+
+        if (msg.type === 'setEditorPins') {
+          editorPinMarkers.forEach(function(marker) { marker.setMap(null); });
+          editorPinMarkers = (msg.pins || []).map(function(pin) {
+            var marker = new naver.maps.Marker({
+              position: new naver.maps.LatLng(pin.lat, pin.lng),
+              map: map,
+              zIndex: 400,
+              icon: {
+                content: '<div style="width:28px;height:28px;border-radius:50%;box-sizing:border-box;background:#fff;'
+                  + 'border:2px solid ' + REPORT_PIN_COLOR + ';color:' + REPORT_PIN_COLOR + ';font:700 14px sans-serif;'
+                  + 'display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.25);">'
+                  + Number(pin.n) + '</div>',
+                anchor: new naver.maps.Point(14, 14),
+              },
+            });
+            naver.maps.Event.addListener(marker, 'click', function() {
+              lastMarkerClickAt = new Date().getTime();
+              post({ type: 'editorPinTap', index: Number(pin.n) - 1 });
+            });
+            return marker;
+          });
+        }
+
         if (msg.type === 'startLocationPicker') {
           cancelLongPress();
           pickerActive = true;
