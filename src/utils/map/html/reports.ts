@@ -18,7 +18,7 @@ export const reportsScript = /* js */ `
         + '" style="display:block;">' + inner + '</svg>';
     }
 
-    function reportLabelHTML(item) {
+    function reportLabelHTML(item, showTag) {
       var badge = 30;
       var color = REPORT_PIN_COLOR;
       // 앱보다 서버가 먼저 새 카테고리를 내려보내도 '기타' 아이콘으로 그린다(reportCategoryMeta 와 같은 처리).
@@ -69,8 +69,15 @@ export const reportsScript = /* js */ `
           + escapeHTML(item.sub) + '</div>'
         : '';
 
+      var tagEl = showTag
+        ? '<div style="margin-top:1px;white-space:nowrap;max-width:150px;overflow:hidden;pointer-events:auto;'
+          + 'text-overflow:ellipsis;font-family:' + PARTNER_FONT + ';font-size:10.5px;font-weight:600;color:#4b5563;'
+          + 'letter-spacing:-0.2px;text-shadow:0 0 3px #fff,0 0 2px #fff,0 1px 1px rgba(255,255,255,0.9);">'
+          + escapeHTML(item.tag) + '</div>'
+        : '';
+
       return '<div style="display:flex;flex-direction:column;align-items:center;width:100%;pointer-events:none;">'
-        + badgeEl + nameEl + subEl + '</div>';
+        + badgeEl + nameEl + tagEl + subEl + '</div>';
     }
 
     function removeReportOverlays() {
@@ -78,24 +85,32 @@ export const reportsScript = /* js */ `
       reportMarkers = [];
     }
 
+    function selectReportPin(selection) {
+      selectedReportPin = selection;
+      renderReports(reportItems);
+    }
+
     function renderReports(items) {
       removeReportOverlays();
+      reportItems = items;
       var boxW = 160;
       var padTop = 3;
       var badge = 30;
       var boxH = padTop + badge + 5 + 18;
 
       items.forEach(function(item) {
-        var itemH = item.sub ? boxH + 15 : boxH;
+        var selected = !!selectedReportPin && selectedReportPin.id === item.id && selectedReportPin.pin === item.pin;
+        var showTag = selected && !!item.tag;
+        var itemH = boxH + (item.sub ? 15 : 0) + (showTag ? 15 : 0);
         var marker = new naver.maps.Marker({
           position: new naver.maps.LatLng(item.lat, item.lng),
           map: map,
           // 진행 중 제보가 예정 제보 위로 오게 한다.
           // HOT 제보는 다른 제보 위로 올린다.
-          zIndex: item.upcoming ? 290 : item.hot ? 310 : 300,
+          zIndex: selected ? 320 : item.upcoming ? 290 : item.hot ? 310 : 300,
           icon: {
             content: '<div style="width:' + boxW + 'px;padding-top:' + padTop + 'px;pointer-events:none;">'
-              + reportLabelHTML(item) + '</div>',
+              + reportLabelHTML(item, showTag) + '</div>',
             size: new naver.maps.Size(boxW, itemH),
             anchor: new naver.maps.Point(boxW / 2, padTop + badge / 2),
           },
@@ -105,6 +120,8 @@ export const reportsScript = /* js */ `
           lastMarkerClickAt = new Date().getTime();
           focusOn(item.lat, item.lng);
           post({ type: 'reportTap', id: item.id });
+          // 누른 마커를 그 클릭 처리 안에서 지우지 않게 다음 틱에 다시 그린다.
+          if (item.pin !== undefined) setTimeout(function() { selectReportPin({ id: item.id, pin: item.pin }); }, 0);
         });
         tapOnlyBadge(marker);
         reportMarkers.push(marker);

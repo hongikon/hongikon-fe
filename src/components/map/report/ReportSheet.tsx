@@ -34,7 +34,7 @@ export interface ReportSheetProps {
   report: ReportListItem
   onClose: () => void
   /** 장소 목록에서 고른 핀으로 지도를 옮긴다. */
-  onFocusPlace?: (place: { lat: number; lng: number }) => void
+  onFocusPlace?: (place: { id: number; pin: number; lat: number; lng: number }) => void
   /** 내 제보를 고치거나 지운 뒤 — 지도 목록을 다시 받는다. */
   onChanged?: () => void
   /**
@@ -116,7 +116,7 @@ function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName
       <SheetScrollBody sheetGesture={bodyGesture} onContentSizeChange={onContentSizeChange} sheetGestureDisabled={menuOpen || owner.ownerMenuOpen || owner.scheduleOpen || viewerIndex !== null} style={{ height: bodyHeight }} bounces={false}>
       {/* 장소: 작성자가 고친 장소 설명, 없으면 핀 근처 건물·층. */}
       {report.extraPlaces?.length ? (
-        <ReportPlaceList report={report} buildings={buildings} onPressPlace={onFocusPlace} />
+        <ReportPlaceList report={report} buildings={buildings} onPressPlace={(place, pin) => onFocusPlace?.({ id: report.id, pin, lat: place.lat, lng: place.lng })} />
       ) : (
         <View style={styles.placeRow}>
           <Ionicons name="location-outline" size={13} color={COLORS.textSecondary} />

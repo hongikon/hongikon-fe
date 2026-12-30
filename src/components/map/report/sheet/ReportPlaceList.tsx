@@ -9,7 +9,7 @@ import { reportPlaceText } from '../../../../utils/map/report/shareReport'
 interface Props {
   report: ReportListItem
   buildings: readonly Building[]
-  onPressPlace?: (place: { lat: number; lng: number }) => void
+  onPressPlace?: (place: { lat: number; lng: number }, pin: number) => void
 }
 
 /** 핀이 여러 개인 제보의 장소 목록. 누르면 지도가 그 핀으로 간다. */
@@ -22,7 +22,7 @@ export default function ReportPlaceList({ report, buildings, onPressPlace }: Pro
         return (
           <Pressable
             key={index}
-            onPress={() => onPressPlace?.(place)}
+            onPress={() => onPressPlace?.(place, index)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel={`${label}, 지도에서 보기`}
