@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { REPORT_MAX_DURATION_DAYS, REPORT_START_MAX_DAYS, dayChipLabel, canRunDaily, kstDateKey, kstMidnight, nextStepAfter, parseReportDays } from '../../../utils/map/report/reportSchedule'
+import { REPORT_START_MAX_DAYS, dayChipLabel, maxDurationDays, canRunDaily, kstDateKey, kstMidnight, nextStepAfter, parseReportDays } from '../../../utils/map/report/reportSchedule'
 import { parseServerTime } from '../../../utils/common/serverTime'
 import { reportDaysFor, type EditableDay } from '../../../utils/map/report/reportDays'
-import { normalizeDays, DAY_MS, MAX_DURATION_MS } from '../../../utils/map/report/reportScheduleEditModal'
+import { normalizeDays, DAY_MS } from '../../../utils/map/report/reportScheduleEditModal'
 import type { ReportScheduleEditModalProps } from '../../../components/map/report/ReportScheduleEditModal'
 
 /** ReportScheduleEditModal 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
-export function useReportScheduleEditModal({ visible, startsAt, endsAt, days }: Pick<ReportScheduleEditModalProps, 'visible' | 'startsAt' | 'endsAt' | 'days'>) {
+export function useReportScheduleEditModal({ visible, startsAt, endsAt, days, category }: Pick<ReportScheduleEditModalProps, 'visible' | 'startsAt' | 'endsAt' | 'days' | 'category'>) {
+  const maxDays = maxDurationDays(category)
+  const maxMs = maxDays * DAY_MS
   const insets = useSafeAreaInsets()
   const originalStartMs = parseServerTime(startsAt)
   const [startMs, setStartMs] = useState(originalStartMs)
@@ -49,8 +51,8 @@ export function useReportScheduleEditModal({ visible, startsAt, endsAt, days }: 
   )
   const endBase = kstMidnight(startMs)
   const endValid = useCallback(
-    (ms: number) => ms > startMs && ms - startMs <= MAX_DURATION_MS && ms > now,
-    [startMs, now],
+    (ms: number) => ms > startMs && ms - startMs <= maxMs && ms > now,
+    [startMs, now, maxMs],
   )
   const startDayLabel = useCallback((index: number) => dayChipLabel(index, now), [now])
   const endDayLabel = useCallback(
@@ -63,8 +65,8 @@ export function useReportScheduleEditModal({ visible, startsAt, endsAt, days }: 
       ? '종료 시각은 시작 시각보다 뒤여야 해요.'
       : endMs <= now
         ? '종료 시각이 이미 지났어요.'
-        : endMs - startMs > MAX_DURATION_MS
-          ? `진행 기간은 최대 ${REPORT_MAX_DURATION_DAYS}일까지 정할 수 있어요.`
+        : endMs - startMs > maxMs
+          ? `진행 기간은 최대 ${maxDays}일까지 정할 수 있어요.`
           : null
   const dailyAvailable = canRunDaily(startMs, endMs)
   const nextDays = reportDaysFor(daily && dailyAvailable, startMs, endMs, editedDays)
@@ -94,5 +96,6 @@ export function useReportScheduleEditModal({ visible, startsAt, endsAt, days }: 
     problem,
     nextDays,
     unchanged,
+    maxDays,
   }
 }

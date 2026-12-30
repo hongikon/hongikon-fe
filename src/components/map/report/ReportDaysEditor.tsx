@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../constants/colors'
 import { FONTS } from '../../../constants/typography'
 import { RADIUS } from '../../../constants/spacing'
-import { formatClock, formatDay } from '../../../utils/map/report/reportSchedule'
+import { formatClock, formatDay, tooLongForDaily } from '../../../utils/map/report/reportSchedule'
 import { MINUTE_MS, STEP_MS, type EditableDay, type ReportDaysPatch } from '../../../utils/map/report/reportDays'
 import { useReportDaysEditor } from '../../../hooks/map/report/useReportDaysEditor'
 import ReportTimeSheet from './ReportTimeSheet'
@@ -24,6 +24,8 @@ interface ReportDaysEditorProps {
   /** 첫날 시작을 바꿀 수 없으면(이미 시작한 제보의 시간 수정) true. */
   startLocked?: boolean
   disabled?: boolean
+  /** 카테고리의 진행 기간 상한(일). */
+  maxDays?: number
 }
 
 /**
@@ -43,6 +45,7 @@ export default function ReportDaysEditor({
   startIsNow = false,
   startLocked = false,
   disabled,
+  maxDays,
 }: ReportDaysEditorProps) {
   const {
     multiDay,
@@ -69,7 +72,10 @@ export default function ReportDaysEditor({
     hoursMidnight,
     hoursValid,
     confirmHours,
-  } = useReportDaysEditor({ startMs, endMs, enabled, edited, onChange, earliestStart, startIsNow, startLocked })
+  } = useReportDaysEditor({ startMs, endMs, enabled, edited, onChange, earliestStart, startIsNow, startLocked, maxDays })
+
+  // 8일이 넘으면 서버가 받지 않아 체크 자체를 숨긴다.
+  if (tooLongForDaily(startMs, endMs)) return null
 
   const firstRange = `${formatClock(startMs)}~${formatClock(endMs)}`
   return (

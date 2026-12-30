@@ -6,10 +6,11 @@ import { FONTS } from '../../../constants/typography'
 import Button from '../../common/Button'
 import ReportTimeSheet from './ReportTimeSheet'
 import { menuStyles } from './ModerationMenu'
-import { REPORT_MAX_DURATION_DAYS, REPORT_START_MAX_DAYS, REPORT_TIME_STEP_MINUTES, formatClock, formatDay, type ReportDayHours } from '../../../utils/map/report/reportSchedule'
+import { REPORT_START_MAX_DAYS, REPORT_TIME_STEP_MINUTES, formatClock, formatDay, type ReportDayHours } from '../../../utils/map/report/reportSchedule'
 import ReportDaysEditor from './ReportDaysEditor'
 import { useReportScheduleEditModal } from '../../../hooks/map/report/useReportScheduleEditModal'
-import { MAX_DURATION_MS } from '../../../utils/map/report/reportScheduleEditModal'
+import { DAY_MS } from '../../../utils/map/report/reportScheduleEditModal'
+import type { ReportCategory } from '../../../types'
 
 const STEP_MS = REPORT_TIME_STEP_MINUTES * 60 * 1000
 
@@ -21,6 +22,8 @@ export interface ReportScheduleEditModalProps {
   /** 날짜별 운영 시간(여러 날 제보). 없으면 한 번짜리. */
   days?: ReportDayHours[] | null
   saving: boolean
+  /** 고른 카테고리. 공사·통제는 진행 기간 상한이 길다. */
+  category?: ReportCategory
   onClose: () => void
   /** 시작을 고치지 않았으면 받은 startsAt 문자열을 그대로 넘긴다(서버가 같은 값이면 지난 시작도 받는다). */
   onSave: (next: { startsAt: string; endsAt: string; days?: ReportDayHours[] }) => void
@@ -36,10 +39,11 @@ export default function ReportScheduleEditModal({
   endsAt,
   days,
   saving,
+  category,
   onClose,
   onSave,
 }: ReportScheduleEditModalProps) {
-  const { insets, startMs, setStartMs, endMs, setEndMs, picker, setPicker, daily, setDaily, editedDays, setEditedDays, started, startChanged, todayMidnight, firstValidStart, startValid, endBase, endValid, startDayLabel, endDayLabel, problem, nextDays, unchanged } = useReportScheduleEditModal({ visible, startsAt, endsAt, days })
+  const { insets, startMs, setStartMs, endMs, setEndMs, picker, setPicker, daily, setDaily, editedDays, setEditedDays, started, startChanged, todayMidnight, firstValidStart, startValid, endBase, endValid, startDayLabel, endDayLabel, problem, nextDays, unchanged, maxDays } = useReportScheduleEditModal({ visible, startsAt, endsAt, days, category })
 
   return (
     <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -77,6 +81,7 @@ export default function ReportScheduleEditModal({
               }}
               earliestStart={firstValidStart}
               startLocked={started}
+              maxDays={maxDays}
               disabled={saving}
             />
           ) : null}
@@ -113,7 +118,7 @@ export default function ReportScheduleEditModal({
               setPicker(null)
               // 종료는 고른 시각 그대로 둔다(등록 화면과 같은 동작, 10-22). 새 시작보다 앞이거나 7일을 넘을 때만 원래 진행 시간만큼 뒤로.
               setEndMs((prev) =>
-                prev > ms && prev - ms <= MAX_DURATION_MS ? prev : ms + Math.max(prev - startMs, STEP_MS),
+                prev > ms && prev - ms <= maxDays * DAY_MS ? prev : ms + Math.max(prev - startMs, STEP_MS),
               )
               setStartMs(ms)
             }}
@@ -122,7 +127,7 @@ export default function ReportScheduleEditModal({
             visible={picker === 'end'}
             title="종료 시각"
             baseMidnight={endBase}
-            dayCount={REPORT_MAX_DURATION_DAYS + 1}
+            dayCount={maxDays + 1}
             dayLabel={endDayLabel}
             isValid={endValid}
             initialMs={endMs}

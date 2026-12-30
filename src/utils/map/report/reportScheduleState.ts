@@ -66,9 +66,9 @@ export function resolveSchedule(schedule: ReportSchedule, now: number = Date.now
   return { startMs, endMs }
 }
 
-/** 시작 이후, 최대 7일 안의 가장 가까운 10분 단위 종료로 맞춘다. */
-export function clampEnd(endMs: number, startMs: number): number {
+/** 시작 이후, 최대 진행 기간(기본 7일) 안의 가장 가까운 10분 단위 종료로 맞춘다. */
+export function clampEnd(endMs: number, startMs: number, maxMs: number = MAX_DURATION_MS): number {
   const earliest = Math.ceil((startMs + 1) / STEP_MS) * STEP_MS
-  const latest = Math.floor((startMs + MAX_DURATION_MS) / STEP_MS) * STEP_MS
+  const latest = Math.floor((startMs + maxMs) / STEP_MS) * STEP_MS
   return Math.min(Math.max(endMs, earliest), latest)
 }

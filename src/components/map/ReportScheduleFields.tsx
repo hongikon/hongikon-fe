@@ -2,7 +2,7 @@ import { Animated, View, Text, StyleSheet } from 'react-native'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
 import { REPORT_DURATION_OPTIONS_HOURS } from '../../constants/report'
-import { REPORT_MAX_DURATION_DAYS, REPORT_START_MAX_DAYS, canRunDaily, formatClock, formatDay } from '../../utils/map/report/reportSchedule'
+import { REPORT_START_MAX_DAYS, canRunDaily, formatClock, formatDay } from '../../utils/map/report/reportSchedule'
 import ReportTimeSheet from './report/ReportTimeSheet'
 import ReportDaysEditor from './report/ReportDaysEditor'
 import { pinDailyHours } from '../../utils/map/report/reportDays'
@@ -10,6 +10,7 @@ import { resolveSchedule, type ReportSchedule } from '../../utils/map/report/rep
 import { Chip, SummaryRow } from './report/schedule/ScheduleParts'
 import { RADIUS } from '../../constants/spacing'
 import { useReportScheduleFields } from '../../hooks/map/useReportScheduleFields'
+import type { ReportCategory } from '../../types'
 
 // 시각 계산은 utils/map/reportScheduleState 로 옮겼다. 바깥(TempChangesPreviewScreen 등)이 이 경로로 import 해서 다시 내보낸다.
 export { initialReportSchedule, resolveSchedule, scheduleDaysFor } from '../../utils/map/report/reportScheduleState'
@@ -25,6 +26,8 @@ export interface ReportScheduleFieldsProps {
   flashKey?: number
   /** 지금 시간 설정이 올릴 수 없는 상태인지. 맞춰지면 깜빡임을 바로 멈춘다. */
   invalid?: boolean
+  /** 고른 카테고리. 공사·통제는 진행 기간 상한이 길다. */
+  category?: ReportCategory
 }
 
 /**
@@ -38,8 +41,9 @@ export default function ReportScheduleFields({
   disabled,
   flashKey,
   invalid = false,
+  category,
 }: ReportScheduleFieldsProps) {
-  const { summaryFlash, startMs, endMs, scheduled, firstValidStart, todayMidnight, sheet, setSheet, endAutoFit, setEndAutoFit, endFor, changeStart, setStart, startValid, startDayLabel, endBase, endValid, endDayLabel, endInitial, startInitial, daily, summary } = useReportScheduleFields({ value, onChange, now, flashKey, invalid })
+  const { summaryFlash, startMs, endMs, scheduled, firstValidStart, todayMidnight, sheet, setSheet, endAutoFit, setEndAutoFit, endFor, changeStart, setStart, startValid, startDayLabel, endBase, endValid, endDayLabel, endInitial, maxDays, startInitial, daily, summary } = useReportScheduleFields({ value, onChange, now, flashKey, invalid, category })
 
   return (
     <View>
@@ -138,6 +142,7 @@ export default function ReportScheduleFields({
           }}
           earliestStart={firstValidStart}
           startIsNow={!scheduled}
+          maxDays={maxDays}
           disabled={disabled}
         />
       ) : null}
@@ -172,7 +177,7 @@ export default function ReportScheduleFields({
         visible={sheet === 'end'}
         title="종료 시각"
         baseMidnight={endBase}
-        dayCount={REPORT_MAX_DURATION_DAYS + 1}
+        dayCount={maxDays + 1}
         dayLabel={endDayLabel}
         isValid={endValid}
         initialMs={endInitial}

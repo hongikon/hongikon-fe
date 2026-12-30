@@ -121,7 +121,7 @@ export function useReportSubmission({ target, form, images, checkRequired, reset
     // '지금'이면 누른 순간이 시작, 아니면 고른 시각. 서버에는 UTC ISO-8601 로 보낸다.
     const submitNow = Date.now()
     const resolved = resolveSchedule(schedule, submitNow)
-    const problem = scheduleError(resolved.startMs, resolved.endMs, submitNow)
+    const problem = scheduleError(resolved.startMs, resolved.endMs, submitNow, category)
     if (problem) {
       setNow(submitNow)
       setSubmitting(false)

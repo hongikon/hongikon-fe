@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import {
   DAY_MS,
-  MAX_DURATION_MS,
   MINUTE_MS,
   STEP_MS,
   allSameHours,
@@ -12,7 +11,7 @@ import {
   type EditableDay,
   type ReportDaysPatch,
 } from '../../../utils/map/report/reportDays'
-import { canRunDaily, kstDateKey, kstMidnight, kstMinutesOfDay } from '../../../utils/map/report/reportSchedule'
+import { REPORT_MAX_DURATION_DAYS, canRunDaily, kstDateKey, kstMidnight, kstMinutesOfDay, tooLongForDaily } from '../../../utils/map/report/reportSchedule'
 
 interface Options {
   /** 고른 시작(첫날 시작)·종료(마지막 날 끝). */
@@ -28,6 +27,8 @@ interface Options {
   startIsNow: boolean
   /** 첫날 시작을 바꿀 수 없으면(이미 시작한 제보의 시간 수정) true. */
   startLocked: boolean
+  /** 카테고리의 진행 기간 상한(일). */
+  maxDays?: number
 }
 
 /**
@@ -43,6 +44,7 @@ export function useReportDaysEditor({
   earliestStart,
   startIsNow,
   startLocked,
+  maxDays = REPORT_MAX_DURATION_DAYS,
 }: Options) {
   // 체크는 켜 있어도 시각을 바꿔 하루짜리가 되면 꺼진 것으로 보인다(부모도 그때는 한 번짜리로 올린다).
   const multiDay = canRunDaily(startMs, endMs)
@@ -108,7 +110,7 @@ export function useReportDaysEditor({
     onChange({ endMs: nextEnd, edited: pinDailyHours(startMs, endMs, edited, startMs, nextEnd) })
   }
   const canShorten = days.length > 2
-  const canExtend = endMs + DAY_MS - startMs <= MAX_DURATION_MS
+  const canExtend = endMs + DAY_MS - startMs <= maxDays * DAY_MS && !tooLongForDaily(startMs, endMs + DAY_MS)
 
   const chooseMode = (next: DaysMode) => {
     if (next === mode) return
