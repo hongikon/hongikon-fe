@@ -190,6 +190,7 @@ function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName
           startsAt={report.startsAt}
           endsAt={report.endsAt}
           days={report.days}
+          category={report.category}
           saving={owner.scheduleSaving}
           onClose={() => owner.setScheduleOpen(false)}
           onSave={(next) => void owner.handleSaveSchedule(next)}

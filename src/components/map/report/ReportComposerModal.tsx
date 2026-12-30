@@ -202,6 +202,7 @@ export default function ReportComposerModal({
                     언제인가요?
                   </Text>
                   <ReportScheduleFields
+                    category={form.category}
                     value={form.schedule}
                     onChange={form.setSchedule}
                     now={form.now}

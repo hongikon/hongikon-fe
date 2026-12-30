@@ -317,7 +317,7 @@ export interface NewsItem {
 /**
  * `hongikon-be`의 `ReportService.CATEGORIES`와 값이 일치한다(2026-08-21 확인, `../../hongikon-be`).
  */
-export type ReportCategory = 'EVENT' | 'PERFORMANCE' | 'FOOD_TRUCK' | 'BOOTH' | 'ETC'
+export type ReportCategory = 'EVENT' | 'PERFORMANCE' | 'FOOD_TRUCK' | 'BOOTH' | 'CONSTRUCTION' | 'ETC'
 
 /**
  * 제보 상태. 새 제보는 `PENDING`(운영진 검토 대기)으로 저장되고, 관리자 화면(`/admin`)에서

@@ -1,5 +1,6 @@
 import type { ReportDayHours } from '../utils/map/report/reportSchedule'
 import { ApiError, apiRequest } from './client'
+import { withCategoryKey } from '../utils/map/report/reportCategoryKey'
 import { stripJpegLocation, stripPngMetadata } from '../utils/map/report/jpegPrivacy'
 import type {
   CreateReportFlagInput,
@@ -171,11 +172,12 @@ export async function createReport(
   input: CreateReportInput,
   accessToken: string,
 ): Promise<Report> {
-  return apiRequest<Report>('/reports', {
+  const report = await apiRequest<Report>('/reports', {
     method: 'POST',
     body: input,
     accessToken,
   })
+  return withCategoryKey(report)
 }
 
 /** 현재 진행 중인 제보 목록. */
@@ -190,7 +192,7 @@ export async function getLiveReports(
     `/reports?${params.toString()}`,
     { accessToken: options.accessToken, signal: options.signal },
   )
-  return reports
+  return reports.map((report) => withCategoryKey(report))
 }
 
 /** 지난 제보 한 쪽(`GET /reports/history`, 캠퍼스 게시판). hasNext 가 true 면 page+1 을 더 받을 수 있다. */
@@ -207,10 +209,11 @@ export async function getReportHistory(options: {
   signal?: AbortSignal
 }): Promise<ReportHistoryPage> {
   const params = new URLSearchParams({ page: String(options.page), size: String(options.size ?? 20) })
-  return apiRequest<ReportHistoryPage>(`/reports/history?${params.toString()}`, {
+  const page = await apiRequest<ReportHistoryPage>(`/reports/history?${params.toString()}`, {
     accessToken: options.accessToken,
     signal: options.signal,
   })
+  return { ...page, reports: page.reports.map((report) => withCategoryKey(report)) }
 }
 
 /**
@@ -222,7 +225,7 @@ export async function updateReportSchedule(
   input: { startsAt: string; endsAt: string; days?: ReportDayHours[] },
   accessToken: string,
 ): Promise<Report> {
-  return apiRequest<Report>(`/reports/${id}/schedule`, { method: 'PUT', body: input, accessToken })
+  return withCategoryKey(await apiRequest<Report>(`/reports/${id}/schedule`, { method: 'PUT', body: input, accessToken }))
 }
 
 /** 작성자 제보 수정(`PUT /reports/{id}`, 11-09) 본문. 핀(건물·좌표)은 그대로라 보내지 않는다. */
@@ -249,7 +252,7 @@ export interface UpdateReportInput {
  * 남의 제보 403, 숨김·반려 409, 1시간 20회 넘으면 429.
  */
 export async function updateReport(id: number, input: UpdateReportInput, accessToken: string): Promise<Report> {
-  return apiRequest<Report>(`/reports/${id}`, { method: 'PUT', body: input, accessToken, retries: 0 })
+  return withCategoryKey(await apiRequest<Report>(`/reports/${id}`, { method: 'PUT', body: input, accessToken, retries: 0 }))
 }
 
 /** 본인 제보 삭제. */

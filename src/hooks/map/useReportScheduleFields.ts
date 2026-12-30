@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { COLORS } from '../../constants/colors'
-import { REPORT_START_MAX_DAYS, canRunDaily, dayChipLabel, formatDaysRange, formatDurationMinutes, formatScheduleRange, kstMidnight, nextStepAfter } from '../../utils/map/report/reportSchedule'
+import { REPORT_START_MAX_DAYS, canRunDaily, dayChipLabel, maxDurationDays, formatDaysRange, formatDurationMinutes, formatScheduleRange, kstMidnight, nextStepAfter } from '../../utils/map/report/reportSchedule'
 import { useAttentionFlash } from '../common/useAttentionFlash'
 import { effectiveDays } from '../../utils/map/report/reportDays'
-import { DAY_MS, MAX_DURATION_MS, MINUTE_MS, STEP_MS, clampEnd, defaultScheduledStart, resolveSchedule, type ReportSchedule } from '../../utils/map/report/reportScheduleState'
+import { DAY_MS, MINUTE_MS, STEP_MS, clampEnd, defaultScheduledStart, resolveSchedule, type ReportSchedule } from '../../utils/map/report/reportScheduleState'
 import type { ReportScheduleFieldsProps } from '../../components/map/ReportScheduleFields'
 
 /** ReportScheduleFields 의 상태·효과·핸들러. 화면 파일은 이 훅을 불러 그리기만 한다. */
-export function useReportScheduleFields({ value, onChange, now, flashKey, invalid = false }: Pick<ReportScheduleFieldsProps, 'value' | 'onChange' | 'now' | 'flashKey' | 'invalid'>) {
+export function useReportScheduleFields({ value, onChange, now, flashKey, invalid = false, category }: Pick<ReportScheduleFieldsProps, 'value' | 'onChange' | 'now' | 'flashKey' | 'invalid' | 'category'>) {
+  const maxDays = maxDurationDays(category)
+  const maxMs = maxDays * DAY_MS
   const summaryFlash = useAttentionFlash(flashKey, invalid, COLORS.primarySoft)
   const { startMs, endMs } = resolveSchedule(value, now)
   const scheduled = value.startMode === 'scheduled'
@@ -26,10 +28,10 @@ export function useReportScheduleFields({ value, onChange, now, flashKey, invali
    */
   const endFor = (nextStartMs: number): Pick<ReportSchedule, 'endMode' | 'customEndMs'> => {
     if (value.endMode !== 'custom') return { endMode: value.endMode, customEndMs: value.customEndMs }
-    const fits = value.customEndMs > nextStartMs && value.customEndMs - nextStartMs <= MAX_DURATION_MS
+    const fits = value.customEndMs > nextStartMs && value.customEndMs - nextStartMs <= maxMs
     if (fits) return { endMode: 'custom', customEndMs: value.customEndMs }
     const kept = Math.max(value.customEndMs - startMs, STEP_MS)
-    return { endMode: 'custom', customEndMs: clampEnd(Math.ceil((nextStartMs + kept) / STEP_MS) * STEP_MS, nextStartMs) }
+    return { endMode: 'custom', customEndMs: clampEnd(Math.ceil((nextStartMs + kept) / STEP_MS) * STEP_MS, nextStartMs, maxMs) }
   }
 
   const changeStart = (next: Pick<ReportSchedule, 'startMode' | 'scheduledStartMs'>, nextStartMs: number) => {
@@ -51,10 +53,10 @@ export function useReportScheduleFields({ value, onChange, now, flashKey, invali
       onChangeRef.current({
         ...value,
         scheduledStartMs: next,
-        customEndMs: value.endMode === 'custom' ? clampEnd(value.customEndMs, next) : value.customEndMs,
+        customEndMs: value.endMode === 'custom' ? clampEnd(value.customEndMs, next, maxMs) : value.customEndMs,
       })
     }
-  }, [value, now])
+  }, [value, now, maxMs])
 
   // 시작 다이얼: 오늘부터 14일, 지금 이후 10분 칸.
   const startValid = useCallback(
@@ -66,15 +68,15 @@ export function useReportScheduleFields({ value, onChange, now, flashKey, invali
   // 종료 다이얼: 시작한 날부터 7일 뒤까지, 시작보다 뒤이고 7일 이내.
   const endBase = kstMidnight(startMs)
   const endValid = useCallback(
-    (ms: number) => ms > startMs && ms - startMs <= MAX_DURATION_MS && ms > now,
-    [startMs, now],
+    (ms: number) => ms > startMs && ms - startMs <= maxMs && ms > now,
+    [startMs, now, maxMs],
   )
   const endDayLabel = useCallback(
     (index: number) => dayChipLabel(Math.round((endBase + index * DAY_MS - todayMidnight) / DAY_MS), now),
     [endBase, todayMidnight, now],
   )
   const endInitial =
-    value.endMode === 'custom' ? value.customEndMs : clampEnd(Math.ceil(endMs / STEP_MS) * STEP_MS, startMs)
+    value.endMode === 'custom' ? value.customEndMs : clampEnd(Math.ceil(endMs / STEP_MS) * STEP_MS, startMs, maxMs)
   const startInitial = scheduled
     ? value.scheduledStartMs
     : value.scheduledStartMs >= firstValidStart
@@ -108,6 +110,7 @@ export function useReportScheduleFields({ value, onChange, now, flashKey, invali
     endValid,
     endDayLabel,
     endInitial,
+    maxDays,
     startInitial,
     daily,
     summary,

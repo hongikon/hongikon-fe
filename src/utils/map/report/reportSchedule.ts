@@ -1,3 +1,4 @@
+import type { ReportCategory } from '../../../types'
 import { parseServerTime } from '../../common/serverTime'
 
 /**
@@ -11,6 +12,14 @@ import { parseServerTime } from '../../common/serverTime'
 export const REPORT_START_MAX_DAYS = 14
 /** 진행 기간 상한(일). 여러 날 행사도 올릴 수 있다 — 길이는 작성자가 정하고 운영진이 검토한다. */
 export const REPORT_MAX_DURATION_DAYS = 7
+/** 공사·통제는 몇 달씩 이어질 수 있어 상한이 길다(서버 `report.constructionMaxDurationDays`). */
+export const REPORT_CONSTRUCTION_MAX_DURATION_DAYS = 90
+/** 날짜별 운영 시간은 서버가 8일까지만 받는다. */
+export const REPORT_MAX_DAILY_DATES = 8
+
+export function maxDurationDays(category?: ReportCategory | null): number {
+  return category === 'CONSTRUCTION' ? REPORT_CONSTRUCTION_MAX_DURATION_DAYS : REPORT_MAX_DURATION_DAYS
+}
 /** 시각을 고르는 간격(분). */
 export const REPORT_TIME_STEP_MINUTES = 10
 
@@ -111,14 +120,20 @@ export function isSameKstDay(a: number, b: number): boolean {
 }
 
 /** 시작 시각 확인. 문제가 없으면 null, 있으면 서버와 같은 해요체 문구. */
-export function scheduleError(startMs: number, endMs: number, now: number = Date.now()): string | null {
+export function scheduleError(
+  startMs: number,
+  endMs: number,
+  now: number = Date.now(),
+  category?: ReportCategory,
+): string | null {
   if (startMs < now - MINUTE_MS) return '시작 시각이 이미 지났어요. 지금 또는 이후 시각을 골라 주세요.'
   if (startMs > now + REPORT_START_MAX_DAYS * DAY_MS) {
     return `시작 시각은 오늘부터 ${REPORT_START_MAX_DAYS}일 안으로 골라 주세요.`
   }
   if (endMs <= startMs) return '종료 시각은 시작 시각보다 뒤여야 해요.'
-  if (endMs - startMs > REPORT_MAX_DURATION_DAYS * DAY_MS) {
-    return `진행 기간은 최대 ${REPORT_MAX_DURATION_DAYS}일까지 정할 수 있어요.`
+  const maxDays = maxDurationDays(category)
+  if (endMs - startMs > maxDays * DAY_MS) {
+    return `진행 기간은 최대 ${maxDays}일까지 정할 수 있어요.`
   }
   if (endMs <= now) return '종료 시각이 이미 지났어요. 시간을 다시 골라 주세요.'
   return null
@@ -211,7 +226,12 @@ export function kstMinutesOfDay(ms: number): number {
  * 마지막 날 끝이 첫날 시작 시각보다 이르더라도(11/14 14:00 ~ 11/16 13:00) 날마다 맞춰 준다(`defaultReportDays`).
  */
 export function canRunDaily(startMs: number, endMs: number): boolean {
-  return endMs > startMs && !isSameKstDay(startMs, endMs)
+  return endMs > startMs && !isSameKstDay(startMs, endMs) && !tooLongForDaily(startMs, endMs)
+}
+
+/** 걸친 날짜가 8일을 넘어 날짜별 운영 시간을 쓸 수 없는지. */
+export function tooLongForDaily(startMs: number, endMs: number): boolean {
+  return (kstMidnight(endMs) - kstMidnight(startMs)) / DAY_MS + 1 > REPORT_MAX_DAILY_DATES
 }
 
 /** 시작 날부터 끝 날까지 날마다 시작 시각~끝 시각으로 채운 운영 시간. `keep` 에 같은 날이 있으면 그 시간을 남긴다(첫날 시작·마지막 날 끝은 고른 값). */

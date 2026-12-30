@@ -34,6 +34,7 @@ export const REPORT_CATEGORIES: readonly ReportCategoryMeta[] = [
   { key: 'PERFORMANCE', label: '공연', icon: 'musical-notes', color: REPORT_COLOR },
   { key: 'FOOD_TRUCK', label: '간식행사', icon: 'fast-food', color: REPORT_COLOR },
   { key: 'BOOTH', label: '부스', icon: 'storefront', color: REPORT_COLOR },
+  { key: 'CONSTRUCTION', label: '공사·통제', icon: 'construct', color: REPORT_COLOR },
   { key: 'ETC', label: '기타', icon: 'ellipsis-horizontal', color: REPORT_COLOR },
 ]
 

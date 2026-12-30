@@ -86,7 +86,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
   const trimmedTitle = title.trim()
   const trimmedCustomLabel = customLabel.trim()
   const { startMs: shownStartMs, endMs: shownEndMs } = resolveSchedule(schedule, now)
-  const scheduleProblem = scheduleError(shownStartMs, shownEndMs, now)
+  const scheduleProblem = scheduleError(shownStartMs, shownEndMs, now, category)
 
   const missing = composerMissingFields({
     hasBuilding: building !== null,

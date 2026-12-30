@@ -199,6 +199,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
           startsAt={schedule.startsAt}
           endsAt={schedule.endsAt}
           days={schedule.days}
+          category={category}
           saving={false}
           onClose={() => setScheduleOpen(false)}
           onSave={(next) => {
