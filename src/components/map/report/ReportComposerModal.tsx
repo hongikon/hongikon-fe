@@ -126,6 +126,7 @@ export default function ReportComposerModal({
                     placeEdited={form.placeEdited}
                     onChangePlace={form.handleChangePlace}
                     hasBuilding={form.building !== null}
+                    nearBuilding={form.noFloor}
                     offCampus={form.offCampus}
                     buildingFlash={buildingFlash}
                     basement={form.basement}
