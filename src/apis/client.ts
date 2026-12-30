@@ -490,3 +490,36 @@ export async function apiGetRaw(
     },
   }
 }
+
+/**
+ * 멀티파트(FormData) POST 업로드 래퍼. `apiRequest` 와 같은 토큰 재발급·제한 시간·오류 분류를 쓰되
+ * `Content-Type` 은 fetch 가 multipart boundary 와 함께 직접 붙이게 비워 둔다.
+ */
+export async function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  options: Omit<ApiRequestOptions, 'body' | 'method'> = {},
+): Promise<T> {
+  const { accessToken, timeoutMs, retries, signal, skipTokenRefresh } = options
+
+  return withTokenRefresh(
+    accessToken,
+    async (token) => {
+      const headers: Record<string, string> = { ...(options.headers ?? {}), Accept: 'application/json' }
+      if (token) headers.Authorization = `Bearer ${token}`
+
+      const response = await send(path, {
+        method: 'POST',
+        headers,
+        body: formData,
+        timeoutMs: timeoutMs ?? DEFAULT_TIMEOUT_MS,
+        retries: Math.max(0, retries ?? 0),
+        signal,
+      })
+      const result = parseJson<T>(response)
+      if (signal?.aborted) throw new RequestCancelledError()
+      return result
+    },
+    skipTokenRefresh,
+  )
+}
