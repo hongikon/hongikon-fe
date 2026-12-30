@@ -11,6 +11,7 @@ import {
   type ReportDayHours,
 } from './reportSchedule'
 import { returnToOpenReportAfterAuth } from '../../../lib/mapIntents'
+import { reportPlaces } from './reportPlaces'
 
 /**
  * 로그인이 필요한 동작(제보 작성·신고)을 막았을 때 띄운다.
@@ -56,6 +57,10 @@ export interface ReportMarker {
   lat: number
   lng: number
   label: string
+  /** 핀 번호(0 = 대표). `reportPlaces` 순서. */
+  pin?: number
+  /** 핀이 여러 개일 때의 소제목. 지도는 고른 핀에만 보여 준다. */
+  tag?: string
   /** 아직 시작 전(예정). 지도에서 속이 빈 배지와 시작 시각으로 따로 보인다. */
   upcoming?: boolean
   /** HOT(최근 60분 🔥 가 몰림). 지도에서 배지 오른쪽 위에 🔥 원이 붙는다. 커뮤니티 기능 전 서버는 없음. */
@@ -140,7 +145,7 @@ export function visibleReports(
 }
 
 export function toReportMarkers(reports: readonly ReportListItem[], now: number = Date.now()): ReportMarker[] {
-  return reports.map((report) => {
+  return reports.flatMap((report) => {
     const phase = reportPhase(report, now)
     const daily = parseReportDays(report) !== null
     // 한 번짜리 예정 제보는 지금처럼 이름 앞에 시작 시각을 붙인다(예: '내일 11:00 · 붕어빵 트럭').
@@ -150,16 +155,21 @@ export function toReportMarkers(reports: readonly ReportListItem[], now: number 
       phase.kind === 'upcoming' ? (daily ? `${phase.text} 시작` : undefined) : (phase.text ?? undefined)
     // 시작 전이거나 오늘 시간대 밖이면 속이 빈 '예정' 배지로 그린다. 핀은 기간 내내 남는다.
     const muted = phase.kind === 'upcoming' || phase.kind === 'later'
-    return {
-      id: report.id,
-      category: report.category,
-      lat: report.lat,
-      lng: report.lng,
-      label: upcomingOnce ? `${phase.text} · ${report.title}` : report.title,
-      upcoming: muted,
-      hot: !muted && report.hot === true,
-      ...(sub ? { sub } : {}),
-      ...(phase.kind === 'ending' ? { ending: true } : {}),
-    }
+    const places = reportPlaces(report)
+    // 어느 핀을 눌러도 같은 제보가 열린다.
+    return places.map((place, index) => {
+      return {
+        id: report.id,
+        category: report.category,
+        lat: place.lat,
+        lng: place.lng,
+        label: upcomingOnce ? `${phase.text} · ${report.title}` : report.title,
+        ...(places.length > 1 ? { pin: index, ...(place.subtitle ? { tag: place.subtitle } : {}) } : {}),
+        upcoming: muted,
+        hot: !muted && report.hot === true,
+        ...(sub ? { sub } : {}),
+        ...(phase.kind === 'ending' ? { ending: true } : {}),
+      }
+    })
   })
 }

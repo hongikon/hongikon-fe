@@ -8,9 +8,11 @@ interface Options {
   postToMap: (msg: object) => void
   buildings: readonly Building[]
   /** 고르기를 시작할 때(다른 시트를 모두 닫는 등). */
-  onStart?: () => void
+  onStart?: (purpose: PickerPurpose) => void
   /** '이 위치 제보하기'. */
   onConfirmReport: (center: PickerCenter) => void
+  /** '이 위치 추가하기'(작성 중인 제보의 추가 핀). */
+  onConfirmReportExtra: (center: PickerCenter) => void
   /** '이 위치로 정보 제보'. */
   onConfirmPartner: (center: PickerCenter) => void
   /** '여기로 도착'(핀 아래 건물). */
@@ -45,7 +47,7 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
   const start = useCallback(
     (next: PickerPurpose, options: { partnerLocationBefore?: InfoSuggestLocation | null } = {}) => {
       if (options.partnerLocationBefore !== undefined) partnerLocationBeforeRef.current = options.partnerLocationBefore
-      callbacksRef.current.onStart?.()
+      callbacksRef.current.onStart?.(next)
       setCenter(null)
       setPurpose(next)
       setPicking(true)
@@ -76,6 +78,7 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
     if (purpose === 'routeTo') callbacksRef.current.onConfirmRouteTo(routeTarget!)
     else if (purpose === 'routeFrom') callbacksRef.current.onConfirmRouteFrom(routeTarget!)
     else if (purpose === 'partner') callbacksRef.current.onConfirmPartner(center)
+    else if (purpose === 'reportExtra') callbacksRef.current.onConfirmReportExtra(center)
     else callbacksRef.current.onConfirmReport(center)
   }, [center, purpose, routeTarget, postToMap])
 

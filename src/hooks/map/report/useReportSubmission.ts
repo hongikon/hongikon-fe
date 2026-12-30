@@ -13,6 +13,7 @@ import { scheduleError } from '../../../utils/map/report/reportSchedule'
 import { promptLogin } from '../../../utils/map/report/reports'
 import type { ReportComposerForm } from './useReportComposerForm'
 import type { ReportImages } from './useReportImages'
+import { toPlaceRequests } from './usePlaceDrafts'
 
 /**
  * 등록 요청이 연결 문제 등으로 실패했을 때의 안내. 입력 검증 오류(사진 `error`)와 나눈 이유는
@@ -163,13 +164,14 @@ export function useReportSubmission({ target, form, images, checkRequired, reset
       }
 
       if (isStale()) return
-      // 서버 건물 id. 캠퍼스 안 제보는 buildingId·floor 가 필수다(없으면 400). 지도 데이터(`GET /map/data`)의 건물에는
+      // 서버 건물 id. 캠퍼스 안 제보는 buildingId 가 필수다(floor 는 건물 근처면 비운다). 지도 데이터(`GET /map/data`)의 건물에는
       // id 가 실려 오므로 그대로 쓰고, 혹시 없으면(id 를 싣지 않는 서버) 예전처럼 이름으로 서버 건물 목록에서 찾는다.
       // 캠퍼스 밖 제보는 건물·층 없이 보낸다.
       const buildingId = building ? building.id ?? (await getServerBuildingId(building.name)) : undefined
       if (buildingId === null) {
         throw new Error('이 건물은 아직 제보를 받을 수 없어요. 가까운 다른 건물로 위치를 옮겨 주세요.')
       }
+      const extraPlaces = await toPlaceRequests(form.extraPlaces, form.buildings)
       // 등록 요청은 보내고 나면 되돌릴 수 없다 — 보내기 직전이 닫힌 걸 알아챌 마지막 자리다.
       if (isStale()) return
 
@@ -191,6 +193,9 @@ export function useReportSubmission({ target, form, images, checkRequired, reset
           startsAt: startsAt.toISOString(),
           endsAt: endsAt.toISOString(),
           ...(days ? { days } : {}),
+          ...(extraPlaces.length > 0
+            ? { placeSubtitle: form.placeSubtitle.trim() || undefined, extraPlaces }
+            : {}),
         },
         accessToken,
       )

@@ -10,6 +10,7 @@ import { formatReportSchedule, isUpcomingReport } from '../../../utils/map/repor
 import { reportImageUrls } from '../../../utils/map/report/reports'
 import { resolveDisplayStatus, STATUS_META } from '../../../utils/settings/myReportStatus'
 import { CATEGORY_BY_KEY, categoryLabel, placeLabel } from '../../../utils/settings/myReports'
+import { useMapData } from '../../../lib/mapData'
 import { BODY_14, myReportsStyles as shared } from './styles'
 
 interface MyReportCardProps {
@@ -27,7 +28,8 @@ const MyReportCard = memo(function MyReportCard({ report, highlighted, deleting,
   const upcoming = (status === 'PENDING' || status === 'SCHEDULED') && isUpcomingReport(report)
   const meta = STATUS_META[status]
   const category = CATEGORY_BY_KEY.get(report.category)
-  const place = placeLabel(report)
+  const { buildings } = useMapData()
+  const place = placeLabel(report, buildings)
   const photos = reportImageUrls(report)
   const [failedPhotos, setFailedPhotos] = useState<ReadonlySet<string>>(new Set())
   const visiblePhotos = photos.filter((url) => !failedPhotos.has(url))

@@ -80,6 +80,9 @@ export const mapTapScript = /* js */ `
 
       // 제휴·편의시설·제보 시트가 열린 채 누른 탭은 앱에서 '시트 닫기'로만 쓴다. 그런데 페이지가 먼저 건물로 날아가
       // 19배 확대하고 핀을 띄워, 시트만 닫히고 보던 화면을 잃었다(10-07 점검). 이때는 건물 선택·이동을 하지 않는다.
+      // 시트를 남긴 채 위치를 고르는 중(제보 수정의 장소 추가)엔 탭으로 시트를 닫지 않는다 — 고치던 내용이 사라진다.
+      if (pickerActive && otherSheetOpen) return;
+
       var dismissOnly = otherSheetOpen || selectedPartnerId !== null;
       if (selectedPartnerId !== null) {
         overlapCycle.key = null;

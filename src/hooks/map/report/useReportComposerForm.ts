@@ -6,7 +6,7 @@ import { CAMPUS_CENTER } from '../../../constants/map'
 import { REPORT_DEFAULT_DURATION_HOURS, REPORT_OFF_CAMPUS_MAX_METERS } from '../../../constants/report'
 import { useMapData } from '../../../lib/mapData'
 import type { ReportCategory } from '../../../types'
-import { haversineMeters } from '../../../utils/common/geo'
+import { haversineMeters, isInsideBuilding } from '../../../utils/common/geo'
 import {
   BASEMENT_NUMBERS,
   FLOOR_NUMBERS,
@@ -15,8 +15,11 @@ import {
   composerMissingFields,
   defaultBuildingFloor,
   formatFloor,
+  hasNoFloors,
 } from '../../../utils/map/report/reportComposer'
 import { scheduleError } from '../../../utils/map/report/reportSchedule'
+import { resolvePlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
+import { usePlaceDrafts } from './usePlaceDrafts'
 
 /**
  * 제보 작성창의 입력값: 장소·층·카테고리·제목·설명·시간과, 그걸로 계산한 빠진 필수 항목.
@@ -38,6 +41,9 @@ export function useReportComposerForm(target: ReportTarget | null) {
   const [placeLabel, setPlaceLabel] = useState('')
   const [placeEdited, setPlaceEdited] = useState(false)
   const [content, setContent] = useState('')
+  /** 대표 핀의 소제목과 추가 핀. */
+  const places = usePlaceDrafts()
+  const { extraPlaces } = places
   /** 언제: 시작(지금/날짜·시간)과 끝(진행 시간/종료 시각). */
   const [schedule, setSchedule] = useState<ReportSchedule>(() => initialReportSchedule(REPORT_DEFAULT_DURATION_HOURS))
   /** 화면의 '지금'. 열려 있는 동안 30초마다 갱신해 지난 시각 칩을 막고 '지금 ~' 요약을 맞춘다. */
@@ -53,7 +59,9 @@ export function useReportComposerForm(target: ReportTarget | null) {
   // 층은 다이얼 두 개(지상/지하 · 1~30)로 고른다. 표시는 '3F'·'B1', 서버에는 정수(지하는 음수, B1 = -1)로 보낸다.
   const [basement, setBasement] = useState(false)
   /** 핀 근처 건물로 만든 기본 장소 설명. 건물이 없으면 빈칸(좌표는 자리표시로만 보여 준다). */
-  const defaultPlace = target?.buildingName ? `${target.buildingName} 근처` : ''
+  /** 핀이 그 건물 외곽선 밖(건물 근처). 층 없이 올린다. */
+  const nearBuilding = building !== null && target !== null && !isInsideBuilding(target, building)
+  const defaultPlace = !target?.buildingName ? '' : building && !nearBuilding ? target.buildingName : `${target.buildingName} 근처`
   const shownPlace = placeEdited ? placeLabel : defaultPlace
   /**
    * 학교 건물 근처가 아니지만 홍대 생활권(캠퍼스에서 2.5km) 안인 핀 — 건물·층 없이, 장소 설명을 꼭 적어 올린다(10-27).
@@ -73,7 +81,9 @@ export function useReportComposerForm(target: ReportTarget | null) {
       setBuildingFloor(defaultBuildingFloor(buildingFloorItems))
     }
   }, [buildingFloorItems, buildingFloor])
-  const floor = buildingFloorItems ? buildingFloor : basement ? -floorNumber : floorNumber
+  /** 근처 제보거나 층이 없는 곳이면 층을 묻지 않는다. */
+  const noFloor = nearBuilding || hasNoFloors(building)
+  const floor = noFloor ? undefined : buildingFloorItems ? buildingFloor : basement ? -floorNumber : floorNumber
   const floorItems = useMemo<WheelItem<number>[]>(
     () => (basement ? BASEMENT_NUMBERS : FLOOR_NUMBERS).map((value) => ({ value, label: formatFloor(basement, value) })),
     [basement],
@@ -96,6 +106,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
     customLabelDraft,
     trimmedTitle,
     scheduleProblem,
+    extraPlaceProblem: extraPlaces.map((place) => resolvePlaceDraft(place, buildings).problem).find(Boolean) ?? null,
   })
 
   const resetForm = () => {
@@ -107,6 +118,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
     setPlaceLabel('')
     setPlaceEdited(false)
     setContent('')
+    places.loadPlaces('', [])
     setSchedule(initialReportSchedule(REPORT_DEFAULT_DURATION_HOURS))
     setNow(Date.now())
     setFloorNumber(1)
@@ -159,6 +171,8 @@ export function useReportComposerForm(target: ReportTarget | null) {
     shownPlace,
     content,
     setContent,
+    buildings,
+    ...places,
     schedule,
     setSchedule,
     now,
@@ -173,6 +187,8 @@ export function useReportComposerForm(target: ReportTarget | null) {
     buildingFloor,
     setBuildingFloor,
     floor,
+    nearBuilding,
+    noFloor,
     floorItems,
     trimmedTitle,
     trimmedCustomLabel,

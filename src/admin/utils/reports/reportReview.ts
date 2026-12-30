@@ -158,7 +158,7 @@ export function emptyReportsMessage(period: Period, filter: ScreenFilter): strin
  */
 export function reportLocationText(report: AdminReport): string {
   return (
-    [report.buildingName, report.floor !== null ? `${report.floor}층` : null].filter(Boolean).join(' ') ||
+    [report.buildingName, report.floor !== null ? `${report.floor === 0 ? 'L' : report.floor}층` : null].filter(Boolean).join(' ') ||
     (report.placeLabel?.trim() ? `캠퍼스 밖 · ${report.placeLabel.trim()}` : '')
   )
 }

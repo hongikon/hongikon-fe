@@ -56,6 +56,9 @@ export const sharedScript = /* js */ `
 
     var facilityMarkers = [];
     var reportMarkers = [];
+    var reportItems = [];
+    // 눌러서 고른 핀 { id, pin }. 이 핀에만 소제목을 보여 준다.
+    var selectedReportPin = null;
 
     // 제보 작성용 롱프레스 상태. 누른 지점을 들고 있다가 시간이 차면 올려보낸다.
     var pressTimer = null;

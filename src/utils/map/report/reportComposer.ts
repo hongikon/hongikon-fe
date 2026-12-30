@@ -38,6 +38,11 @@ export function defaultBuildingFloor(items: readonly { value: number }[]): numbe
   return items[0]?.value ?? 1
 }
 
+/** 운동장처럼 지도 데이터에 층 정보가 없는 곳. 층을 묻지 않고, 층 없이 올린다. */
+export function hasNoFloors(building: Building | null): boolean {
+  return building !== null && buildFloorOptions(building).length === 0
+}
+
 export function formatCoord(value: number): string {
   return value.toFixed(5)
 }
@@ -62,6 +67,8 @@ interface MissingInput {
   trimmedTitle: string
   /** 시간 규칙 위반 안내. 없으면 null. */
   scheduleProblem: string | null
+  /** 추가 핀 중 첫 번째 문제. */
+  extraPlaceProblem?: string | null
 }
 
 /**
@@ -79,6 +86,7 @@ export function composerMissingFields(input: MissingInput): MissingField[] {
   } else if (input.offCampus && input.shownPlace.trim().length === 0) {
     missing.push({ field: 'building', message: '캠퍼스 밖 제보는 장소를 적어 주세요. 예: 홍대입구역 9번 출구 앞' })
   }
+  if (input.extraPlaceProblem) missing.push({ field: 'building', message: input.extraPlaceProblem })
   if (input.customInputOpen) {
     missing.push({
       field: 'category',

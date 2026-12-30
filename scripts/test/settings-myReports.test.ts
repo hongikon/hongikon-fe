@@ -13,7 +13,7 @@ test('분류 이름: 기타에 직접 적은 이름 우선', () => {
 
 test('장소: 건물·층, 없으면 적은 장소, 그것도 없으면 null', () => {
   assert.equal(placeLabel(report({ buildingName: 'R동', floor: 3 })), `R동 ${formatFloor(3)}`)
-  assert.equal(placeLabel(report({ buildingName: 'R동' })), 'R동')
+  assert.equal(placeLabel(report({ buildingName: 'R동' })), 'R동 근처')
   assert.equal(placeLabel(report({ placeLabel: '  정문 앞 ' })), '정문 앞')
   assert.equal(placeLabel(report({})), null)
 })

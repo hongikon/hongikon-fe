@@ -8,6 +8,7 @@ import { RADIUS } from '../../../constants/spacing'
 import { FONTS } from '../../../constants/typography'
 import MapCrosshair from './MapCrosshair'
 import { isRoutePurpose, locationText, type PickerPurpose, type PickerCenter } from '../../../utils/map/picker/locationPickerOverlay'
+import { useMapData } from '../../../lib/mapData'
 
 interface Props {
   purpose: PickerPurpose
@@ -35,6 +36,7 @@ const GUIDE: Record<PickerPurpose, string> = {
   routeTo: '지도를 움직여 도착할 건물에 핀을 맞춰 주세요',
   routeFrom: '지도를 움직여 출발할 건물에 핀을 맞춰 주세요',
   report: '지도를 움직여 제보할 위치를 맞춰 주세요',
+  reportExtra: '지도를 움직여 추가할 장소를 맞춰 주세요',
 }
 
 const CONFIRM: Record<PickerPurpose, string> = {
@@ -42,12 +44,14 @@ const CONFIRM: Record<PickerPurpose, string> = {
   routeTo: '여기로 도착',
   routeFrom: '여기를 출발로',
   report: '이 위치 제보하기',
+  reportExtra: '이 위치 추가하기',
 }
 
 /**
  * 지도에서 위치 고르기: 가운데 고정 핀 + 위 안내 줄 + 아래 위치·확인 카드. 지도를 움직여 핀 아래로 위치를 맞춘다.
  */
 function LocationPickerOverlay({ purpose, center, routeBuildingName, showTopBar = true, top, bottom, side, onCancel, onConfirm }: Props) {
+  const { buildings } = useMapData()
   const inset = { left: 12 + side, right: 12 + side }
   return (
     <>
@@ -87,7 +91,7 @@ function LocationPickerOverlay({ purpose, center, routeBuildingName, showTopBar 
         <View style={styles.locationRow}>
           <Ionicons name="location" size={16} color={COLORS.primary} />
           <Text style={styles.locationText} numberOfLines={1}>
-            {locationText(purpose, center, routeBuildingName)}
+            {locationText(purpose, center, routeBuildingName, buildings)}
           </Text>
           {/* 위쪽 안내 줄의 X 까지 손을 뻗지 않아도 되게 아래 카드에도 취소를 둔다(10-27 요청).
               오른손 엄지가 닿는 오른쪽, 위치 문구와 같은 줄. */}

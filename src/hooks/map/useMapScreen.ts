@@ -13,6 +13,7 @@ import { useMapReports } from './useMapReports'
 import { useMapBackHandler } from './useMapBackHandler'
 import { useMapHeader, useMapLayout } from './useMapLayout'
 import { useLocationPicker } from './useLocationPicker'
+import type { PickerCenter } from '../../utils/map/picker/locationPickerOverlay'
 import { useRoutePlanner } from './useRoutePlanner'
 import { useMapFilters } from './useMapFilters'
 import { useMapIntents } from './useMapIntents'
@@ -213,16 +214,20 @@ export function useMapScreen() {
     hideSearch: search.hide,
   });
   // 지도 가운데 핀으로 위치 고르기(제보·정보 제보·길찾기 도착).
+  /** 작성창이 추가 핀 위치를 기다리며 맡긴 콜백. */
+  const onPlacePickedRef = useRef<((at: PickerCenter) => void) | null>(null);
   const picker = useLocationPicker({
     postToMap,
     buildings,
-    onStart: () => {
+    onStart: (purpose) => {
       setSelectedBuilding(null);
       setSelectedPartner(null);
-      setSelectedReport(null);
+      // 추가 핀을 고를 땐 제보 시트(안의 수정창)를 남겨 둔다.
+      if (purpose !== "reportExtra") setSelectedReport(null);
       setSelectedFacilityBuilding(null);
     },
     onConfirmReport: (center) => reportComposer.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
+    onConfirmReportExtra: (center) => onPlacePickedRef.current?.(center),
     onConfirmPartner: (center) =>
       infoSuggest.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
     // 층 정보가 있는 건물이면 검색으로 고를 때처럼 층 다이얼이 뜬다.
@@ -231,6 +236,15 @@ export function useMapScreen() {
     onCancelPartner: (previous) => infoSuggest.open(previous),
   });
   const pickingLocation = picker.picking;
+  const pickingExtraPlace = picker.picking && picker.purpose === "reportExtra";
+  const startPicker = picker.start;
+  const handleRequestReportPlace = useCallback(
+    (onPicked: (at: PickerCenter) => void) => {
+      onPlacePickedRef.current = onPicked;
+      startPicker("reportExtra");
+    },
+    [startPicker],
+  );
   // 길찾기(출발·도착·층·후보 길). 출발·도착을 정하면 열린 건물·시설 시트를 닫는다.
   const route = useRoutePlanner({
     webViewRef,
@@ -489,7 +503,7 @@ export function useMapScreen() {
 
   // 안드로이드 뒤로가기(웹은 Esc): 열린 창·위치 고르기·시트를 위에서부터 하나씩 닫는다.
   useMapBackHandler({
-    windowOpen: search.visible || showRoute || reportTarget !== null || infoSuggest.visible,
+    windowOpen: search.visible || showRoute || (reportTarget !== null && !pickingExtraPlace) || infoSuggest.visible,
     pickingLocation,
     cancelPicker: handleCancelReportPicker,
     selectedReport,
@@ -532,6 +546,19 @@ export function useMapScreen() {
   // ---- 아래 시트 ----
 
   // ---- 지도 위 안내 줄 ----
+  /** 제보 시트의 장소 목록에서 고른 핀으로 지도를 옮긴다. */
+  const handleFocusReportPlace = useCallback(
+    (place: { id: number; pin: number; lat: number; lng: number }) => {
+      postToMap({ type: "selectReportPin", id: place.id, pin: place.pin });
+      postToMap({ type: "focusReport", lat: place.lat, lng: place.lng });
+    },
+    [postToMap],
+  );
+  const openReportId = selectedReport?.id ?? null;
+  useEffect(() => {
+    postToMap({ type: "reportSelection", id: openReportId });
+  }, [openReportId, postToMap]);
+
   /** 'HOT' 목록에서 제보를 고르면 그 제보 시트를 열고 지도를 그 자리로. */
   const handleSelectHotReport = useCallback(
     (report: ReportListItem) => {
@@ -672,6 +699,9 @@ export function useMapScreen() {
     handleRouteStripHeight,
     canShowMyLocationButton,
     handleSelectHotReport,
+    handleFocusReportPlace,
+    pickingExtraPlace,
+    handleRequestReportPlace,
     handleShowOffscreenPartners,
     handleSelectMyLocationPress,
     handleChangeRouteTarget,

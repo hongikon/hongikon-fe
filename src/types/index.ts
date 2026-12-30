@@ -32,6 +32,8 @@ export interface Building {
   code?: string
   /** 화면에 보이는 이름(예: '홍문관 R동'). 서버의 `display_name`(없으면 `name`). */
   name: string
+  /** 서버의 짧은 이름(예: '홍문관'). 장소 설명에 건물명이 있는지 볼 때 쓴다. 예전 지도 데이터엔 없다. */
+  shortName?: string
   lat: number
   lng: number
   color: string
@@ -331,6 +333,16 @@ export type ReportStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'HIDDEN' | 'DELET
  */
 export type ReportFlagReason = 'FALSE_INFO' | 'SPAM' | 'INAPPROPRIATE' | 'PRIVACY' | 'ETC'
 
+/** 제보의 추가 핀 하나. 일정·내용은 제보를 같이 쓴다. */
+export interface ReportExtraPlace {
+  subtitle: string | null
+  buildingId: number | null
+  floor: number | null
+  lat: number
+  lng: number
+  placeLabel: string | null
+}
+
 /**
  * 지도의 한 지점에 남긴 실시간 제보. `POST /reports`·`GET /reports` 응답 형태를 따른다.
  * `startsAt` / `endsAt` / `createdAt`은 서버가 UTC로 내려주는 ISO-8601 문자열이다.
@@ -348,6 +360,10 @@ export interface Report {
   customCategoryLabel?: string
   /** 장소 설명(작성자가 고칠 수 있는 "제4공학관(T동) 근처" 등, 60자). 없으면(예전 제보·서버) 좌표로 가까운 건물을 보여 준다. */
   placeLabel?: string | null
+  /** 대표 장소의 소제목(20자). 핀이 여러 개일 때 쓴다. 이 기능 전 서버는 없음. */
+  placeSubtitle?: string | null
+  /** 대표 장소 밖에 더 꽂은 핀(최대 4개). 이 기능 전 서버는 없음. */
+  extraPlaces?: ReportExtraPlace[]
   title: string
   content: string | null
   /**
@@ -472,6 +488,16 @@ export interface ReportCommentFlagResult {
 
 /** `POST /reports` 요청 바디. */
 export interface CreateReportInput {
+  /** 대표 핀 소제목. 추가 핀이 있을 때만 보낸다. */
+  placeSubtitle?: string
+  extraPlaces?: {
+    subtitle?: string
+    buildingId?: number
+    floor?: number
+    lat: number
+    lng: number
+    placeLabel?: string
+  }[]
   /**
    * 서버 `buildings.id`. 앱 건물 이름은 `getServerBuildingId` 로 바꾼다. 캠퍼스 밖(홍대 생활권) 제보는 건물이 없어 보내지 않는다 —
    * 그때는 floor 도 보내지 않고 placeLabel 이 필수다(10-27).

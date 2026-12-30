@@ -131,6 +131,15 @@ export const messagesScript = /* js */ `
           focusOn(msg.lat, msg.lng, msg.zoom);
         }
 
+        if (msg.type === 'selectReportPin') {
+          selectReportPin({ id: msg.id, pin: msg.pin });
+        }
+
+        // 제보 시트가 닫히거나 다른 제보로 바뀌면 고른 핀을 푼다.
+        if (msg.type === 'reportSelection' && selectedReportPin && selectedReportPin.id !== msg.id) {
+          selectReportPin(null);
+        }
+
         if (msg.type === 'showRoute') {
           clearRouteOverlays();
           var routes = msg.routes || [];

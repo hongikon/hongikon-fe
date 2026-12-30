@@ -1,8 +1,7 @@
 import { apiRequest } from './client'
 import type { Building } from '../types'
 import type { RoutePoint } from '../utils/common/floors'
-import { haversineMeters } from '../utils/common/geo'
-import { pointInRing } from '../utils/pathSurveyV3/geo'
+import { haversineMeters, isInsideBuilding } from '../utils/common/geo'
 import { WALKING_METERS_PER_MINUTE } from '../constants/route'
 
 /**
@@ -183,11 +182,6 @@ export function pickApproachRoutes(approach: WalkApproach, me: RoutePoint, campu
     })
   }
   return out
-}
-
-function isInsideBuilding(me: RoutePoint, building: Building): boolean {
-  const rings = [building.boundary, ...(building.extraBoundaries ?? [])]
-  return rings.some((ring) => !!ring && pointInRing(me.lat, me.lng, ring))
 }
 
 /**
