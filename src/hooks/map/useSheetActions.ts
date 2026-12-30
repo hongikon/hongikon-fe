@@ -3,6 +3,7 @@ import { nextRouteEndpoint } from '../../utils/map/route/routeEndpointButtons'
 import type { Building, Facility, FacilityKind, ReportListItem } from '../../types'
 import { reportRouteBuilding, reportRouteFloor } from '../../utils/map/route/routePinBuilding'
 import { buildFloorOptions } from '../../utils/common/floors'
+import { reportPlaces } from '../../utils/map/report/reportPlaces'
 
 interface Options {
   postToMap: (msg: object) => void
@@ -13,6 +14,8 @@ interface Options {
   selectedFacilityBuilding: string | null
   /** 열린 제보 시트의 제보. 그 제보로 가는 출발·도착 버튼에 쓴다. */
   selectedReport: ReportListItem | null
+  /** 제보 시트에서 고른 장소 번호(0 = 대표). */
+  selectedReportPin: number
   searchedFacility: Facility | null
   fromBuilding: Building | null
   fromMyLocation: boolean
@@ -78,19 +81,25 @@ export function useSheetActions(options: Options) {
    * 제보 시트의 출발·도착. 제보가 있는 건물, 없으면 제보 위치에서 가까운(150m 안) 건물로 정한다 — 길은 서버가 건물끼리만
    * 계산한다. 그런 건물이 없으면 버튼을 그리지 않는다.
    */
-  const selectedReport = options.selectedReport
+  const { selectedReport, selectedReportPin } = options
+  /** 시트에서 고른 장소. 고친 뒤 핀이 줄었으면 대표. */
+  const reportPlace = useMemo(() => {
+    if (!selectedReport) return null
+    const places = reportPlaces(selectedReport)
+    return places[selectedReportPin] ?? places[0]
+  }, [selectedReport, selectedReportPin])
   const reportSheetBuilding = useMemo(
-    () => (selectedReport ? reportRouteBuilding(selectedReport, buildings) : null),
-    [selectedReport, buildings],
+    () => (reportPlace ? reportRouteBuilding(reportPlace, buildings) : null),
+    [reportPlace, buildings],
   )
 
-  /** 제보가 그 건물 안의 층에 적혀 있으면 그 층(층 다이얼 없이 바로 정한다). 아니면 null — 다이얼로 묻는다. */
+  /** 고른 장소가 그 건물 안의 층에 적혀 있으면 그 층(층 다이얼 없이 바로 정한다). 아니면 null — 다이얼로 묻는다. */
   const reportSheetFloor = useMemo(
     () =>
-      selectedReport && reportSheetBuilding
-        ? reportRouteFloor(selectedReport, reportSheetBuilding, buildFloorOptions(reportSheetBuilding).map((o) => o.value))
+      reportPlace && reportSheetBuilding
+        ? reportRouteFloor(reportPlace, reportSheetBuilding, buildFloorOptions(reportSheetBuilding).map((o) => o.value))
         : null,
-    [selectedReport, reportSheetBuilding],
+    [reportPlace, reportSheetBuilding],
   )
 
   const handleReportSetFrom = useCallback(() => {

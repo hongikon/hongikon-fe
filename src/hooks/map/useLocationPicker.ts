@@ -9,10 +9,7 @@ interface Options {
   buildings: readonly Building[]
   /** 고르기를 시작할 때(다른 시트를 모두 닫는 등). */
   onStart?: (purpose: PickerPurpose) => void
-  /** '이 위치 제보하기'. */
-  onConfirmReport: (center: PickerCenter) => void
   /** '이 위치 추가하기'(작성 중인 제보의 추가 핀). */
-  onConfirmReportExtra: (center: PickerCenter) => void
   /** '이 위치로 정보 제보'. */
   onConfirmPartner: (center: PickerCenter) => void
   /** '여기로 도착'(핀 아래 건물). */
@@ -78,8 +75,6 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
     if (purpose === 'routeTo') callbacksRef.current.onConfirmRouteTo(routeTarget!)
     else if (purpose === 'routeFrom') callbacksRef.current.onConfirmRouteFrom(routeTarget!)
     else if (purpose === 'partner') callbacksRef.current.onConfirmPartner(center)
-    else if (purpose === 'reportExtra') callbacksRef.current.onConfirmReportExtra(center)
-    else callbacksRef.current.onConfirmReport(center)
   }, [center, purpose, routeTarget, postToMap])
 
   /** 지도 페이지의 'pickerCenter' 메시지(지도가 멈출 때마다). */
@@ -94,5 +89,14 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
     postToMap({ type: 'startLocationPicker', purpose })
   }, [picking, purpose, postToMap])
 
-  return { picking, purpose, center, routeTarget, start, stop, cancel, confirm, handleCenterMessage, resync }
+  /** 고르는 중인 지도 가운데를 그 자리로 옮긴다(핀 편집). */
+  const moveTo = useCallback(
+    (next: PickerCenter) => {
+      setCenter({ lat: next.lat, lng: next.lng, buildingName: next.buildingName })
+      postToMap({ type: 'movePicker', lat: next.lat, lng: next.lng })
+    },
+    [postToMap],
+  )
+
+  return { moveTo, picking, purpose, center, routeTarget, start, stop, cancel, confirm, handleCenterMessage, resync }
 }

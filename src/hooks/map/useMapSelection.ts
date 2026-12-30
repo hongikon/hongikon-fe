@@ -8,7 +8,7 @@ export type MapTapMessage =
   | { type: 'buildingTap'; name: string }
   /** groupIds: 같은 건물 업체가 묶인 핀일 때 묶인 업체 id 전체(대표 포함). */
   | { type: 'partnerTap'; id: string; groupIds?: string[] }
-  | { type: 'reportTap'; id: number }
+  | { type: 'reportTap'; id: number; pin?: number }
   | { type: 'facilityTap'; buildingName?: string | null }
   | { type: 'reportLongPress'; lat: number; lng: number; buildingName?: string | null }
   | { type: 'sheetDismiss' }
@@ -51,6 +51,12 @@ export function useMapSelection({
   /** 마지막으로 누른 '같은 건물 묶음 핀'. 대표 업체 id 와 묶인 업체 id 전체. 묶음이 아닌 핀을 누르면 null. */
   const [tappedPartnerGroup, setTappedPartnerGroup] = useState<{ leaderId: string; ids: string[] } | null>(null)
   const [selectedReport, setSelectedReport] = useState<ReportListItem | null>(null)
+  /** 제보 시트에서 고른 장소(지도 핀이나 목록). 출발·도착이 이 장소를 쓴다. 고른 적 없으면 대표(0). */
+  const [tappedReportPin, setTappedReportPin] = useState<{ id: number; pin: number } | null>(null)
+  const selectedReportPin = tappedReportPin && tappedReportPin.id === selectedReport?.id ? tappedReportPin.pin : 0
+  useEffect(() => {
+    if (!selectedReport) setTappedReportPin(null)
+  }, [selectedReport])
   /** 편의시설 핀을 누른 건물. 그 건물의 (지금 고른 종류) 시설이 몇 층 어디에 있는지 보여 준다. */
   const [selectedFacilityBuilding, setSelectedFacilityBuilding] = useState<string | null>(null)
   /** 검색으로 찾아간 편의시설. 그 시설 시트에서 해당 줄을 강조한다. 핀을 직접 누르거나 칩을 바꾸면 지운다. */
@@ -211,6 +217,7 @@ export function useMapSelection({
           return true
         }
         case 'reportTap':
+          setTappedReportPin({ id: msg.id, pin: msg.pin ?? 0 })
           openReport(reports?.find((r) => r.id === msg.id) ?? null)
           return true
         // 지도를 길게 누르면 그 자리에 제보를 남기는 작성창이 열린다(좌표는 원본, 건물명은 참고용).
@@ -250,6 +257,11 @@ export function useMapSelection({
     [buildings, partners, reports, postToMap, openReport],
   )
 
+  // 목록을 새로 받으면 열린 시트의 제보도 새 값으로 바꾼다(고친 위치가 출발·도착에 바로 쓰이게).
+  useEffect(() => {
+    setSelectedReport((open) => (open ? (reports?.find((r) => r.id === open.id) ?? open) : open))
+  }, [reports])
+
   return {
     selectedBuilding,
     setSelectedBuilding,
@@ -259,6 +271,8 @@ export function useMapSelection({
     partnerListFirst,
     selectedReport,
     setSelectedReport,
+    selectedReportPin,
+    setTappedReportPin,
     selectedFacilityBuilding,
     setSelectedFacilityBuilding,
     searchedFacility,

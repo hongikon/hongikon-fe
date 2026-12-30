@@ -29,6 +29,7 @@ import MapTopBar from "../components/map/topbar/MapTopBar";
 import MapSearchBar from "../components/map/topbar/MapSearchBar";
 import FilterChipSection from "../components/map/topbar/FilterChipSection";
 import LocationPickerOverlay from "../components/map/picker/LocationPickerOverlay";
+import PinEditorOverlay from "../components/map/picker/PinEditorOverlay";
 import RouteStrip from "../components/map/route/RouteStrip";
 import RouteResultCard from "../components/map/route/RouteResultCard";
 import MapNoticeStack from "../components/map/notices/MapNoticeStack";
@@ -48,7 +49,7 @@ import { useMapScreen } from '../hooks/map/useMapScreen'
 /** 경로 표시에 층을 병기한다. 층을 고르지 않았으면 건물명만. */
 
 export default function MapScreen() {
-  const { webViewRef, headerHeight, setHeaderHeight, headerCovered, headerFade, sheetHeaderCtx, reportsResource, reports, refetchReports, menuFilter, buildings, exhibitions, mapData, mapDataStatus, reloadMapData, filters, layer, facilityKind, selectedAffiliation, selectedCategory, selectedBuilding, selectedPartner, partnerGroup, partnerListFirst, handleSelectPartnerMember, selectedReport, selectedFacilityBuilding, handleRecenter, reportComposer, reportTarget, preview, search, infoSuggest, facilityNav, picker, pickingLocation, route, fromBuilding, toBuilding, fromMyLocation, routeAlternatives, selectedRouteIndex, showRoute, routeTarget, searchQuery, setSearchQuery, selectedBuildingFacilities, selectedFacilityItems, highlightedFacilityId, facilitySheetBuilding, routeNext, handleSetFrom, handleSetTo, handleFacilitySetFrom, handleFacilitySetTo, reportSheetBuilding, handleReportSetFrom, handleReportSetTo, handleCloseBuilding, handleClosePartner, handleCloseReportSheet, nearbyDebug, mapHTML, offscreenPartners, unresolvedCount, mapAuthFailed, dismissMapAuthError, dismissedNotices, dismissNotice, offscreenCount, insets, sideGutter, bottomInset, sheetBottom, mapMenuStyle, mapMenuMaxItemsHeight, handleWebViewMessage, myLocation, handleSelectFacilityKind, handleSelectLayer, resyncMap, handleCancelReportPicker, handlePickRouteDestinationOnMap, handleConfirmReportPicker, handleSwapRoute, handleClearRoute, handleSelectRouteBuilding, handleRouteEndpointPress, handleRouteStripHeight, canShowMyLocationButton, handleSelectHotReport, handleFocusReportPlace, pickingExtraPlace, handleRequestReportPlace, handleShowOffscreenPartners, handleSelectMyLocationPress, handleChangeRouteTarget, routeFromLabel, routeToLabel, handleCloseRoute, showSearchAndChips, showRouteStrip, routePinSide, showRouteResultCard, showMapMenu, showOverlayNotices, showReportsLoadingNotice, showReportsError, showHotReportList, showNearbyOverlayNote } = useMapScreen()
+  const { webViewRef, headerHeight, setHeaderHeight, headerCovered, headerFade, sheetHeaderCtx, reportsResource, reports, refetchReports, menuFilter, buildings, exhibitions, mapData, mapDataStatus, reloadMapData, filters, layer, facilityKind, selectedAffiliation, selectedCategory, selectedBuilding, selectedPartner, partnerGroup, partnerListFirst, handleSelectPartnerMember, selectedReport, selectedFacilityBuilding, handleRecenter, reportComposer, reportTarget, preview, search, infoSuggest, facilityNav, picker, pickingLocation, route, fromBuilding, toBuilding, fromMyLocation, routeAlternatives, selectedRouteIndex, showRoute, routeTarget, searchQuery, setSearchQuery, selectedBuildingFacilities, selectedFacilityItems, highlightedFacilityId, facilitySheetBuilding, routeNext, handleSetFrom, handleSetTo, handleFacilitySetFrom, handleFacilitySetTo, reportSheetBuilding, handleReportSetFrom, handleReportSetTo, handleCloseBuilding, handleClosePartner, handleCloseReportSheet, nearbyDebug, mapHTML, offscreenPartners, unresolvedCount, mapAuthFailed, dismissMapAuthError, dismissedNotices, dismissNotice, offscreenCount, insets, sideGutter, bottomInset, sheetBottom, mapMenuStyle, mapMenuMaxItemsHeight, handleWebViewMessage, myLocation, handleSelectFacilityKind, handleSelectLayer, resyncMap, handleCancelReportPicker, handlePickRouteDestinationOnMap, handleConfirmReportPicker, handleSwapRoute, handleClearRoute, handleSelectRouteBuilding, handleRouteEndpointPress, handleRouteStripHeight, canShowMyLocationButton, handleSelectHotReport, handleFocusReportPlace, selectedReportPin, handleRequestReportPins, pinEditor, handleEditReportPins, handleShowOffscreenPartners, handleSelectMyLocationPress, handleChangeRouteTarget, routeFromLabel, routeToLabel, handleCloseRoute, showSearchAndChips, showRouteStrip, routePinSide, showRouteResultCard, showMapMenu, showOverlayNotices, showReportsLoadingNotice, showReportsError, showHotReportList, showNearbyOverlayNote } = useMapScreen()
 
   // 웹 뒤로가기: 지도 위 시트·길찾기를 한 단계씩 닫는다(편의시설 목록 → 왔던 건물 → 닫기). 다른 탭에 있을 때는 끼어들지 않는다.
   const focused = useIsFocused()
@@ -184,7 +185,10 @@ export default function MapScreen() {
         )}
 
         {/* [위치 고르기] 제보·정보 제보·길찾기 출발·도착을 지도 가운데 핀으로. 길찾기 핀은 위 안내 줄 대신 출발·도착 막대가 보인다 */}
-        {pickingLocation && (
+        {pinEditor.active && (
+          <PinEditorOverlay editor={pinEditor} top={headerHeight + 8} bottom={20 + bottomInset} side={sideGutter} />
+        )}
+        {pickingLocation && !pinEditor.active && (
           <LocationPickerOverlay
             purpose={picker.purpose}
             center={picker.center}
@@ -283,8 +287,9 @@ export default function MapScreen() {
               report={selectedReport}
               onClose={handleCloseReportSheet}
               onFocusPlace={handleFocusReportPlace}
-              pickingPlace={pickingExtraPlace}
-              onRequestPlace={handleRequestReportPlace}
+              selectedPin={selectedReportPin}
+              pickingPlace={pinEditor.active}
+              onRequestPins={handleRequestReportPins}
               onChanged={refetchReports}
               routeBuildingName={ROUTE_FINDING_ENABLED ? (reportSheetBuilding?.name ?? null) : null}
               onSetFrom={ROUTE_FINDING_ENABLED && reportSheetBuilding ? handleReportSetFrom : undefined}
@@ -349,11 +354,11 @@ export default function MapScreen() {
       />
 
       <ReportComposerModal
-        target={reportTarget}
+        pins={reportComposer.reportPins}
         onClose={reportComposer.close}
         onCreated={reportComposer.handleCreated}
-        hidden={pickingExtraPlace}
-        onRequestPlace={handleRequestReportPlace}
+        hidden={pinEditor.active}
+        onEditPins={handleEditReportPins}
       />
 
       <InfoSuggestModal

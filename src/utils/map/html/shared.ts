@@ -57,6 +57,8 @@ export const sharedScript = /* js */ `
     var facilityMarkers = [];
     var reportMarkers = [];
     var reportItems = [];
+    // 핀 편집 화면의 번호 마커(선택한 핀은 앱이 지도 가운데에 그린다).
+    var editorPinMarkers = [];
     // 눌러서 고른 핀 { id, pin }. 이 핀에만 소제목을 보여 준다.
     var selectedReportPin = null;
 

@@ -8,6 +8,8 @@ interface Options {
   handleRouteTap: (index: number) => void
   ignoresMapTap: (type: string, pickingLocation: boolean) => boolean
   /** 위치 고르기 모드의 화면 가운데 좌표. */
+  /** 핀 편집 화면의 번호 마커를 눌렀다. */
+  handleEditorPinTap: (index: number) => void
   handlePickerCenter: (msg: { lat: number; lng: number; buildingName?: string | null }) => void
   /** 근처 알림 테스트 위치(개발 도구)의 지도 가운데 좌표. */
   handleNearbyCenter: (at: { lat: number; lng: number }) => void
@@ -42,6 +44,10 @@ export function useMapMessages(options: Options) {
         return
       }
 
+      if (msg.type === 'editorPinTap') {
+        o.handleEditorPinTap(msg.index)
+        return
+      }
       // 위치 선택 모드 중 지도가 멈출 때마다 온다. 화면 중앙 좌표를 갱신한다.
       if (msg.type === 'pickerCenter') {
         o.handlePickerCenter(msg)

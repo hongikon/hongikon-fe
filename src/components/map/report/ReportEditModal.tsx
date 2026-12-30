@@ -14,7 +14,7 @@ import TextField from '../../common/TextField'
 import { chipStyles } from '../chipStyles'
 import ReportScheduleEditModal from './ReportScheduleEditModal'
 import ComposerExtraPlaces from './composer/ComposerExtraPlaces'
-import type { ReportTarget } from './ReportComposerModal'
+import type { ReportPin } from '../../../utils/map/report/reportPlaceDraft'
 import { REPORT_MAX_IMAGES } from '../../../utils/map/report/reports'
 import { formatClock, formatDay } from '../../../utils/map/report/reportSchedule'
 import type { Report, ReportListItem } from '../../../types'
@@ -26,17 +26,17 @@ interface ReportEditModalProps {
   onClose: () => void
   /** 저장 성공 — 서버가 돌려준 제보. */
   onSaved: (report: Report) => void
-  /** 추가 핀을 고르는 동안 창을 숨긴다(입력값은 유지). */
+  /** 핀 편집 화면을 쓰는 동안 창을 숨긴다(입력값은 유지). */
   hidden?: boolean
-  onRequestPlace?: (onPicked: (at: ReportTarget) => void) => void
+  onRequestPins?: (pins: readonly ReportPin[], onDone: (pins: ReportPin[]) => void) => void
 }
 
 /**
- * 내 제보 고치기(11-09 요청 — 지도 카드 ⋯ > 수정). 카테고리·제목·장소 설명·층·내용·사진·시간을 고친다. 핀 위치는 그대로다
- * (옮기려면 지우고 다시 올린다). 공개된 제보도 고친 내용이 바로 지도에 보이고 시트에 '수정됨'이 붙는다(서버 editedAt).
+ * 내 제보 고치기(11-09 요청 — 지도 카드 ⋯ > 수정). 카테고리·제목·장소·내용·사진·시간을 고친다. 핀 위치는
+ * [위치 수정]으로 핀 편집 화면에서 옮긴다. 공개된 제보도 고친 내용이 바로 지도에 보이고 시트에 '수정됨'이 붙는다(서버 editedAt).
  * 시간은 공식 계정 시간 수정과 같은 시트(ReportScheduleEditModal)로 고르고, 저장을 누를 때 함께 보낸다.
  */
-export default function ReportEditModal({ report, onClose, onSaved, hidden = false, onRequestPlace }: ReportEditModalProps) {
+export default function ReportEditModal({ report, onClose, onSaved, hidden = false, onRequestPins }: ReportEditModalProps) {
   const {
     category,
     setCategory,
@@ -61,6 +61,7 @@ export default function ReportEditModal({ report, onClose, onSaved, hidden = fal
     pickPhotos,
     save,
     places,
+    pins,
   } = useReportEditForm(report, onSaved)
 
   if (!report) return null
@@ -74,7 +75,7 @@ export default function ReportEditModal({ report, onClose, onSaved, hidden = fal
             <View style={styles.handle} />
             <ScreenHeader title="제보 수정" onBack={onClose} backIcon="close" />
             <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-              <Text style={styles.note}>고친 내용은 바로 지도에 보이고 '수정됨'으로 표시돼요. 대표 핀 위치를 옮기려면 새 장소를 추가해 대표 핀으로 바꿔 주세요.</Text>
+              <Text style={styles.note}>고친 내용은 바로 지도에 보이고 '수정됨'으로 표시돼요.</Text>
 
               <Text style={styles.label}>카테고리</Text>
               <View style={styles.chipWrap}>
@@ -108,12 +109,15 @@ export default function ReportEditModal({ report, onClose, onSaved, hidden = fal
               <Text style={styles.label}>제목</Text>
               <TextField value={title} onChangeText={setTitle} maxLength={REPORT_TITLE_MAX_LENGTH} accessibilityLabel="제목" />
 
-              <Text style={styles.label}>장소</Text>
-              <ComposerExtraPlaces
-                mainFirst
-                form={places}
-                onAdd={onRequestPlace ? () => onRequestPlace(places.addPlace) : undefined}
-              />
+              <View style={styles.placeHeader}>
+                <Text style={styles.label}>장소</Text>
+                {onRequestPins && (
+                  <Pressable onPress={() => onRequestPins(pins, places.syncPins)} hitSlop={8} accessibilityRole="button">
+                    <Text style={styles.editPins}>위치 수정</Text>
+                  </Pressable>
+                )}
+              </View>
+              <ComposerExtraPlaces form={places} />
 
               <Text style={styles.label}>시간</Text>
               <TouchableOpacity
@@ -223,6 +227,8 @@ const styles = StyleSheet.create({
   body: { padding: 16, paddingBottom: 24 },
   note: { fontFamily: FONTS.regular, fontSize: 12.5, lineHeight: 18, color: COLORS.textTertiary },
   label: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textPrimary, marginTop: 18, marginBottom: 8 },
+  placeHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  editPins: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.primary, marginBottom: 8 },
   count: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textTertiary },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   gapTop: { marginTop: 8 },

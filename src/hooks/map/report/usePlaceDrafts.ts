@@ -1,35 +1,20 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { getServerBuildingId } from '../../../apis/buildings'
 import type { Building, CreateReportInput } from '../../../types'
-import { resolvePlaceDraft, type ReportPlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
+import { nextPinKey, resolvePlaceDraft, syncDrafts, type ReportPin, type ReportPlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
 
 /** 작성·수정창이 함께 쓰는 추가 핀 목록. */
 export function usePlaceDrafts() {
   const [placeSubtitle, setPlaceSubtitle] = useState('')
   const [extraPlaces, setExtraPlaces] = useState<ReportPlaceDraft[]>([])
-  const nextKey = useRef(0)
-  const newDraft = (draft: Omit<ReportPlaceDraft, 'key'>) => ({ ...draft, key: nextKey.current++ })
+  const newDraft = (draft: Omit<ReportPlaceDraft, 'key'>) => ({ ...draft, key: nextPinKey() })
   return {
     placeSubtitle,
     setPlaceSubtitle,
     extraPlaces,
-    addPlace: (at: { lat: number; lng: number; buildingName: string | null }) =>
-      setExtraPlaces((prev) => [
-        ...prev,
-        newDraft({ lat: at.lat, lng: at.lng, buildingName: at.buildingName, subtitle: '', floor: 1, placeLabel: null }),
-      ]),
     updatePlace: (key: number, patch: Partial<ReportPlaceDraft>) =>
       setExtraPlaces((prev) => prev.map((place) => (place.key === key ? { ...place, ...patch } : place))),
-    /** 그 핀과 0번(대표)의 자리를 바꾼다. */
-    promotePlace: (key: number) =>
-      setExtraPlaces((prev) => {
-        const at = prev.findIndex((place) => place.key === key)
-        if (at <= 0) return prev
-        const next = [...prev]
-        ;[next[0], next[at]] = [next[at], next[0]]
-        return next
-      }),
-    removePlace: (key: number) => setExtraPlaces((prev) => prev.filter((place) => place.key !== key)),
+    syncPins: (pins: readonly ReportPin[]) => setExtraPlaces((prev) => syncDrafts(prev, pins)),
     loadPlaces: (subtitle: string, drafts: Omit<ReportPlaceDraft, 'key'>[]) => {
       setPlaceSubtitle(subtitle)
       setExtraPlaces(drafts.map(newDraft))
