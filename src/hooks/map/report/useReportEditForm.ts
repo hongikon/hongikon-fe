@@ -5,11 +5,12 @@ import { useAuth } from '../../../contexts/AuthContext'
 import * as haptics from '../../../lib/haptics'
 import { useMapData } from '../../../lib/mapData'
 import type { Report, ReportCategory, ReportListItem } from '../../../types'
-import { buildingFloorDialItems } from '../../../utils/map/report/reportComposer'
 import { acceptEditPhotos, initialEditPhotos, saveErrorMessage, type PhotoItem } from '../../../utils/map/report/reportEdit'
 import type { ReportDayHours } from '../../../utils/map/report/reportSchedule'
 import { REPORT_MAX_IMAGES } from '../../../utils/map/report/reports'
 import { parseServerTime } from '../../../utils/common/serverTime'
+import { resolvePlaceDraft, splitForUpdate } from '../../../utils/map/report/reportPlaceDraft'
+import { toPlaceRequests, usePlaceDrafts } from './usePlaceDrafts'
 
 /**
  * 내 제보 고치기 창의 입력값과 동작. 열 때(닫힘 → 열림, 또는 다른 제보)만 그 제보 값으로 새로 채우고,
@@ -21,8 +22,6 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
   const [category, setCategory] = useState<ReportCategory>('EVENT')
   const [customLabel, setCustomLabel] = useState('')
   const [title, setTitle] = useState('')
-  const [placeLabel, setPlaceLabel] = useState('')
-  const [floor, setFloor] = useState(1)
   const [content, setContent] = useState('')
   const [photos, setPhotos] = useState<PhotoItem[]>([])
   const [schedule, setSchedule] = useState<{ startsAt: string; endsAt: string; days?: ReportDayHours[] | null }>({
@@ -30,6 +29,7 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     endsAt: '',
   })
   const [scheduleOpen, setScheduleOpen] = useState(false)
+  const places = usePlaceDrafts()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -41,32 +41,47 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     setCategory(report.category)
     setCustomLabel(report.customCategoryLabel ?? '')
     setTitle(report.title)
-    setPlaceLabel(report.placeLabel ?? '')
-    setFloor(report.floor ?? 1)
     setContent(report.content ?? '')
     setPhotos(initialEditPhotos(report, REPORT_MAX_IMAGES))
     setSchedule({ startsAt: report.startsAt, endsAt: report.endsAt, days: report.days ?? null })
     setScheduleOpen(false)
+    // 목록 0번이 대표 핀이다.
+    const inBuilding = report.buildingId != null
+    places.loadPlaces(
+      '',
+      [
+        {
+          buildingId: report.buildingId,
+          lat: report.lat,
+          lng: report.lng,
+          subtitle: report.placeSubtitle,
+          floor: report.floor,
+          placeLabel: report.placeLabel ?? '',
+          origin: { inBuilding },
+        },
+        ...(report.extraPlaces ?? []).map((place) => ({ ...place, origin: undefined })),
+      ].map(({ buildingId, ...place }) => ({
+        lat: place.lat,
+        lng: place.lng,
+        buildingName: buildings.find((b) => b.id !== undefined && b.id === buildingId)?.name ?? null,
+        subtitle: place.subtitle ?? '',
+        floor: place.floor ?? 1,
+        noFloor: place.origin ? place.floor == null : undefined,
+        placeLabel: place.placeLabel,
+        origin: place.origin,
+      })),
+    )
     setSaving(false)
     setError(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId])
 
-  const inBuilding = !!report && report.buildingId !== null && report.buildingId !== undefined
-  /** 로비층(L)이 있는 건물만 그 건물의 층 목록(작성창과 같다). 없으면 null. */
-  const floorLevels =
-    buildingFloorDialItems(buildings.find((b) => b.id !== undefined && b.id === report?.buildingId) ?? null)?.map((item) => item.value) ?? null
-  /** 층 없이 올린 제보(건물 근처·캠퍼스 밖)는 작성창처럼 층 항목이 없다. */
-  const hasFloor = inBuilding && report?.floor != null
   const trimmedTitle = title.trim()
-  const trimmedPlace = placeLabel.trim()
   const isEtc = category === 'ETC'
   const problem =
     trimmedTitle.length === 0
       ? '제목을 입력해 주세요.'
-      : !inBuilding && trimmedPlace.length === 0
-        ? '캠퍼스 밖 제보는 장소를 적어 주세요.'
-        : null
+      : places.extraPlaces.map((place) => resolvePlaceDraft(place, buildings).problem).find(Boolean) ?? null
   const startMs = parseServerTime(schedule.startsAt)
   const endMs = parseServerTime(schedule.endsAt)
 
@@ -100,20 +115,28 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
       for (const photo of photos) {
         if (photo.kind === 'new') imageKeys.push(await uploadReportImage(photo.picked, accessToken))
       }
+      const { main, extras, mainPlaceIndex } = splitForUpdate(places.extraPlaces)
+      // 원래 핀이 하나였고 더하지 않았으면 핀 목록은 보내지 않는다. 다 지웠으면 빈 목록을 보낸다.
+      const sendPlaces = extras.length > 0 || !!report.extraPlaces?.length
+      const extraPlaces = sendPlaces ? await toPlaceRequests(extras, buildings) : undefined
       const saved = await updateReport(
         report.id,
         {
-          floor: hasFloor ? floor : undefined,
+          floor: main.noFloor ? undefined : main.floor,
           category,
           customCategoryLabel: isEtc && customLabel.trim() ? customLabel.trim() : undefined,
           title: trimmedTitle,
           content: content.trim() || undefined,
-          placeLabel: trimmedPlace || undefined,
+          placeLabel: main.placeLabel?.trim() || undefined,
           // 서버는 남긴 사진을 앞에, 새 사진을 뒤에 둔다 — 화면도 같은 순서다(새 사진은 늘 뒤에 붙는다).
           keepImageIndexes: photos.flatMap((photo) => (photo.kind === 'existing' ? [photo.index] : [])),
           imageKeys: imageKeys.length ? imageKeys : undefined,
           startsAt: schedule.startsAt,
           endsAt: schedule.endsAt,
+          ...(extraPlaces
+            ? { extraPlaces, placeSubtitle: extraPlaces.length ? main.subtitle.trim() || undefined : undefined }
+            : {}),
+          ...(mainPlaceIndex !== undefined ? { mainPlaceIndex } : {}),
           ...(schedule.days && schedule.days.length >= 2 ? { days: schedule.days } : {}),
         },
         accessToken,
@@ -134,11 +157,6 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     setCustomLabel,
     title,
     setTitle,
-    placeLabel,
-    setPlaceLabel,
-    floor,
-    setFloor,
-    floorLevels,
     content,
     setContent,
     photos,
@@ -149,13 +167,12 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     setScheduleOpen,
     saving,
     error,
-    inBuilding,
-    hasFloor,
     isEtc,
     problem,
     startMs,
     endMs,
     pickPhotos,
     save,
+    places: { ...places, buildings },
   }
 }

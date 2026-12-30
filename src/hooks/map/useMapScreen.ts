@@ -219,10 +219,11 @@ export function useMapScreen() {
   const picker = useLocationPicker({
     postToMap,
     buildings,
-    onStart: () => {
+    onStart: (purpose) => {
       setSelectedBuilding(null);
       setSelectedPartner(null);
-      setSelectedReport(null);
+      // 추가 핀을 고를 땐 제보 시트(안의 수정창)를 남겨 둔다.
+      if (purpose !== "reportExtra") setSelectedReport(null);
       setSelectedFacilityBuilding(null);
     },
     onConfirmReport: (center) => reportComposer.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),

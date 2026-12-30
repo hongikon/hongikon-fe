@@ -283,6 +283,8 @@ export default function MapScreen() {
               report={selectedReport}
               onClose={handleCloseReportSheet}
               onFocusPlace={handleFocusReportPlace}
+              pickingPlace={pickingExtraPlace}
+              onRequestPlace={handleRequestReportPlace}
               onChanged={refetchReports}
               routeBuildingName={ROUTE_FINDING_ENABLED ? (reportSheetBuilding?.name ?? null) : null}
               onSetFrom={ROUTE_FINDING_ENABLED && reportSheetBuilding ? handleReportSetFrom : undefined}

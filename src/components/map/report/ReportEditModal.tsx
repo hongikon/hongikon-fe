@@ -13,10 +13,11 @@ import Button from '../../common/Button'
 import TextField from '../../common/TextField'
 import { chipStyles } from '../chipStyles'
 import ReportScheduleEditModal from './ReportScheduleEditModal'
+import ComposerExtraPlaces from './composer/ComposerExtraPlaces'
+import type { ReportTarget } from './ReportComposerModal'
 import { REPORT_MAX_IMAGES } from '../../../utils/map/report/reports'
 import { formatClock, formatDay } from '../../../utils/map/report/reportSchedule'
 import type { Report, ReportListItem } from '../../../types'
-import { PLACE_MAX_LENGTH, formatEditFloor, stepFloor } from '../../../utils/map/report/reportEdit'
 import { useReportEditForm } from '../../../hooks/map/report/useReportEditForm'
 
 interface ReportEditModalProps {
@@ -25,6 +26,9 @@ interface ReportEditModalProps {
   onClose: () => void
   /** 저장 성공 — 서버가 돌려준 제보. */
   onSaved: (report: Report) => void
+  /** 추가 핀을 고르는 동안 창을 숨긴다(입력값은 유지). */
+  hidden?: boolean
+  onRequestPlace?: (onPicked: (at: ReportTarget) => void) => void
 }
 
 /**
@@ -32,7 +36,7 @@ interface ReportEditModalProps {
  * (옮기려면 지우고 다시 올린다). 공개된 제보도 고친 내용이 바로 지도에 보이고 시트에 '수정됨'이 붙는다(서버 editedAt).
  * 시간은 공식 계정 시간 수정과 같은 시트(ReportScheduleEditModal)로 고르고, 저장을 누를 때 함께 보낸다.
  */
-export default function ReportEditModal({ report, onClose, onSaved }: ReportEditModalProps) {
+export default function ReportEditModal({ report, onClose, onSaved, hidden = false, onRequestPlace }: ReportEditModalProps) {
   const {
     category,
     setCategory,
@@ -40,11 +44,6 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
     setCustomLabel,
     title,
     setTitle,
-    placeLabel,
-    setPlaceLabel,
-    floor,
-    setFloor,
-    floorLevels,
     content,
     setContent,
     photos,
@@ -55,20 +54,19 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
     setScheduleOpen,
     saving,
     error,
-    inBuilding,
-    hasFloor,
     isEtc,
     problem,
     startMs,
     endMs,
     pickPhotos,
     save,
+    places,
   } = useReportEditForm(report, onSaved)
 
   if (!report) return null
 
   return (
-    <AppModal transparent visible animationType="slide" onRequestClose={onClose}>
+    <AppModal transparent visible={!hidden} animationType="slide" onRequestClose={onClose}>
       <SafeAreaProvider>
         <View style={styles.backdrop}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="수정 닫기" />
@@ -76,7 +74,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
             <View style={styles.handle} />
             <ScreenHeader title="제보 수정" onBack={onClose} backIcon="close" />
             <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-              <Text style={styles.note}>고친 내용은 바로 지도에 보이고 '수정됨'으로 표시돼요. 핀 위치를 옮기려면 지우고 다시 올려 주세요.</Text>
+              <Text style={styles.note}>고친 내용은 바로 지도에 보이고 '수정됨'으로 표시돼요. 대표 핀 위치를 옮기려면 새 장소를 추가해 대표 핀으로 바꿔 주세요.</Text>
 
               <Text style={styles.label}>카테고리</Text>
               <View style={styles.chipWrap}>
@@ -110,27 +108,12 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
               <Text style={styles.label}>제목</Text>
               <TextField value={title} onChangeText={setTitle} maxLength={REPORT_TITLE_MAX_LENGTH} accessibilityLabel="제목" />
 
-              <Text style={styles.label}>장소{inBuilding ? '' : ' (필수)'}</Text>
-              <TextField
-                value={placeLabel}
-                onChangeText={setPlaceLabel}
-                maxLength={PLACE_MAX_LENGTH}
-                placeholder={inBuilding ? '예: 1층 로비' : '예: 홍대입구역 9번 출구 앞'}
-                accessibilityLabel="장소 설명"
+              <Text style={styles.label}>장소</Text>
+              <ComposerExtraPlaces
+                mainFirst
+                form={places}
+                onAdd={onRequestPlace ? () => onRequestPlace(places.addPlace) : undefined}
               />
-
-              {hasFloor && (
-                <>
-                  <Text style={styles.label}>층</Text>
-                  <View style={styles.floorRow}>
-                    <StepButton icon="remove" label="한 층 아래" disabled={stepFloor(floor, -1, floorLevels) === floor} onPress={() => setFloor((f) => stepFloor(f, -1, floorLevels))} />
-                    <Text style={styles.floorText} accessibilityLiveRegion="polite">
-                      {formatEditFloor(floor)}
-                    </Text>
-                    <StepButton icon="add" label="한 층 위" disabled={stepFloor(floor, 1, floorLevels) === floor} onPress={() => setFloor((f) => stepFloor(f, 1, floorLevels))} />
-                  </View>
-                </>
-              )}
 
               <Text style={styles.label}>시간</Text>
               <TouchableOpacity
@@ -215,31 +198,6 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
   )
 }
 
-function StepButton({
-  icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: 'add' | 'remove'
-  label: string
-  disabled: boolean
-  onPress: () => void
-}) {
-  return (
-    <TouchableOpacity
-      style={[styles.stepButton, disabled && styles.stepDisabled]}
-      onPress={onPress}
-      disabled={disabled}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <Ionicons name={icon} size={18} color={COLORS.textPrimary} />
-    </TouchableOpacity>
-  )
-}
-
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
@@ -268,18 +226,6 @@ const styles = StyleSheet.create({
   count: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.textTertiary },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   gapTop: { marginTop: 8 },
-  floorRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  floorText: { minWidth: 44, textAlign: 'center', fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.textPrimary },
-  stepButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: COLORS.chipBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepDisabled: { opacity: 0.4 },
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',

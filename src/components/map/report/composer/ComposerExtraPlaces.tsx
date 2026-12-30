@@ -3,65 +3,56 @@ import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../../../constants/colors'
 import { RADIUS } from '../../../../constants/spacing'
 import { FONTS } from '../../../../constants/typography'
-import type { ReportComposerForm } from '../../../../hooks/map/report/useReportComposerForm'
-import { REPORT_PLACE_MAX_LENGTH } from '../../../../utils/map/report/reportComposer'
+import type { usePlaceDrafts } from '../../../../hooks/map/report/usePlaceDrafts'
+import type { Building } from '../../../../types'
 import {
   REPORT_MAX_EXTRA_PLACES,
-  REPORT_SUBTITLE_MAX_LENGTH,
   resolvePlaceDraft,
 } from '../../../../utils/map/report/reportPlaceDraft'
-import TextField from '../../../common/TextField'
 import WheelPicker from '../../../common/WheelPicker'
+import PlaceFields from './PlaceFields'
 import { composerStyles } from './composerStyles'
 
 interface Props {
-  form: ReportComposerForm
-  onAdd: () => void
+  form: ReturnType<typeof usePlaceDrafts> & { buildings: readonly Building[] }
+  onAdd?: () => void
+  /** 수정창: 목록 0번이 대표 핀이다(작성창은 대표 핀이 위에 따로 있다). */
+  mainFirst?: boolean
 }
 
-/** 추가 핀 목록과 '장소 추가'. 추가 핀이 있으면 대표 장소의 소제목 칸도 보여 준다. */
-export default function ComposerExtraPlaces({ form, onAdd }: Props) {
+/** 핀 카드 목록과 '장소 추가'. */
+export default function ComposerExtraPlaces({ form, onAdd, mainFirst = false }: Props) {
   const { extraPlaces } = form
+  const max = REPORT_MAX_EXTRA_PLACES + (mainFirst ? 1 : 0)
+  const several = !mainFirst || extraPlaces.length > 1
   return (
     <View style={styles.wrap}>
-      {extraPlaces.length > 0 && (
-        <TextField
-          value={form.placeSubtitle}
-          onChangeText={form.setPlaceSubtitle}
-          placeholder="위 장소의 소제목 (선택, 예: 주점)"
-          accessibilityLabel="대표 장소 소제목"
-          maxLength={REPORT_SUBTITLE_MAX_LENGTH}
-        />
-      )}
       {extraPlaces.map((draft, index) => {
         const place = resolvePlaceDraft(draft, form.buildings)
-        const name = `추가 장소 ${index + 1}`
+        const isMain = mainFirst && index === 0
+        const name = isMain ? '대표 장소' : `추가 장소 ${mainFirst ? index : index + 1}`
         return (
-          <View key={draft.key} style={styles.card}>
+          // 자리가 바뀌면 새로 그린다 — 옮겨진 층 휠은 스크롤이 맨 위로 돌아간다.
+          <View key={`${draft.key}-${index}`} style={[styles.card, isMain && styles.mainCard]}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>{name}</Text>
-              <Pressable
-                onPress={() => form.removePlace(draft.key)}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={`${name} 삭제`}
-              >
-                <Ionicons name="trash-outline" size={17} color={COLORS.textSecondary} />
-              </Pressable>
+              {!isMain && (
+                <Pressable
+                  onPress={() => form.removePlace(draft.key)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${name} 삭제`}
+                >
+                  <Ionicons name="trash-outline" size={17} color={COLORS.textSecondary} />
+                </Pressable>
+              )}
             </View>
-            <TextField
-              value={draft.subtitle}
-              onChangeText={(subtitle) => form.updatePlace(draft.key, { subtitle })}
-              placeholder="소제목 (선택, 예: 부스)"
-              accessibilityLabel={`${name} 소제목`}
-              maxLength={REPORT_SUBTITLE_MAX_LENGTH}
-            />
-            <TextField
-              value={place.shownPlace}
-              onChangeText={(placeLabel) => form.updatePlace(draft.key, { placeLabel })}
-              placeholder="장소 설명"
-              accessibilityLabel={`${name} 장소 설명`}
-              maxLength={REPORT_PLACE_MAX_LENGTH}
+            <PlaceFields
+              name={name}
+              subtitle={draft.subtitle}
+              onChangeSubtitle={several ? (subtitle) => form.updatePlace(draft.key, { subtitle }) : undefined}
+              place={place.shownPlace}
+              onChangePlace={(placeLabel) => form.updatePlace(draft.key, { placeLabel })}
             />
             {place.floorItems && (
               <View style={styles.floor}>
@@ -76,10 +67,21 @@ export default function ComposerExtraPlaces({ form, onAdd }: Props) {
               </View>
             )}
             {place.problem && <Text style={composerStyles.fieldHint}>{place.problem}</Text>}
+            {mainFirst && !isMain && (
+              <Pressable
+                onPress={() => form.promotePlace(draft.key)}
+                style={({ pressed }) => [styles.promote, pressed && styles.pressed]}
+                hitSlop={8}
+                accessibilityRole="button"
+              >
+                <Ionicons name="swap-vertical" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.promoteText}>대표 핀으로</Text>
+              </Pressable>
+            )}
           </View>
         )
       })}
-      {extraPlaces.length < REPORT_MAX_EXTRA_PLACES && (
+      {onAdd && extraPlaces.length < max && (
         <Pressable
           onPress={onAdd}
           style={({ pressed }) => [styles.add, pressed && styles.pressed]}
@@ -101,6 +103,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textPrimary },
   floor: { alignSelf: 'flex-start', padding: 4, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border },
   floorWheel: { width: 104 },
+  mainCard: { borderColor: COLORS.primary },
   add: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,5 +116,17 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   pressed: { opacity: 0.6 },
+  promote: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.chipBorder,
+  },
+  promoteText: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.textSecondary },
   addText: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.primary },
 })

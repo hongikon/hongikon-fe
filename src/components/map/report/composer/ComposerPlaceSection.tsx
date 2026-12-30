@@ -5,8 +5,8 @@ import { REPORT_OFF_CAMPUS_MAX_METERS } from '../../../../constants/report'
 import { RADIUS } from '../../../../constants/spacing'
 import { FONTS } from '../../../../constants/typography'
 import type { useAttentionFlash } from '../../../../hooks/common/useAttentionFlash'
-import { REPORT_PLACE_MAX_LENGTH, formatCoord } from '../../../../utils/map/report/reportComposer'
-import TextField from '../../../common/TextField'
+import { formatCoord } from '../../../../utils/map/report/reportComposer'
+import PlaceFields from './PlaceFields'
 import WheelPicker from '../../../common/WheelPicker'
 import { type WheelItem } from '../../../../utils/common/wheelPicker'
 import type { ReportTarget } from '../ReportComposerModal'
@@ -22,6 +22,9 @@ interface ComposerPlaceSectionProps {
   shownPlace: string
   placeEdited: boolean
   onChangePlace: (value: string) => void
+  /** 핀이 여러 개일 때만 넘긴다. */
+  subtitle?: string
+  onChangeSubtitle?: (value: string) => void
   /** 핀 근처 학교 건물을 찾았는지. 없으면 층 다이얼 대신 안내 상자를 보여 준다. */
   hasBuilding: boolean
   /** 핀이 건물 근처(외곽선 밖)면 층 다이얼을 숨긴다. */
@@ -49,6 +52,8 @@ export default function ComposerPlaceSection({
   shownPlace,
   placeEdited,
   onChangePlace,
+  subtitle,
+  onChangeSubtitle,
   hasBuilding,
   nearBuilding,
   offCampus,
@@ -68,9 +73,12 @@ export default function ComposerPlaceSection({
         <Ionicons name="location" size={15} color={COLORS.primary} />
         <Text style={styles.sectionLabelInline}>장소</Text>
       </View>
-      <TextField
-        value={shownPlace}
-        onChangeText={onChangePlace}
+      <PlaceFields
+        name="대표 장소"
+        subtitle={subtitle}
+        onChangeSubtitle={onChangeSubtitle}
+        place={shownPlace}
+        onChangePlace={onChangePlace}
         placeholder={
           offCampus
             ? '예: 홍대입구역 9번 출구 앞'
@@ -78,8 +86,6 @@ export default function ComposerPlaceSection({
               ? `${formatCoord(target.lat)}, ${formatCoord(target.lng)}`
               : '장소'
         }
-        accessibilityLabel="장소 설명"
-        maxLength={REPORT_PLACE_MAX_LENGTH}
       />
       <Text style={styles.placeHint}>
         {offCampus && !placeEdited
