@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native'
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import { BottomTabBarHeightCallbackContext } from '@react-navigation/bottom-tabs'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -14,6 +14,8 @@ import { RADIUS } from '../constants/spacing'
 const ICON_SIZE = 26
 const ITEM_WIDTH = 64
 const PILL_HEIGHT = 60
+/** 캡슐 양옆에 남길 최소 여백. */
+const PILL_MARGIN = 8
 const PILL_PAD = 0
 /** 고른 탭 뒤에 깔리는 둥근 영역(유리 렌즈). 양 끝 탭에서도 캡슐 테두리와 위·아래·좌우 간격이 같도록 캡슐 안쪽 여백(PILL_PAD)은 0. */
 const LENS_INSET = 6
@@ -34,7 +36,11 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
   const hidden = (StyleSheet.flatten(focusedOptions.tabBarStyle) as ViewStyle | undefined)?.display === 'none'
 
   // 고른 탭 뒤 회색 알약. 탭을 누르거나 옮기는 동안 투명한 유리 방울로 부풀어 미끄러져 간다(GlassLens, 소식 세그먼트와 같다).
-  const lens = useGlassLens(state.index * ITEM_WIDTH)
+  // 탭이 6개(관리 포함)면 좁은 화면을 넘는다. 넘으면 웹은 페이지 전체가 축소돼 지도 옆·아래에 흰 여백이 생긴다.
+  const { width } = useWindowDimensions()
+  const itemWidth = Math.min(ITEM_WIDTH, Math.floor((width - (PILL_MARGIN + PILL_BORDER) * 2) / state.routes.length))
+  const lensSize = { width: itemWidth - LENS_INSET * 2 + PILL_BORDER * 2 }
+  const lens = useGlassLens(state.index * itemWidth)
 
   if (hidden) return null
 
@@ -48,7 +54,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
       ]}
     >
       <View style={styles.pill} accessibilityRole="tablist">
-        <GlassLensBase lens={lens} style={styles.lens} />
+        <GlassLensBase lens={lens} style={[styles.lens, lensSize]} />
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key]
           const focused = state.index === index
@@ -75,7 +81,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-              style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+              style={({ pressed }) => [styles.item, { width: itemWidth }, pressed && styles.itemPressed]}
               hitSlop={4}
             >
               {options.tabBarIcon?.({ focused, color, size: ICON_SIZE })}
@@ -87,7 +93,7 @@ export default function FloatingTabBar({ state, descriptors, navigation }: Botto
             </Pressable>
           )
         })}
-        <GlassLensBubble lens={lens} style={styles.lens} />
+        <GlassLensBubble lens={lens} style={[styles.lens, lensSize]} />
       </View>
     </View>
   )
@@ -123,12 +129,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: LENS_INSET - PILL_BORDER,
     left: PILL_PAD + LENS_INSET - PILL_BORDER,
-    width: ITEM_WIDTH - LENS_INSET * 2 + PILL_BORDER * 2,
     height: PILL_HEIGHT - LENS_INSET * 2,
     borderRadius: (PILL_HEIGHT - LENS_INSET * 2) / 2,
     // 색·유리 결은 GlassLens 가 입힌다(가라앉은 회색 알약 / 떠오른 유리 방울).
   },
-  item: { width: ITEM_WIDTH, height: PILL_HEIGHT - PILL_BORDER * 2, alignItems: 'center', justifyContent: 'center' },
+  item: { height: PILL_HEIGHT - PILL_BORDER * 2, alignItems: 'center', justifyContent: 'center' },
   itemPressed: { opacity: 0.6 },
   badge: {
     position: 'absolute',
