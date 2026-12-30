@@ -9,7 +9,7 @@ import { acceptEditPhotos, initialEditPhotos, saveErrorMessage, type PhotoItem }
 import type { ReportDayHours } from '../../../utils/map/report/reportSchedule'
 import { REPORT_MAX_IMAGES } from '../../../utils/map/report/reports'
 import { parseServerTime } from '../../../utils/common/serverTime'
-import { resolvePlaceDraft, splitForUpdate } from '../../../utils/map/report/reportPlaceDraft'
+import { resolvePlaceDraft, type ReportPin } from '../../../utils/map/report/reportPlaceDraft'
 import { toPlaceRequests, usePlaceDrafts } from './usePlaceDrafts'
 
 /**
@@ -115,20 +115,23 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
       for (const photo of photos) {
         if (photo.kind === 'new') imageKeys.push(await uploadReportImage(photo.picked, accessToken))
       }
-      const { main, extras, mainPlaceIndex } = splitForUpdate(places.extraPlaces)
-      const mainFloor = resolvePlaceDraft(main, buildings).floor
+      const [main, ...extras] = places.extraPlaces
+      // 옮기지 않은 원래 대표 핀은 좌표를 보내지 않는다. 옮겼거나 다른 핀이 대표가 됐으면 위치까지 보낸다.
+      const moved = main.origin ? null : (await toPlaceRequests([main], buildings))[0]
+      const place = moved
+        ? { lat: moved.lat, lng: moved.lng, buildingId: moved.buildingId, floor: moved.floor, placeLabel: moved.placeLabel }
+        : { floor: resolvePlaceDraft(main, buildings).floor, placeLabel: main.placeLabel?.trim() || undefined }
       // 원래 핀이 하나였고 더하지 않았으면 핀 목록은 보내지 않는다. 다 지웠으면 빈 목록을 보낸다.
       const sendPlaces = extras.length > 0 || !!report.extraPlaces?.length
       const extraPlaces = sendPlaces ? await toPlaceRequests(extras, buildings) : undefined
       const saved = await updateReport(
         report.id,
         {
-          floor: mainFloor,
+          ...place,
           category,
           customCategoryLabel: isEtc && customLabel.trim() ? customLabel.trim() : undefined,
           title: trimmedTitle,
           content: content.trim() || undefined,
-          placeLabel: main.placeLabel?.trim() || undefined,
           // 서버는 남긴 사진을 앞에, 새 사진을 뒤에 둔다 — 화면도 같은 순서다(새 사진은 늘 뒤에 붙는다).
           keepImageIndexes: photos.flatMap((photo) => (photo.kind === 'existing' ? [photo.index] : [])),
           imageKeys: imageKeys.length ? imageKeys : undefined,
@@ -137,7 +140,6 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
           ...(extraPlaces
             ? { extraPlaces, placeSubtitle: extraPlaces.length ? main.subtitle.trim() || undefined : undefined }
             : {}),
-          ...(mainPlaceIndex !== undefined ? { mainPlaceIndex } : {}),
           ...(schedule.days && schedule.days.length >= 2 ? { days: schedule.days } : {}),
         },
         accessToken,
@@ -175,5 +177,6 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
     pickPhotos,
     save,
     places: { ...places, buildings },
+    pins: places.extraPlaces.map(({ key, lat, lng, buildingName }): ReportPin => ({ key, lat, lng, buildingName })),
   }
 }

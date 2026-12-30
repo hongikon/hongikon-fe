@@ -119,7 +119,7 @@ export const reportsScript = /* js */ `
           if (pickerActive) return;
           lastMarkerClickAt = new Date().getTime();
           focusOn(item.lat, item.lng);
-          post({ type: 'reportTap', id: item.id });
+          post({ type: 'reportTap', id: item.id, pin: item.pin });
           // 누른 마커를 그 클릭 처리 안에서 지우지 않게 다음 틱에 다시 그린다.
           if (item.pin !== undefined) setTimeout(function() { selectReportPin({ id: item.id, pin: item.pin }); }, 0);
         });

@@ -1,3 +1,4 @@
+import type { ReportPin } from "../../utils/map/report/reportPlaceDraft";
 import { useCallback, useEffect, useRef, useMemo } from 'react'
 import type { NaverMapViewHandle } from '../../components/map/NaverMapView'
 import { useAuth } from '../../contexts/AuthContext'
@@ -130,6 +131,8 @@ export function useMapScreen() {
     partnerListFirst,
     selectedReport,
     setSelectedReport,
+    selectedReportPin,
+    setTappedReportPin,
     selectedFacilityBuilding,
     setSelectedFacilityBuilding,
     searchedFacility,
@@ -215,19 +218,16 @@ export function useMapScreen() {
     hideSearch: search.hide,
   });
   // 지도 가운데 핀으로 위치 고르기(제보·정보 제보·길찾기 도착).
-  /** 작성창이 추가 핀 위치를 기다리며 맡긴 콜백. */
-  const onPlacePickedRef = useRef<((at: PickerCenter) => void) | null>(null);
   const picker = useLocationPicker({
     postToMap,
     buildings,
     onStart: (purpose) => {
       setSelectedBuilding(null);
       setSelectedPartner(null);
-      // 추가 핀을 고를 땐 제보 시트(안의 수정창)를 남겨 둔다.
-      if (purpose !== "reportExtra") setSelectedReport(null);
+      // 올린 제보의 핀을 고칠 땐 제보 시트(안의 수정창)를 남겨 둔다.
+      if (purpose !== "reportEdit") setSelectedReport(null);
       setSelectedFacilityBuilding(null);
     },
-    onConfirmReportExtra: (center) => onPlacePickedRef.current?.(center),
     onConfirmPartner: (center) =>
       infoSuggest.open({ lat: center.lat, lng: center.lng, buildingName: center.buildingName }),
     // 층 정보가 있는 건물이면 검색으로 고를 때처럼 층 다이얼이 뜬다.
@@ -238,17 +238,10 @@ export function useMapScreen() {
   const pickingLocation = picker.picking;
   const pinEditor = usePinEditor(postToMap, picker);
   const handleEditReportPins = () => {
-    if (reportComposer.reportPins) pinEditor.open(reportComposer.reportPins, reportComposer.open, true);
+    if (reportComposer.reportPins) pinEditor.open(reportComposer.reportPins, reportComposer.open, "composer");
   };
-  const pickingExtraPlace = picker.picking && picker.purpose === "reportExtra";
-  const startPicker = picker.start;
-  const handleRequestReportPlace = useCallback(
-    (onPicked: (at: PickerCenter) => void) => {
-      onPlacePickedRef.current = onPicked;
-      startPicker("reportExtra");
-    },
-    [startPicker],
-  );
+  const handleRequestReportPins = (pins: readonly ReportPin[], onDone: (pins: ReportPin[]) => void) =>
+    pinEditor.open(pins, onDone, "sheet");
   // 길찾기(출발·도착·층·후보 길). 출발·도착을 정하면 열린 건물·시설 시트를 닫는다.
   const route = useRoutePlanner({
     webViewRef,
@@ -303,6 +296,7 @@ export function useMapScreen() {
     handleCloseReportSheet,
   } = useSheetActions({
     postToMap,
+    selectedReportPin,
     buildings,
     facilities,
     facilityKind,
@@ -508,7 +502,7 @@ export function useMapScreen() {
 
   // 안드로이드 뒤로가기(웹은 Esc): 열린 창·위치 고르기·시트를 위에서부터 하나씩 닫는다.
   useMapBackHandler({
-    windowOpen: search.visible || showRoute || (reportTarget !== null && !pickingExtraPlace && !pinEditor.active) || infoSuggest.visible,
+    windowOpen: search.visible || showRoute || (reportTarget !== null && !pinEditor.active) || infoSuggest.visible,
     pickingLocation,
     cancelPicker: handleCancelReportPicker,
     selectedReport,
@@ -554,10 +548,11 @@ export function useMapScreen() {
   /** 제보 시트의 장소 목록에서 고른 핀으로 지도를 옮긴다. */
   const handleFocusReportPlace = useCallback(
     (place: { id: number; pin: number; lat: number; lng: number }) => {
+      setTappedReportPin({ id: place.id, pin: place.pin });
       postToMap({ type: "selectReportPin", id: place.id, pin: place.pin });
       postToMap({ type: "focusReport", lat: place.lat, lng: place.lng });
     },
-    [postToMap],
+    [postToMap, setTappedReportPin],
   );
   const openReportId = selectedReport?.id ?? null;
   useEffect(() => {
@@ -705,10 +700,10 @@ export function useMapScreen() {
     canShowMyLocationButton,
     handleSelectHotReport,
     handleFocusReportPlace,
-    pickingExtraPlace,
+    selectedReportPin,
     pinEditor,
     handleEditReportPins,
-    handleRequestReportPlace,
+    handleRequestReportPins,
     handleShowOffscreenPartners,
     handleSelectMyLocationPress,
     handleChangeRouteTarget,

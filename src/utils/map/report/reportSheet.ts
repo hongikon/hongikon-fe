@@ -4,7 +4,7 @@ import { formatClock, formatDaySpan, isSameKstDay, type ReportDayHours, type Rep
 
 /** 시트에서 바로 바뀌는 값(공감·관심·조회·알림·공식 계정 시간 수정). 지도 목록을 다시 받기 전까지 덮어 둔다. */
 export type ReportSheetPatch = ReportCommunityPatch & Partial<Pick<ReportListItem,
-  'category' | 'customCategoryLabel' | 'placeLabel' | 'title' | 'content' | 'floor' | 'imageUrl' | 'imageUrls' | 'editedAt'>> & {
+  'category' | 'customCategoryLabel' | 'placeLabel' | 'title' | 'content' | 'floor' | 'imageUrl' | 'imageUrls' | 'editedAt' | 'lat' | 'lng' | 'buildingId' | 'placeSubtitle' | 'extraPlaces'>> & {
   notifyEnabled?: boolean | null
   startsAt?: string
   endsAt?: string

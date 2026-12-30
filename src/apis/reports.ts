@@ -228,12 +228,14 @@ export async function updateReportSchedule(
   return withCategoryKey(await apiRequest<Report>(`/reports/${id}/schedule`, { method: 'PUT', body: input, accessToken }))
 }
 
-/** 작성자 제보 수정(`PUT /reports/{id}`, 11-09) 본문. 핀(건물·좌표)은 그대로라 보내지 않는다. */
+/** 작성자 제보 수정(`PUT /reports/{id}`, 11-09) 본문. */
 export interface UpdateReportInput {
   placeSubtitle?: string
   extraPlaces?: CreateReportInput['extraPlaces']
-  /** 대표 핀과 자리를 바꿀 추가 핀 번호. */
-  mainPlaceIndex?: number
+  /** 대표 핀을 옮겼을 때만 lat·lng 와 함께 보낸다(캠퍼스 밖이면 buildingId 없음). */
+  buildingId?: number
+  lat?: number
+  lng?: number
   /** 건물 안 제보만(지하는 음수). 캠퍼스 밖 제보는 비운다. */
   floor?: number
   category: string

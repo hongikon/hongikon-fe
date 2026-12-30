@@ -17,7 +17,7 @@ export interface ReportPlaceDraft {
   floor: number
   /** 직접 고친 장소 설명. null 이면 핀 근처 건물 이름을 따른다. */
   placeLabel: string | null
-  /** 수정 중인 제보의 원래 대표 핀. 좌표·건물은 서버 값 그대로라 거리는 다시 검사하지 않는다. */
+  /** 수정 중인 제보의 원래 대표 핀(옮기지 않은 것). 서버 값 그대로라 거리는 다시 검사하지 않는다. */
   origin?: { inBuilding: boolean }
   /** 층 없이 올린 핀. */
   noFloor?: boolean
@@ -57,18 +57,6 @@ export function resolvePlaceDraft(draft: ReportPlaceDraft, buildings: readonly B
   return { building, nearBuilding, shownPlace, floorItems, floor: floorItems ? draft.floor : undefined, problem }
 }
 
-/**
- * 화면 목록(0번 = 대표)을 수정 요청 모양으로 나눈다. 원래 대표 핀이 아래로 내려갔으면, 서버가 '대표 값 고치기 → 추가 핀 교체
- * → `mainPlaceIndex` 와 자리 바꿈' 순서로 처리하므로 새 대표를 그 자리에 넣어 보낸다. 결과 순서는 화면과 같다.
- */
-export function splitForUpdate(list: readonly ReportPlaceDraft[]) {
-  const at = list.findIndex((place) => place.origin)
-  const extras = list.slice(1)
-  if (at <= 0) return { main: list[0], extras, mainPlaceIndex: undefined }
-  extras[at - 1] = list[0]
-  return { main: list[at], extras, mainPlaceIndex: at - 1 }
-}
-
 /** 핀 편집 화면이 주고받는 핀 하나. 목록 0번이 대표다. */
 export interface ReportPin {
   key: number
@@ -77,12 +65,25 @@ export interface ReportPin {
   buildingName: string | null
 }
 
+let nextKey = 1
+/** 핀과 입력값을 잇는 번호(겹치지 않게 한곳에서 만든다). */
+export const nextPinKey = () => nextKey++
+
+/** 선택한 핀은 지도 가운데를 따라간다. 거의 움직이지 않았으면 저장된 좌표·건물을 그대로 둔다. */
+export function followCenter(pin: ReportPin, center: Omit<ReportPin, 'key'>): ReportPin {
+  if (haversineMeters(pin.lat, pin.lng, center.lat, center.lng) < 0.5) return pin
+  return { ...pin, lat: center.lat, lng: center.lng, buildingName: center.buildingName }
+}
+
 /** 핀 목록에 맞춰 입력값을 옮긴다. 입력값은 key 를 따라가고, 건물이 바뀐 핀의 장소 설명은 새 건물 이름으로 되돌린다. */
 export function syncDrafts(prev: readonly ReportPlaceDraft[], pins: readonly ReportPin[]): ReportPlaceDraft[] {
   return pins.map((pin) => {
     const old = prev.find((draft) => draft.key === pin.key)
     if (!old) return { ...pin, subtitle: '', floor: 1, placeLabel: null }
-    return { ...old, ...pin, placeLabel: old.buildingName === pin.buildingName ? old.placeLabel : null }
+    const next = { ...old, ...pin, placeLabel: old.buildingName === pin.buildingName ? old.placeLabel : null }
+    // 옮긴 핀은 새 위치 기준으로 다시 검사하고, 저장할 때 좌표를 보낸다.
+    const moved = old.lat !== pin.lat || old.lng !== pin.lng
+    return moved ? { ...next, origin: undefined, noFloor: undefined } : next
   })
 }
 

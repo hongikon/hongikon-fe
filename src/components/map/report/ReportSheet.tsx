@@ -17,7 +17,7 @@ import ReportActionRow from './ReportActionRow'
 import ReportOwnerMenu from './ReportOwnerMenu'
 import ReportScheduleEditModal from './ReportScheduleEditModal'
 import ReportEditModal from './ReportEditModal'
-import type { ReportTarget } from './ReportComposerModal'
+import type { ReportPin } from '../../../utils/map/report/reportPlaceDraft'
 import HotBadge from '../../common/HotBadge'
 import type { ReportListItem } from '../../../types'
 import { RADIUS } from '../../../constants/spacing'
@@ -36,7 +36,9 @@ export interface ReportSheetProps {
   onClose: () => void
   /** 수정창이 추가 핀을 고르는 중이면 시트와 창을 숨긴다. */
   pickingPlace?: boolean
-  onRequestPlace?: (onPicked: (at: ReportTarget) => void) => void
+  onRequestPins?: (pins: readonly ReportPin[], onDone: (pins: ReportPin[]) => void) => void
+  /** 지금 고른 장소 번호(0 = 대표). 목록에 표시한다. */
+  selectedPin?: number
   /** 장소 목록에서 고른 핀으로 지도를 옮긴다. */
   onFocusPlace?: (place: { id: number; pin: number; lat: number; lng: number }) => void
   /** 내 제보를 고치거나 지운 뒤 — 지도 목록을 다시 받는다. */
@@ -59,7 +61,7 @@ export interface ReportSheetProps {
  *
  * 내 제보 메뉴(⋯)는 `useReportOwnerActions`, 남의 제보 숨기기·신고(⋮)는 `useReportModeration` 이 맡는다.
  */
-function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName = null, onSetFrom, onSetTo, routeNext = null, onFocusPlace, pickingPlace = false, onRequestPlace }: ReportSheetProps) {
+function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName = null, onSetFrom, onSetTo, routeNext = null, onFocusPlace, selectedPin = 0, pickingPlace = false, onRequestPins }: ReportSheetProps) {
   const { buildings, insets, translateY, bodyHeight, panHandlers, chromeHandlers, onChromeLayout, onContentSizeChange, bodyGesture, settings, report, clock, phase, daySpans, daysOpen, setDaysOpen, applyPatch, post, setPost, commentsRefreshKey, setCommentsRefreshKey, contentClamped, setContentClamped, openPost, canToggleNotify, canEditSchedule, canManage, hasOwnerMenu, owner, meta, badgeLabel, upcoming, authorName, moderation, flagging, flagged, menuOpen, error, canHideAuthor, photoUrls, viewerIndex, setViewerIndex, markPhotoFailed, photoSizes } = useReportSheet({ report: reportProp, onClose, onChanged })
 
   return (
@@ -120,7 +122,7 @@ function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName
       <SheetScrollBody sheetGesture={bodyGesture} onContentSizeChange={onContentSizeChange} sheetGestureDisabled={menuOpen || owner.ownerMenuOpen || owner.scheduleOpen || viewerIndex !== null} style={{ height: bodyHeight }} bounces={false}>
       {/* 장소: 작성자가 고친 장소 설명, 없으면 핀 근처 건물·층. */}
       {report.extraPlaces?.length ? (
-        <ReportPlaceList report={report} buildings={buildings} onPressPlace={(place, pin) => onFocusPlace?.({ id: report.id, pin, lat: place.lat, lng: place.lng })} />
+        <ReportPlaceList report={report} buildings={buildings} selectedPin={selectedPin} onPressPlace={(place, pin) => onFocusPlace?.({ id: report.id, pin, lat: place.lat, lng: place.lng })} />
       ) : (
         <View style={styles.placeRow}>
           <Ionicons name="location-outline" size={13} color={COLORS.textSecondary} />
@@ -194,7 +196,7 @@ function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName
           onClose={() => owner.setEditOpen(false)}
           onSaved={owner.handleEdited}
           hidden={pickingPlace}
-          onRequestPlace={onRequestPlace}
+          onRequestPins={onRequestPins}
         />
       )}
       {canEditSchedule && (

@@ -133,7 +133,7 @@ export default function ReportComposerModal({
                       <Text style={styles.editPins}>위치 수정</Text>
                     </Pressable>
                   </View>
-                  <ComposerExtraPlaces form={form} mainFirst fixedPins />
+                  <ComposerExtraPlaces form={form} />
 
                   <ComposerCategorySection
                     labelRef={required.categoryLabelRef}

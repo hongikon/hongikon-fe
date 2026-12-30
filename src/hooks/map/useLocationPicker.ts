@@ -10,7 +10,6 @@ interface Options {
   /** 고르기를 시작할 때(다른 시트를 모두 닫는 등). */
   onStart?: (purpose: PickerPurpose) => void
   /** '이 위치 추가하기'(작성 중인 제보의 추가 핀). */
-  onConfirmReportExtra: (center: PickerCenter) => void
   /** '이 위치로 정보 제보'. */
   onConfirmPartner: (center: PickerCenter) => void
   /** '여기로 도착'(핀 아래 건물). */
@@ -76,7 +75,6 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
     if (purpose === 'routeTo') callbacksRef.current.onConfirmRouteTo(routeTarget!)
     else if (purpose === 'routeFrom') callbacksRef.current.onConfirmRouteFrom(routeTarget!)
     else if (purpose === 'partner') callbacksRef.current.onConfirmPartner(center)
-    else if (purpose === 'reportExtra') callbacksRef.current.onConfirmReportExtra(center)
   }, [center, purpose, routeTarget, postToMap])
 
   /** 지도 페이지의 'pickerCenter' 메시지(지도가 멈출 때마다). */

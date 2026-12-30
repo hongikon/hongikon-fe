@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Building } from '../../../types'
 import type { PickerCenter } from '../../../utils/map/picker/locationPickerOverlay'
-import type { ReportPin } from '../../../utils/map/report/reportPlaceDraft'
+import { followCenter, nextPinKey, type ReportPin } from '../../../utils/map/report/reportPlaceDraft'
 
 interface Picker {
   picking: boolean
   purpose: string
   center: PickerCenter | null
-  start: (purpose: 'report') => void
+  start: (purpose: 'report' | 'reportEdit') => void
   stop: () => void
   moveTo: (center: PickerCenter) => void
 }
@@ -19,10 +19,9 @@ interface Session {
   editing: boolean
 }
 
-let nextPinKey = 1
 /** lat 0 은 아직 자리를 안 잡은 핀 — 지도 가운데를 따라간다. */
 export function newPin(at: PickerCenter = { lat: 0, lng: 0, buildingName: null }): ReportPin {
-  return { key: nextPinKey++, lat: at.lat, lng: at.lng, buildingName: at.buildingName }
+  return { key: nextPinKey(), lat: at.lat, lng: at.lng, buildingName: at.buildingName }
 }
 
 /**
@@ -31,11 +30,11 @@ export function newPin(at: PickerCenter = { lat: 0, lng: 0, buildingName: null }
 export function usePinEditor(postToMap: (msg: object) => void, picker: Picker) {
   const [session, setSession] = useState<Session | null>(null)
   const onDoneRef = useRef<(pins: ReportPin[]) => void>(() => {})
-  const active = session !== null && picker.picking && picker.purpose === 'report'
+  const active = session !== null && picker.picking && (picker.purpose === 'report' || picker.purpose === 'reportEdit')
 
   const { center } = picker
   const pins = session
-    ? session.pins.map((pin, i) => (i === session.selected && center ? { ...pin, ...center } : pin))
+    ? session.pins.map((pin, i) => (i === session.selected && center ? followCenter(pin, center) : pin))
     : []
 
   useEffect(() => {
@@ -60,12 +59,17 @@ export function usePinEditor(postToMap: (msg: object) => void, picker: Picker) {
     if (pin.lat) picker.moveTo(pin)
   }
   const open = useCallback(
-    (initial: readonly ReportPin[], onDone: (pins: ReportPin[]) => void, editing = false) => {
+    (
+      initial: readonly ReportPin[],
+      onDone: (pins: ReportPin[]) => void,
+      /** 'create': 새 제보, 'composer': 작성창의 위치 수정, 'sheet': 올린 제보 고치기(시트를 남긴다). */
+      from: 'create' | 'composer' | 'sheet' = 'create',
+    ) => {
       onDoneRef.current = onDone
       // 지도를 먼저 옮기고 고르기를 켠다(켜는 순간 지도 가운데를 알려 온다).
       if (initial[0]) postToMap({ type: 'movePicker', lat: initial[0].lat, lng: initial[0].lng })
-      picker.start('report')
-      setSession({ pins: initial.length ? [...initial] : [newPin()], selected: 0, editing })
+      picker.start(from === 'sheet' ? 'reportEdit' : 'report')
+      setSession({ pins: initial.length ? [...initial] : [newPin()], selected: 0, editing: from !== 'create' })
     },
     [picker.start, postToMap],
   )
