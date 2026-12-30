@@ -62,6 +62,8 @@ interface MissingInput {
   trimmedTitle: string
   /** 시간 규칙 위반 안내. 없으면 null. */
   scheduleProblem: string | null
+  /** 추가 핀 중 첫 번째 문제. */
+  extraPlaceProblem?: string | null
 }
 
 /**
@@ -79,6 +81,7 @@ export function composerMissingFields(input: MissingInput): MissingField[] {
   } else if (input.offCampus && input.shownPlace.trim().length === 0) {
     missing.push({ field: 'building', message: '캠퍼스 밖 제보는 장소를 적어 주세요. 예: 홍대입구역 9번 출구 앞' })
   }
+  if (input.extraPlaceProblem) missing.push({ field: 'building', message: input.extraPlaceProblem })
   if (input.customInputOpen) {
     missing.push({
       field: 'category',

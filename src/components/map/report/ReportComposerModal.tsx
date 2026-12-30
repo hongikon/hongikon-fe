@@ -27,6 +27,7 @@ import { RADIUS } from '../../../constants/spacing'
 import ComposerSuccess from './composer/ComposerSuccess'
 import ComposerPlaceSection from './composer/ComposerPlaceSection'
 import ComposerCategorySection from './composer/ComposerCategorySection'
+import ComposerExtraPlaces from './composer/ComposerExtraPlaces'
 import ComposerPhotoSection from './composer/ComposerPhotoSection'
 import ComposerSubmitNotices from './composer/ComposerSubmitNotices'
 import { composerStyles } from './composer/composerStyles'
@@ -43,6 +44,10 @@ interface ReportComposerModalProps {
   target: ReportTarget | null
   onClose: () => void
   onCreated: (report: Report) => void
+  /** 추가 핀을 고르는 동안 창을 숨긴다(입력값은 유지). */
+  hidden: boolean
+  /** 지도에서 위치를 고르게 하고, 확인하면 그 위치를 넘겨 준다. */
+  onRequestPlace: (onPicked: (at: ReportTarget) => void) => void
 }
 
 /**
@@ -58,6 +63,8 @@ export default function ReportComposerModal({
   target,
   onClose,
   onCreated,
+  hidden,
+  onRequestPlace,
 }: ReportComposerModalProps) {
   const form = useReportComposerForm(target)
   const images = useReportImages()
@@ -84,7 +91,7 @@ export default function ReportComposerModal({
   const { title, content, missing } = form
 
   return (
-    <AppModal transparent visible={target !== null} animationType="slide" onRequestClose={handleClose}>
+    <AppModal transparent visible={target !== null && !hidden} animationType="slide" onRequestClose={handleClose}>
       {/* Modal 은 별도 화면으로 떠서 바깥 SafeAreaProvider 의 inset 이 맞지 않는다(노치·홈 인디케이터와 겹침). */}
       <SafeAreaProvider>
       <View style={styles.backdrop}>
@@ -138,6 +145,8 @@ export default function ReportComposerModal({
                     buildingFloor={form.buildingFloor}
                     onChangeBuildingFloor={form.setBuildingFloor}
                   />
+
+                  <ComposerExtraPlaces form={form} onAdd={() => onRequestPlace(form.addPlace)} />
 
                   <ComposerCategorySection
                     labelRef={required.categoryLabelRef}

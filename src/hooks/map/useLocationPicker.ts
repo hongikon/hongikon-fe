@@ -11,6 +11,8 @@ interface Options {
   onStart?: () => void
   /** '이 위치 제보하기'. */
   onConfirmReport: (center: PickerCenter) => void
+  /** '이 위치 추가하기'(작성 중인 제보의 추가 핀). */
+  onConfirmReportExtra: (center: PickerCenter) => void
   /** '이 위치로 정보 제보'. */
   onConfirmPartner: (center: PickerCenter) => void
   /** '여기로 도착'(핀 아래 건물). */
@@ -76,6 +78,7 @@ export function useLocationPicker({ postToMap, buildings, ...callbacks }: Option
     if (purpose === 'routeTo') callbacksRef.current.onConfirmRouteTo(routeTarget!)
     else if (purpose === 'routeFrom') callbacksRef.current.onConfirmRouteFrom(routeTarget!)
     else if (purpose === 'partner') callbacksRef.current.onConfirmPartner(center)
+    else if (purpose === 'reportExtra') callbacksRef.current.onConfirmReportExtra(center)
     else callbacksRef.current.onConfirmReport(center)
   }, [center, purpose, routeTarget, postToMap])
 

@@ -36,6 +36,7 @@ const GUIDE: Record<PickerPurpose, string> = {
   routeTo: '지도를 움직여 도착할 건물에 핀을 맞춰 주세요',
   routeFrom: '지도를 움직여 출발할 건물에 핀을 맞춰 주세요',
   report: '지도를 움직여 제보할 위치를 맞춰 주세요',
+  reportExtra: '지도를 움직여 추가할 장소를 맞춰 주세요',
 }
 
 const CONFIRM: Record<PickerPurpose, string> = {
@@ -43,6 +44,7 @@ const CONFIRM: Record<PickerPurpose, string> = {
   routeTo: '여기로 도착',
   routeFrom: '여기를 출발로',
   report: '이 위치 제보하기',
+  reportExtra: '이 위치 추가하기',
 }
 
 /**

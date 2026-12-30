@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WheelItem } from '../../../utils/common/wheelPicker'
 import type { ReportTarget } from '../../../components/map/report/ReportComposerModal'
 import { initialReportSchedule, resolveSchedule, type ReportSchedule } from '../../../utils/map/report/reportScheduleState'
@@ -17,6 +17,7 @@ import {
   formatFloor,
 } from '../../../utils/map/report/reportComposer'
 import { scheduleError } from '../../../utils/map/report/reportSchedule'
+import { resolvePlaceDraft, type ReportPlaceDraft } from '../../../utils/map/report/reportPlaceDraft'
 
 /**
  * 제보 작성창의 입력값: 장소·층·카테고리·제목·설명·시간과, 그걸로 계산한 빠진 필수 항목.
@@ -38,6 +39,18 @@ export function useReportComposerForm(target: ReportTarget | null) {
   const [placeLabel, setPlaceLabel] = useState('')
   const [placeEdited, setPlaceEdited] = useState(false)
   const [content, setContent] = useState('')
+  /** 대표 핀의 소제목과 추가 핀. */
+  const [placeSubtitle, setPlaceSubtitle] = useState('')
+  const [extraPlaces, setExtraPlaces] = useState<ReportPlaceDraft[]>([])
+  const nextPlaceKey = useRef(0)
+  const addPlace = (at: ReportTarget) =>
+    setExtraPlaces((prev) => [
+      ...prev,
+      { key: nextPlaceKey.current++, lat: at.lat, lng: at.lng, buildingName: at.buildingName, subtitle: '', floor: 1, placeLabel: null },
+    ])
+  const updatePlace = (key: number, patch: Partial<ReportPlaceDraft>) =>
+    setExtraPlaces((prev) => prev.map((place) => (place.key === key ? { ...place, ...patch } : place)))
+  const removePlace = (key: number) => setExtraPlaces((prev) => prev.filter((place) => place.key !== key))
   /** 언제: 시작(지금/날짜·시간)과 끝(진행 시간/종료 시각). */
   const [schedule, setSchedule] = useState<ReportSchedule>(() => initialReportSchedule(REPORT_DEFAULT_DURATION_HOURS))
   /** 화면의 '지금'. 열려 있는 동안 30초마다 갱신해 지난 시각 칩을 막고 '지금 ~' 요약을 맞춘다. */
@@ -98,6 +111,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
     customLabelDraft,
     trimmedTitle,
     scheduleProblem,
+    extraPlaceProblem: extraPlaces.map((place) => resolvePlaceDraft(place, buildings).problem).find(Boolean) ?? null,
   })
 
   const resetForm = () => {
@@ -109,6 +123,8 @@ export function useReportComposerForm(target: ReportTarget | null) {
     setPlaceLabel('')
     setPlaceEdited(false)
     setContent('')
+    setPlaceSubtitle('')
+    setExtraPlaces([])
     setSchedule(initialReportSchedule(REPORT_DEFAULT_DURATION_HOURS))
     setNow(Date.now())
     setFloorNumber(1)
@@ -161,6 +177,13 @@ export function useReportComposerForm(target: ReportTarget | null) {
     shownPlace,
     content,
     setContent,
+    buildings,
+    placeSubtitle,
+    setPlaceSubtitle,
+    extraPlaces,
+    addPlace,
+    updatePlace,
+    removePlace,
     schedule,
     setSchedule,
     now,
