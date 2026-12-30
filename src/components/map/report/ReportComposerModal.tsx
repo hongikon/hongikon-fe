@@ -135,7 +135,7 @@ export default function ReportComposerModal({
                     subtitle={form.placeSubtitle}
                     onChangeSubtitle={form.extraPlaces.length > 0 ? form.setPlaceSubtitle : undefined}
                     hasBuilding={form.building !== null}
-                    nearBuilding={form.nearBuilding}
+                    nearBuilding={form.noFloor}
                     offCampus={form.offCampus}
                     buildingFlash={buildingFlash}
                     basement={form.basement}

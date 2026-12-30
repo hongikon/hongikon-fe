@@ -2,7 +2,7 @@ import { CAMPUS_CENTER } from '../../../constants/map'
 import { REPORT_OFF_CAMPUS_MAX_METERS } from '../../../constants/report'
 import type { Building } from '../../../types'
 import { haversineMeters, isInsideBuilding } from '../../common/geo'
-import { BASEMENT_NUMBERS, FLOOR_NUMBERS, buildingFloorDialItems } from './reportComposer'
+import { BASEMENT_NUMBERS, FLOOR_NUMBERS, buildingFloorDialItems, hasNoFloors } from './reportComposer'
 
 export const REPORT_MAX_EXTRA_PLACES = 4
 export const REPORT_SUBTITLE_MAX_LENGTH = 20
@@ -42,10 +42,11 @@ export function resolvePlaceDraft(draft: ReportPlaceDraft, buildings: readonly B
       ? draft.buildingName
       : `${draft.buildingName} 근처`
   const shownPlace = draft.placeLabel ?? defaultPlace
-  const floorItems = building && !nearBuilding && !draft.noFloor ? buildingFloorDialItems(building) ?? COMMON_FLOOR_ITEMS : null
+  const noFloor = !!draft.noFloor || hasNoFloors(building)
+  const floorItems = building && !nearBuilding && !noFloor ? buildingFloorDialItems(building) ?? COMMON_FLOOR_ITEMS : null
   if (draft.origin) {
     const problem = !draft.origin.inBuilding && !shownPlace.trim() ? '캠퍼스 밖 장소는 어디인지 적어 주세요.' : null
-    return { building, nearBuilding, shownPlace, floorItems, floor: draft.noFloor ? undefined : draft.floor, problem }
+    return { building, nearBuilding, shownPlace, floorItems, floor: noFloor ? undefined : draft.floor, problem }
   }
   const problem =
     !building && !offCampus

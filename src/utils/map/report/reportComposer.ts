@@ -38,6 +38,11 @@ export function defaultBuildingFloor(items: readonly { value: number }[]): numbe
   return items[0]?.value ?? 1
 }
 
+/** 운동장처럼 지도 데이터에 층 정보가 없는 곳. 층을 묻지 않고, 층 없이 올린다. */
+export function hasNoFloors(building: Building | null): boolean {
+  return building !== null && buildFloorOptions(building).length === 0
+}
+
 export function formatCoord(value: number): string {
   return value.toFixed(5)
 }

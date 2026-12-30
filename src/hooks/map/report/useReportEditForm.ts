@@ -116,13 +116,14 @@ export function useReportEditForm(report: ReportListItem | null, onSaved: (repor
         if (photo.kind === 'new') imageKeys.push(await uploadReportImage(photo.picked, accessToken))
       }
       const { main, extras, mainPlaceIndex } = splitForUpdate(places.extraPlaces)
+      const mainFloor = resolvePlaceDraft(main, buildings).floor
       // 원래 핀이 하나였고 더하지 않았으면 핀 목록은 보내지 않는다. 다 지웠으면 빈 목록을 보낸다.
       const sendPlaces = extras.length > 0 || !!report.extraPlaces?.length
       const extraPlaces = sendPlaces ? await toPlaceRequests(extras, buildings) : undefined
       const saved = await updateReport(
         report.id,
         {
-          floor: main.noFloor ? undefined : main.floor,
+          floor: mainFloor,
           category,
           customCategoryLabel: isEtc && customLabel.trim() ? customLabel.trim() : undefined,
           title: trimmedTitle,
