@@ -41,6 +41,7 @@ python3 -I scripts/ask/depthome.py --faculty  # 교수진 페이지(헤드리스
 
 ```sh
 python3 -I scripts/ask/regs.py                # 규정집 학칙·학사내규·학생/장학/학사행정 규정 19개 전문 → data/rag-regs.json(장마다 한 쪽, 장 없는 규정은 길이로, 부칙은 따로)
+python3 -I scripts/ask/rotc.py                # 133학군단(지원·혜택·FAQ 등 상시 안내)과 대학로·화성캠퍼스 오시는 길 → data/rag-rotc.json(모집 공고 글·조직도 실명은 뺀다)
 ```
 
 - 규정 원문은 `page:reg-…` 문단이 된다. 학교가 규정을 고치면(규정집 '개정' 날짜) 다시 돌리고 색인을 다시 만든다.
