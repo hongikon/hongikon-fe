@@ -15,6 +15,7 @@ import {
   composerMissingFields,
   defaultBuildingFloor,
   formatFloor,
+  hasNoFloors,
 } from '../../../utils/map/report/reportComposer'
 import { scheduleError } from '../../../utils/map/report/reportSchedule'
 
@@ -75,7 +76,9 @@ export function useReportComposerForm(target: ReportTarget | null) {
       setBuildingFloor(defaultBuildingFloor(buildingFloorItems))
     }
   }, [buildingFloorItems, buildingFloor])
-  const floor = nearBuilding ? undefined : buildingFloorItems ? buildingFloor : basement ? -floorNumber : floorNumber
+  /** 근처 제보거나 층이 없는 곳이면 층을 묻지 않는다. */
+  const noFloor = nearBuilding || hasNoFloors(building)
+  const floor = noFloor ? undefined : buildingFloorItems ? buildingFloor : basement ? -floorNumber : floorNumber
   const floorItems = useMemo<WheelItem<number>[]>(
     () => (basement ? BASEMENT_NUMBERS : FLOOR_NUMBERS).map((value) => ({ value, label: formatFloor(basement, value) })),
     [basement],
@@ -176,6 +179,7 @@ export function useReportComposerForm(target: ReportTarget | null) {
     setBuildingFloor,
     floor,
     nearBuilding,
+    noFloor,
     floorItems,
     trimmedTitle,
     trimmedCustomLabel,

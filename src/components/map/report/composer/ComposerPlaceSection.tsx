@@ -24,7 +24,7 @@ interface ComposerPlaceSectionProps {
   onChangePlace: (value: string) => void
   /** 핀 근처 학교 건물을 찾았는지. 없으면 층 다이얼 대신 안내 상자를 보여 준다. */
   hasBuilding: boolean
-  /** 핀이 건물 근처(외곽선 밖)면 층 다이얼을 숨긴다. */
+  /** 핀이 건물 근처(외곽선 밖)거나 층이 없는 곳이면 층 다이얼을 숨긴다. */
   nearBuilding: boolean
   offCampus: boolean
   /** 건물 안내 상자를 깜빡이는 애니메이션 스타일(`useAttentionFlash`). */

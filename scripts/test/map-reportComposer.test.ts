@@ -11,6 +11,7 @@ import {
   isPhotoRejection,
   pickedAssetsError,
   reportSubmitErrorMessage,
+  hasNoFloors,
 } from '../../src/utils/map/report/reportComposer'
 
 // ApiError 생성자가 __DEV__ 를 읽는다(RN 전역).
@@ -109,4 +110,10 @@ test('로비층(L)이 있는 건물만 그 건물 층 목록 다이얼', () => {
   assert.equal(buildingFloorDialItems({ name: 'T동', lat: 0, lng: 0, floors: 5, basementFloors: 1 } as never), null)
   assert.equal(buildingFloorDialItems(null), null)
   assert.equal(defaultBuildingFloor([{ value: 0 }, { value: -1 }]), 0)
+})
+
+test('층 정보가 없는 곳(운동장)만 층이 없다', () => {
+  assert.equal(hasNoFloors({} as Parameters<typeof hasNoFloors>[0]), true)
+  assert.equal(hasNoFloors({ floors: 5 } as Parameters<typeof hasNoFloors>[0]), false)
+  assert.equal(hasNoFloors(null), false)
 })
