@@ -1,5 +1,6 @@
 import type { ReportDayHours } from '../utils/map/report/reportSchedule'
 import { ApiError, apiRequest } from './client'
+import { withCategoryKey } from '../utils/map/report/reportCategoryKey'
 import type { ReportCategory, ReportStatus } from '../types'
 
 /**
@@ -93,7 +94,8 @@ export function getMyReports(
   size: number = MY_REPORTS_PAGE_SIZE,
 ): Promise<MyReportPage> {
   const params = new URLSearchParams({ page: String(page), size: String(size) })
-  return remember(apiRequest<MyReportPage>(`/users/me/reports?${params.toString()}`, { accessToken, signal }))
+  const request = apiRequest<MyReportPage>(`/users/me/reports?${params.toString()}`, { accessToken, signal })
+  return remember(request.then((result) => ({ ...result, content: result.content.map((report) => withCategoryKey(report)) })))
 }
 
 /** `GET /users/me/reports/count` — 전체·승인 대기 개수. */
