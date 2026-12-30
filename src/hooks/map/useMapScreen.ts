@@ -532,6 +532,12 @@ export function useMapScreen() {
   // ---- 아래 시트 ----
 
   // ---- 지도 위 안내 줄 ----
+  /** 제보 시트의 장소 목록에서 고른 핀으로 지도를 옮긴다. */
+  const handleFocusReportPlace = useCallback(
+    (place: { lat: number; lng: number }) => postToMap({ type: "focusReport", lat: place.lat, lng: place.lng }),
+    [postToMap],
+  );
+
   /** 'HOT' 목록에서 제보를 고르면 그 제보 시트를 열고 지도를 그 자리로. */
   const handleSelectHotReport = useCallback(
     (report: ReportListItem) => {
@@ -672,6 +678,7 @@ export function useMapScreen() {
     handleRouteStripHeight,
     canShowMyLocationButton,
     handleSelectHotReport,
+    handleFocusReportPlace,
     handleShowOffscreenPartners,
     handleSelectMyLocationPress,
     handleChangeRouteTarget,

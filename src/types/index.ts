@@ -333,6 +333,16 @@ export type ReportStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'HIDDEN' | 'DELET
  */
 export type ReportFlagReason = 'FALSE_INFO' | 'SPAM' | 'INAPPROPRIATE' | 'PRIVACY' | 'ETC'
 
+/** 제보의 추가 핀 하나. 일정·내용은 제보를 같이 쓴다. */
+export interface ReportExtraPlace {
+  subtitle: string | null
+  buildingId: number | null
+  floor: number | null
+  lat: number
+  lng: number
+  placeLabel: string | null
+}
+
 /**
  * 지도의 한 지점에 남긴 실시간 제보. `POST /reports`·`GET /reports` 응답 형태를 따른다.
  * `startsAt` / `endsAt` / `createdAt`은 서버가 UTC로 내려주는 ISO-8601 문자열이다.
@@ -350,6 +360,10 @@ export interface Report {
   customCategoryLabel?: string
   /** 장소 설명(작성자가 고칠 수 있는 "제4공학관(T동) 근처" 등, 60자). 없으면(예전 제보·서버) 좌표로 가까운 건물을 보여 준다. */
   placeLabel?: string | null
+  /** 대표 장소의 소제목(20자). 핀이 여러 개일 때 쓴다. 이 기능 전 서버는 없음. */
+  placeSubtitle?: string | null
+  /** 대표 장소 밖에 더 꽂은 핀(최대 4개). 이 기능 전 서버는 없음. */
+  extraPlaces?: ReportExtraPlace[]
   title: string
   content: string | null
   /**

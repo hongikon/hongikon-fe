@@ -11,6 +11,7 @@ import {
   type ReportDayHours,
 } from './reportSchedule'
 import { returnToOpenReportAfterAuth } from '../../../lib/mapIntents'
+import { reportPlaces } from './reportPlaces'
 
 /**
  * 로그인이 필요한 동작(제보 작성·신고)을 막았을 때 띄운다.
@@ -140,7 +141,7 @@ export function visibleReports(
 }
 
 export function toReportMarkers(reports: readonly ReportListItem[], now: number = Date.now()): ReportMarker[] {
-  return reports.map((report) => {
+  return reports.flatMap((report) => {
     const phase = reportPhase(report, now)
     const daily = parseReportDays(report) !== null
     // 한 번짜리 예정 제보는 지금처럼 이름 앞에 시작 시각을 붙인다(예: '내일 11:00 · 붕어빵 트럭').
@@ -150,16 +151,21 @@ export function toReportMarkers(reports: readonly ReportListItem[], now: number 
       phase.kind === 'upcoming' ? (daily ? `${phase.text} 시작` : undefined) : (phase.text ?? undefined)
     // 시작 전이거나 오늘 시간대 밖이면 속이 빈 '예정' 배지로 그린다. 핀은 기간 내내 남는다.
     const muted = phase.kind === 'upcoming' || phase.kind === 'later'
-    return {
-      id: report.id,
-      category: report.category,
-      lat: report.lat,
-      lng: report.lng,
-      label: upcomingOnce ? `${phase.text} · ${report.title}` : report.title,
-      upcoming: muted,
-      hot: !muted && report.hot === true,
-      ...(sub ? { sub } : {}),
-      ...(phase.kind === 'ending' ? { ending: true } : {}),
-    }
+    const places = reportPlaces(report)
+    // 핀이 여러 개면 소제목으로 가른다(없으면 제목). 어느 핀을 눌러도 같은 제보가 열린다.
+    return places.map((place) => {
+      const name = (places.length > 1 && place.subtitle) || report.title
+      return {
+        id: report.id,
+        category: report.category,
+        lat: place.lat,
+        lng: place.lng,
+        label: upcomingOnce ? `${phase.text} · ${name}` : name,
+        upcoming: muted,
+        hot: !muted && report.hot === true,
+        ...(sub ? { sub } : {}),
+        ...(phase.kind === 'ending' ? { ending: true } : {}),
+      }
+    })
   })
 }

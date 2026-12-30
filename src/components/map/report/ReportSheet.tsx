@@ -25,6 +25,7 @@ import RouteEndpointButtons from '../route/RouteEndpointButtons'
 import { type RouteNext } from '../../../utils/map/route/routeEndpointButtons'
 import ReportContentPreview from './sheet/ReportContentPreview'
 import ReportDaysBox from './sheet/ReportDaysBox'
+import ReportPlaceList from './sheet/ReportPlaceList'
 import ReportPhotoRow from './sheet/ReportPhotoRow'
 import ReportSheetFooter from './sheet/ReportSheetFooter'
 import { useReportSheet } from '../../../hooks/map/report/useReportSheet'
@@ -32,6 +33,8 @@ import { useReportSheet } from '../../../hooks/map/report/useReportSheet'
 export interface ReportSheetProps {
   report: ReportListItem
   onClose: () => void
+  /** 장소 목록에서 고른 핀으로 지도를 옮긴다. */
+  onFocusPlace?: (place: { lat: number; lng: number }) => void
   /** 내 제보를 고치거나 지운 뒤 — 지도 목록을 다시 받는다. */
   onChanged?: () => void
   /**
@@ -52,7 +55,7 @@ export interface ReportSheetProps {
  *
  * 내 제보 메뉴(⋯)는 `useReportOwnerActions`, 남의 제보 숨기기·신고(⋮)는 `useReportModeration` 이 맡는다.
  */
-function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName = null, onSetFrom, onSetTo, routeNext = null }: ReportSheetProps) {
+function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName = null, onSetFrom, onSetTo, routeNext = null, onFocusPlace }: ReportSheetProps) {
   const { buildings, insets, translateY, bodyHeight, panHandlers, chromeHandlers, onChromeLayout, onContentSizeChange, bodyGesture, settings, report, clock, phase, daySpans, daysOpen, setDaysOpen, applyPatch, post, setPost, commentsRefreshKey, setCommentsRefreshKey, contentClamped, setContentClamped, openPost, canToggleNotify, canEditSchedule, canManage, hasOwnerMenu, owner, meta, badgeLabel, upcoming, authorName, moderation, flagging, flagged, menuOpen, error, canHideAuthor, photoUrls, viewerIndex, setViewerIndex, markPhotoFailed, photoSizes } = useReportSheet({ report: reportProp, onClose, onChanged })
 
   return (
@@ -112,12 +115,16 @@ function ReportSheet({ report: reportProp, onClose, onChanged, routeBuildingName
 
       <SheetScrollBody sheetGesture={bodyGesture} onContentSizeChange={onContentSizeChange} sheetGestureDisabled={menuOpen || owner.ownerMenuOpen || owner.scheduleOpen || viewerIndex !== null} style={{ height: bodyHeight }} bounces={false}>
       {/* 장소: 작성자가 고친 장소 설명, 없으면 핀 근처 건물·층. */}
-      <View style={styles.placeRow}>
-        <Ionicons name="location-outline" size={13} color={COLORS.textSecondary} />
-        <Text style={styles.placeText} numberOfLines={2}>
-          {reportPlaceText(report, buildings)}
-        </Text>
-      </View>
+      {report.extraPlaces?.length ? (
+        <ReportPlaceList report={report} buildings={buildings} onPressPlace={onFocusPlace} />
+      ) : (
+        <View style={styles.placeRow}>
+          <Ionicons name="location-outline" size={13} color={COLORS.textSecondary} />
+          <Text style={styles.placeText} numberOfLines={2}>
+            {reportPlaceText(report, buildings)}
+          </Text>
+        </View>
+      )}
 
       {!!report.content?.trim() && (
         <ReportContentPreview

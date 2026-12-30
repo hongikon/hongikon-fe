@@ -50,7 +50,7 @@ export function reportShareMessage(report: ReportListItem, buildings: readonly B
   return [
     report.title,
     `일시: ${formatReportSchedule(report)}`,
-    `장소: ${reportPlaceText(report, buildings)}`,
+    `장소: ${reportPlaceText(report, buildings)}${report.extraPlaces?.length ? ` 외 ${report.extraPlaces.length}곳` : ''}`,
     reportShareUrl(report.id),
   ].join('\n')
 }
