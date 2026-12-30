@@ -16,7 +16,7 @@ import ReportScheduleEditModal from './ReportScheduleEditModal'
 import { REPORT_MAX_IMAGES } from '../../../utils/map/report/reports'
 import { formatClock, formatDay } from '../../../utils/map/report/reportSchedule'
 import type { Report, ReportListItem } from '../../../types'
-import { MAX_FLOOR, MIN_FLOOR, PLACE_MAX_LENGTH, formatEditFloor, stepFloor } from '../../../utils/map/report/reportEdit'
+import { PLACE_MAX_LENGTH, formatEditFloor, stepFloor } from '../../../utils/map/report/reportEdit'
 import { useReportEditForm } from '../../../hooks/map/report/useReportEditForm'
 
 interface ReportEditModalProps {
@@ -44,6 +44,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
     setPlaceLabel,
     floor,
     setFloor,
+    floorLevels,
     content,
     setContent,
     photos,
@@ -55,6 +56,7 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
     saving,
     error,
     inBuilding,
+    hasFloor,
     isEtc,
     problem,
     startMs,
@@ -117,15 +119,15 @@ export default function ReportEditModal({ report, onClose, onSaved }: ReportEdit
                 accessibilityLabel="장소 설명"
               />
 
-              {inBuilding && (
+              {hasFloor && (
                 <>
                   <Text style={styles.label}>층</Text>
                   <View style={styles.floorRow}>
-                    <StepButton icon="remove" label="한 층 아래" disabled={floor <= MIN_FLOOR} onPress={() => setFloor((f) => stepFloor(f, -1))} />
+                    <StepButton icon="remove" label="한 층 아래" disabled={stepFloor(floor, -1, floorLevels) === floor} onPress={() => setFloor((f) => stepFloor(f, -1, floorLevels))} />
                     <Text style={styles.floorText} accessibilityLiveRegion="polite">
                       {formatEditFloor(floor)}
                     </Text>
-                    <StepButton icon="add" label="한 층 위" disabled={floor >= MAX_FLOOR} onPress={() => setFloor((f) => stepFloor(f, 1))} />
+                    <StepButton icon="add" label="한 층 위" disabled={stepFloor(floor, 1, floorLevels) === floor} onPress={() => setFloor((f) => stepFloor(f, 1, floorLevels))} />
                   </View>
                 </>
               )}

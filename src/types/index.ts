@@ -32,6 +32,8 @@ export interface Building {
   code?: string
   /** 화면에 보이는 이름(예: '홍문관 R동'). 서버의 `display_name`(없으면 `name`). */
   name: string
+  /** 서버의 짧은 이름(예: '홍문관'). 장소 설명에 건물명이 있는지 볼 때 쓴다. 예전 지도 데이터엔 없다. */
+  shortName?: string
   lat: number
   lng: number
   color: string

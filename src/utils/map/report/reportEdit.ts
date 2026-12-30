@@ -21,8 +21,16 @@ export function formatEditFloor(floor: number): string {
   return formatFloor(floor)
 }
 
-/** 층 −/+ 한 칸(0층은 없다: B1 ↔ 1F). */
-export function stepFloor(floor: number, delta: 1 | -1): number {
+/**
+ * 층 −/+ 한 칸. `levels`(로비층이 있는 건물의 층 목록)를 주면 그 목록 안에서 오르내리고, 끝이면 그대로다.
+ * 없으면 0층을 건너뛴다(B1 ↔ 1F).
+ */
+export function stepFloor(floor: number, delta: 1 | -1, levels?: readonly number[] | null): number {
+  if (levels) {
+    const beyond = levels.filter((level) => (delta > 0 ? level > floor : level < floor))
+    if (beyond.length === 0) return floor
+    return delta > 0 ? Math.min(...beyond) : Math.max(...beyond)
+  }
   const next = floor + delta
   if (next === 0) return delta
   return Math.max(MIN_FLOOR, Math.min(MAX_FLOOR, next))

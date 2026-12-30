@@ -11,6 +11,10 @@ test('층 한 칸: 0층은 건너뛰고 B10~30F 안', () => {
   assert.equal(stepFloor(-1, 1), 1)
   assert.equal(stepFloor(30, 1), 30)
   assert.equal(stepFloor(-10, -1), -10)
+  const lobby = [4, 3, 2, 1, 0, -2]
+  assert.equal(stepFloor(1, -1, lobby), 0)
+  assert.equal(stepFloor(0, -1, lobby), -2)
+  assert.equal(stepFloor(4, 1, lobby), 4)
   assert.equal(formatEditFloor(-2), 'B2')
   assert.equal(formatEditFloor(3), '3F')
   assert.equal(formatEditFloor(0), 'L')
