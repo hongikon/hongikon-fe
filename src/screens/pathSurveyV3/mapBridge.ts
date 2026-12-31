@@ -4,6 +4,7 @@
  * description changes, so selecting one point on a phone does not recreate hundreds of markers.
  * A map click right after pressing an object is ignored, so a press never adds a point as well.
  */
+import { PLACE_KEYS } from './keyboard'
 import { CHANGE_ADDED_COLOR, CHANGE_ADDED_RING, CHANGE_CHANGED_COLOR } from './mapState'
 
 export const SETUP_JS = `(function(){
@@ -19,12 +20,13 @@ export const SETUP_JS = `(function(){
   function esc(t){ return String(t).replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
   function ll(a, b){ return new naver.maps.LatLng(a, b); }
   var lastHit = 0;
+  var pressType = null;
   function hit(){ lastHit = Date.now(); }
 
   if (window.__surveyV3Click) naver.maps.Event.removeListener(window.__surveyV3Click);
   window.__surveyV3Click = naver.maps.Event.addListener(map, 'click', function(e){
     if (Date.now() - lastHit < 350) return;
-    post({ type: 'tap', lat: e.coord.lat(), lng: e.coord.lng() });
+    post(withMods({ type: 'tap', lat: e.coord.lat(), lng: e.coord.lng() }, e));
   });
 
   // Labels are hidden when zoomed out, otherwise hundreds of them cover the map.
@@ -129,18 +131,70 @@ export const SETUP_JS = `(function(){
   // Modifier keys of a click, when the map passes the browser event. Without them the screen uses its own key state.
   function withMods(m, ev){
     var d = ev && ev.domEvent;
+    if (pressType) m.place = pressType;
     if (d) { m.shift = !!d.shiftKey; m.ctrl = !!d.ctrlKey; m.meta = !!d.metaKey; }
     return m;
   }
 
+  // The selected point can be dragged only while Shift is held (or the on-screen move button is on). The state is
+  // read from every pointer and key event, so it is already right when the press that starts a drag arrives.
+  var shiftKey = false, touchMove = false, dragging = false, movable = null;
+  function shiftHeld(){ return shiftKey || touchMove; }
+  function applyDraggable(){ if (movable && !dragging) movable.setDraggable(shiftHeld()); }
+  function readShift(e){
+    var held = !!e.shiftKey;
+    if (held === shiftKey) return;
+    shiftKey = held;
+    applyDraggable();
+  }
+  // N, S, L, E held while clicking place a point of that type. pressType is the key at the moment of the press, because
+  // the map reports a click a little later, when the key may already be up.
+  var placeTypes = ${JSON.stringify(Object.fromEntries(PLACE_KEYS.map((k) => [k.code, k.type])))};
+  var heldCode = null;
+  function setHeld(code){
+    if (code === heldCode) return;
+    heldCode = code;
+    post({ type: 'place', place: code ? placeTypes[code] : null });
+  }
+  function onKeyDown(e){
+    readShift(e);
+    var t = e.target || {};
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable) return setHeld(null);
+    if (placeTypes[e.code]) setHeld(e.code);
+  }
+  function onKeyUp(e){ readShift(e); if (e.code === heldCode) setHeld(null); }
+  function onPointerDown(e){
+    readShift(e);
+    pressType = heldCode ? placeTypes[heldCode] : null;
+    // The map does not take the focus from an input. Without this, Ctrl/Cmd + Z after typing still goes to that input.
+    var box = document.getElementById('map');
+    var active = document.activeElement;
+    if (box && box.contains(e.target) && active && active !== document.body && active.blur) active.blur();
+  }
+  function onBlur(e){ if (e.target === window) { readShift({}); setHeld(null); } }
+  if (window.__surveyV3ShiftOff) window.__surveyV3ShiftOff();
+  if (window.addEventListener) {
+    var watched = [['pointerdown', onPointerDown], ['pointermove', readShift], ['keydown', onKeyDown], ['keyup', onKeyUp], ['blur', onBlur]];
+    watched.forEach(function(w){ window.addEventListener(w[0], w[1], true); });
+    window.__surveyV3ShiftOff = function(){ watched.forEach(function(w){ window.removeEventListener(w[0], w[1], true); }); };
+  }
+  window.__surveyV3TouchMove = function(on){ touchMove = !!on; applyDraggable(); };
+
   function makeNode(n){
     var mk = new naver.maps.Marker({
       position: ll(n.lat, n.lng), map: map, zIndex: n.emphasized ? 800 : (n.dim ? 500 : 700), title: n.id,
-      clickable: n.clickable, draggable: n.draggable, icon: { content: nodeHtml(n) }
+      clickable: n.clickable, draggable: n.draggable && shiftHeld(), icon: { content: nodeHtml(n) }
     });
     if (n.clickable) naver.maps.Event.addListener(mk, 'click', function(ev){ hit(); post(withMods({ type: 'node', id: n.id }, ev)); });
-    if (n.draggable) naver.maps.Event.addListener(mk, 'dragend', function(){
+    if (!n.draggable) return [mk];
+    movable = mk;
+    var allowed = false;
+    naver.maps.Event.addListener(mk, 'dragstart', function(){ dragging = true; allowed = shiftHeld(); });
+    naver.maps.Event.addListener(mk, 'dragend', function(){
       hit();
+      dragging = false;
+      applyDraggable();
+      if (!allowed) { mk.setPosition(ll(n.lat, n.lng)); return; }
       var p = mk.getPosition();
       var best = snapTarget(n, p);
       if (best) p = best.coord;

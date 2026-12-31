@@ -2,11 +2,10 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { COLORS } from '../../constants/colors'
 import { FONTS } from '../../constants/typography'
-import { TOUCH, ui } from '../pathSurvey/ui'
-import { chainToggleLabel } from './editHistory'
+import { PRESS } from '../../utils/pathSurveyV3/controls'
+import { ui } from '../pathSurvey/ui'
 
-
-/** Small shared controls of the v3 screen. All of them have phone sized touch targets. */
+/** Small shared controls of the v3 screen. Touch devices get finger sized targets. */
 
 export function Chip({ label, on, color, onPress, disabled }: { label: string; on?: boolean; color?: string; onPress: () => void; disabled?: boolean }) {
   return (
@@ -21,22 +20,47 @@ export function Chip({ label, on, color, onPress, disabled }: { label: string; o
   )
 }
 
-/** Same height as the mode buttons. The row keeps its height in the other modes, so the rows below it do not jump. */
-export function ChainToggle({ visible, on, onToggle }: { visible: boolean; on: boolean; onToggle: () => void }) {
+/** A button of the bars floating over the map. toggle: it stays on until pressed again. */
+export function ToolButton({
+  label,
+  onPress,
+  on = false,
+  toggle = false,
+  primary = false,
+  danger = false,
+  warn = false,
+  disabled = false,
+  expanded,
+  hint,
+  testID,
+}: {
+  label: string
+  onPress: () => void
+  on?: boolean
+  toggle?: boolean
+  primary?: boolean
+  danger?: boolean
+  warn?: boolean
+  disabled?: boolean
+  expanded?: boolean
+  hint?: string
+  testID?: string
+}) {
+  const filled = on || primary
   return (
-    <View style={styles.chainRow}>
-      {visible ? (
-        <Pressable
-          testID="chain-toggle"
-          onPress={onToggle}
-          style={[styles.chainButton, on && styles.chainButtonOn]}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: on }}
-        >
-          <Text style={[styles.chainText, on && styles.chipTextOn]}>{chainToggleLabel(on)}</Text>
-        </Pressable>
-      ) : null}
-    </View>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.tool, filled && styles.toolOn, disabled && styles.disabled]}
+      accessibilityRole={toggle ? 'switch' : 'button'}
+      accessibilityState={{ disabled, expanded, ...(toggle ? { checked: on } : null) }}
+      accessibilityHint={hint}
+    >
+      <Text style={[styles.toolText, danger && styles.toolDanger, warn && styles.toolWarn, filled && styles.chipTextOn]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
   )
 }
 
@@ -98,8 +122,8 @@ export function MemoBox({ value, onEdit }: { value: string | undefined; onEdit: 
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: TOUCH,
-    minWidth: TOUCH,
+    minHeight: PRESS,
+    minWidth: PRESS,
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
@@ -111,23 +135,15 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.textPrimary },
   chipTextOn: { color: '#FFFFFF', fontFamily: FONTS.semibold },
   disabled: { opacity: 0.4 },
-  chainRow: { minHeight: TOUCH },
-  chainButton: {
-    minHeight: TOUCH,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chainButtonOn: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  chainText: { fontFamily: FONTS.semibold, fontSize: 14, color: COLORS.textPrimary },
+  tool: { minHeight: 40, paddingHorizontal: 11, borderRadius: 8, alignItems: 'center', justifyContent: 'center', maxWidth: 260 },
+  toolOn: { backgroundColor: '#05014A' },
+  toolText: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.textPrimary },
+  toolDanger: { color: '#DC2626' },
+  toolWarn: { color: '#B45309' },
   segmented: { flexDirection: 'row', gap: 6 },
   segment: {
     flex: 1,
-    minHeight: 52,
+    minHeight: PRESS + 4,
     paddingHorizontal: 6,
     borderRadius: 8,
     backgroundColor: COLORS.fill,
@@ -136,5 +152,19 @@ const styles = StyleSheet.create({
   },
   segmentOn: { backgroundColor: '#05014A' },
   collapsible: { gap: 6 },
-  collapsibleHead: { flexDirection: 'row', alignItems: 'center', minHeight: TOUCH, gap: 8 },
+  collapsibleHead: { flexDirection: 'row', alignItems: 'center', minHeight: PRESS, gap: 8 },
+})
+
+const surface = {
+  borderRadius: 12,
+  borderWidth: 1,
+  borderColor: COLORS.border,
+  backgroundColor: COLORS.white,
+  boxShadow: '0 2px 10px rgba(0,0,0,.14)',
+} as const
+
+/** Surfaces that float over the map. */
+export const floating = StyleSheet.create({
+  bar: { ...surface, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 2, padding: 3, maxWidth: '100%' },
+  card: { ...surface, padding: 12 },
 })

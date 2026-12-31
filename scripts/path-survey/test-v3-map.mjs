@@ -76,12 +76,16 @@ test('edge color: outdoor, indoor building, neutral for entrances and links betw
   assert.equal(edges[5].stairs, true)
 })
 
+/** Which points could be dragged if they were the selected one. */
+const canDrag = (s, extra = {}) => s.nodes.map((n, i) => draw(s, { ...extra, selected: n.id }).nodes[i].draggable)
+
 test('floor filter: matching and outdoor points are strong, others dim and cannot be pressed', () => {
   const s = store([node('n1'), indoor('n2', [lvl(R, 1), lvl(R, 2)]), indoor('n3', [lvl(R, 3)]), indoor('n4', [lvl(K, 1)])], [edge('e1', 'n1', 'n2'), edge('e2', 'n2', 'n3')])
-  const floor = draw(s, { filter: { selections: [{ building: R, floor: 2 }] }, mode: 'move' })
+  const byFloor = { selections: [{ building: R, floor: 2 }] }
+  const floor = draw(s, { filter: byFloor })
   assert.deepEqual(floor.nodes.map((n) => n.dim), [false, false, true, true])
   assert.deepEqual(floor.nodes.map((n) => n.clickable), [true, true, false, false])
-  assert.deepEqual(floor.nodes.map((n) => n.draggable), [true, true, false, false])
+  assert.deepEqual(canDrag(s, { filter: byFloor }), [true, true, false, false])
   assert.deepEqual(floor.edges.map((e) => e.clickable), [true, false])
   assert.deepEqual(floor.edges.map((e) => e.snap), [true, false])
   assert.ok(floor.edges[1].opacity < floor.edges[0].opacity)
@@ -104,10 +108,10 @@ test('multiple buildings use their own floors and keep connecting edges editable
     indoor('n8', []),
   ], [edge('e1', 'n2', 'n4'), edge('e2', 'n4', 'n5'), edge('e3', 'n1', 'n6')])
   const filter = { selections: [{ building: R, floor: 0 }, { building: K, floor: -1 }] }
-  const drawn = draw(s, { filter, mode: 'move' })
+  const drawn = draw(s, { filter, mode: 'add' })
   assert.deepEqual(drawn.nodes.map((n) => n.dim), [false, false, true, false, true, false, true, true])
   assert.deepEqual(drawn.nodes.map((n) => n.clickable), [true, true, false, true, false, true, false, false])
-  assert.deepEqual(drawn.nodes.map((n) => n.draggable), [true, true, false, true, false, true, false, false])
+  assert.deepEqual(canDrag(s, { filter }), [true, true, false, true, false, true, false, false])
   assert.deepEqual(drawn.nodes.map((n) => n.num), ['', '2', '', '4', '', '6', '', ''])
   assert.deepEqual(drawn.edges.map((e) => e.clickable), [true, false, true])
   assert.deepEqual(drawn.edges.map((e) => e.snap), [true, false, true])
@@ -118,8 +122,9 @@ test('multiple buildings use their own floors and keep connecting edges editable
   const halfFloor = draw(s, { filter: { selections: [{ building: R, floor: 1.5 }] } })
   assert.deepEqual(halfFloor.nodes.map((n) => n.dim), [false, true, false, true, true, true, true, true])
 
-  const all = draw(s, { filter: M.NO_FILTER, mode: 'move' })
-  assert.ok(all.nodes.every((n) => !n.dim && n.clickable && n.draggable))
+  const all = draw(s, { filter: M.NO_FILTER, mode: 'add' })
+  assert.ok(all.nodes.every((n) => !n.dim && n.clickable))
+  assert.ok(canDrag(s).every(Boolean))
   assert.ok(all.edges.every((e) => e.clickable && e.snap && e.opacity === 0.9))
 })
 
@@ -135,19 +140,20 @@ test('a catalog building without survey points can be filtered', () => {
 test('only the filter on (default) locks dim points and edges, off keeps them dim but pressable, draggable and snapping', () => {
   const s = store([node('n1'), indoor('n2', [lvl(R, 2)]), indoor('n3', [lvl(R, 3)]), indoor('n4', [lvl(K, 1)])], [edge('e1', 'n1', 'n2'), edge('e2', 'n2', 'n3'), edge('e3', 'n1', 'n4')])
   const filter = { selections: [{ building: R, floor: 2 }] }
-  const on = draw(s, { filter, mode: 'move' })
-  assert.deepEqual(on, draw(s, { filter, mode: 'move', onlyFilter: true }), 'on is the default')
+  const on = draw(s, { filter, mode: 'add' })
+  assert.deepEqual(on, draw(s, { filter, mode: 'add', onlyFilter: true }), 'on is the default')
   assert.deepEqual(on.nodes.map((n) => n.dim), [false, false, true, true])
   assert.deepEqual(on.nodes.map((n) => n.clickable), [true, true, false, false])
-  assert.deepEqual(on.nodes.map((n) => n.draggable), [true, true, false, false])
+  assert.deepEqual(canDrag(s, { filter }), [true, true, false, false])
   assert.deepEqual(on.edges.map((e) => [e.clickable, e.snap]), [[true, true], [false, false], [false, false]])
 
-  const off = draw(s, { filter, mode: 'move', onlyFilter: false })
+  const off = draw(s, { filter, mode: 'add', onlyFilter: false })
   assert.deepEqual(off.nodes.map((n) => n.dim), [false, false, true, true], 'still drawn dim')
-  assert.ok(off.nodes.every((n) => n.clickable && n.draggable))
+  assert.ok(off.nodes.every((n) => n.clickable))
+  assert.ok(canDrag(s, { filter, onlyFilter: false }).every(Boolean))
   assert.ok(off.edges.every((e) => e.clickable && e.snap))
   assert.deepEqual(off.edges.map((e) => e.opacity), on.edges.map((e) => e.opacity))
-  assert.ok(draw(s, { filter, mode: 'add', onlyFilter: false }).nodes.every((n) => !n.draggable), 'only move mode drags')
+  assert.ok(off.nodes.every((n) => !n.draggable), 'only the selected point drags')
 })
 
 test('editable rules: outdoor always, edges need both ends, multi building filter keeps the link between them', () => {
@@ -191,7 +197,7 @@ test('chain base point outside the filter stays readable and pressable with the 
   const anchored = draw(s, { filter, anchor: 'n2' }).nodes[1]
   assert.equal(anchored.dim, false)
   assert.equal(anchored.clickable, true)
-  assert.equal(anchored.draggable, false, 'add mode never drags')
+  assert.equal(anchored.draggable, false, 'not selected')
   const plain = draw(s, { filter }).nodes[1]
   assert.equal(plain.dim, true)
   assert.equal(plain.clickable, false)
@@ -201,8 +207,8 @@ test('show changes: marks added and changed points and edges, and never changes 
   const s = store([node('n1'), indoor('n2', [lvl(R, 1)]), indoor('n3', [lvl(R, 2)])], [edge('e1', 'n1', 'n2'), edge('e2', 'n2', 'n3')])
   const changes = { nodes: new Map([['n2', 'added'], ['n3', 'changed']]), edges: new Map([['e2', 'changed']]) }
   for (const extra of [{}, { filter: { selections: [{ building: R, floor: 1 }] } }, { filter: { selections: [{ building: R, floor: 1 }] }, onlyFilter: false }]) {
-    const plain = draw(s, { mode: 'move', ...extra })
-    const marked = draw(s, { mode: 'move', ...extra, changes })
+    const plain = draw(s, { mode: 'add', ...extra })
+    const marked = draw(s, { mode: 'add', ...extra, changes })
     assert.deepEqual(marked.nodes.map((n) => n.change), ['', 'added', 'changed'])
     assert.deepEqual(marked.edges.map((e) => e.change), ['', 'changed'])
     const strip = (list) => list.map(({ change, ...rest }) => rest)
@@ -238,14 +244,14 @@ test('selected buildings are listed in server list order, unknown codes last, wi
   assert.deepEqual(M.selectionsInListOrder(M.NO_FILTER, index), [])
 })
 
-test('selection and pending rings, only move mode can drag', () => {
+test('selection and pending rings, only the selected point can drag, and none in the several points mode', () => {
   const s = store([node('n1'), node('n2'), node('n3')])
   const { nodes } = draw(s, { selected: 'n1', pending: 'n2' })
   assert.equal(nodes[0].ring, M.SELECTED_RING)
   assert.equal(nodes[1].ring, M.PENDING_RING)
   assert.deepEqual(nodes.map((n) => n.emphasized), [true, true, false])
-  assert.ok(nodes.every((n) => !n.draggable))
-  assert.ok(draw(s, { mode: 'move' }).nodes.every((n) => n.draggable))
+  assert.deepEqual(nodes.map((n) => n.draggable), [true, false, false])
+  assert.ok(canDrag(s, { mode: 'select' }).every((x) => !x))
 })
 
 test('edges with a missing end are not drawn and do not throw', () => {
@@ -275,6 +281,12 @@ function mockMap() {
       this.listeners = {}
       this.position = options.position
       this.removed = false
+    }
+    setDraggable(value) {
+      this.options.draggable = value
+    }
+    setPosition(value) {
+      this.position = value
     }
     setMap(value) {
       if (value === null) this.removed = true
@@ -396,12 +408,14 @@ test('map script: drag snaps only to snap edges and never to its own edges', () 
       indoor('n4', [lvl(R, 1)], { lat: 0, lng: 100 }),
       node('n5', { lat: 40, lng: 50 }),
     ]
-    const drawn = draw(store(nodes, [edge('e1', 'n3', 'n4'), edge('e2', 'n1', 'n5')]), { mode: 'move', filter })
+    const drawn = draw(store(nodes, [edge('e1', 'n3', 'n4'), edge('e2', 'n1', 'n5')]), { mode: 'add', selected: 'n5', filter })
     window.__surveyV3Render({ legacy: LEGACY, ...drawn })
     const marker = markers.find((m) => m.options.title === 'n5')
+    window.__surveyV3TouchMove(true)
+    marker.listeners.dragstart()
     marker.position = new LatLng(5, 50)
     marker.listeners.dragend()
-    return messages[0]
+    return messages.find((m) => m.type === 'move')
   }
   assert.equal(run(M.NO_FILTER).edgeId, 'e1')
   assert.equal(run(M.NO_FILTER).lat, 0)
@@ -509,4 +523,71 @@ test('map script: only the chain base point gets the ring', () => {
   const html = (id) => live(markers).find((m) => m.title === id || m.options?.title === id)
   assert.ok(JSON.stringify(html('n1')).includes('data-anchor'))
   assert.ok(!JSON.stringify(html('n2')).includes('data-anchor'))
+})
+
+/** Runs the map script with a window that takes listeners, so that held keys can be tested. */
+function keyedMap(s, extra) {
+  const { window, map, naver, markers, messages, mapListeners, LatLng } = (() => {
+    const made = mockMap()
+    return { ...made, naver: made.window.naver }
+  })()
+  const handlers = {}
+  window.addEventListener = (name, fn) => {
+    handlers[name] = fn
+  }
+  window.removeEventListener = () => {}
+  const input = { blurred: 0, blur() { this.blurred += 1 } }
+  const canvas = {}
+  const document = { getElementById: (id) => (id === 'map' ? { contains: (t) => t === canvas } : null), activeElement: input, body: {}, head: null }
+  vm.runInNewContext(SETUP_JS, { window, map, naver, document, Date, JSON, Object })
+  window.__surveyV3Render({ legacy: LEGACY, ...draw(s, extra) })
+  const fire = (name, event = {}) => handlers[name]({ target: canvas, ...event })
+  const marker = (id) => live(markers).find((m) => m.options.title === id)
+  return { fire, marker, messages, mapListeners, LatLng, input, window }
+}
+
+test('map script: only the selected point can be dragged, and only while Shift is held', () => {
+  const s = store([node('n1'), node('n2')])
+  const { fire, marker, messages, LatLng } = keyedMap(s, { selected: 'n1' })
+  assert.equal(marker('n1').options.draggable, false)
+  fire('keydown', { code: 'ShiftLeft', shiftKey: true })
+  assert.equal(marker('n1').options.draggable, true)
+  assert.equal(marker('n2').options.draggable, false, 'not selected')
+  const m = marker('n1')
+  m.listeners.dragstart()
+  fire('keyup', { code: 'ShiftLeft', shiftKey: false })
+  assert.equal(m.options.draggable, true, 'letting go of Shift does not break a drag that has started')
+  m.position = new LatLng(1, 2)
+  m.listeners.dragend()
+  assert.equal(m.options.draggable, false)
+  assert.deepEqual(messages.filter((x) => x.type === 'move').map((x) => x.id), ['n1'])
+  // A drag that somehow started without Shift goes back and is not reported.
+  m.listeners.dragstart()
+  m.position = new LatLng(5, 5)
+  m.listeners.dragend()
+  assert.equal(m.position.lat(), s.nodes[0].lat)
+  assert.equal(messages.filter((x) => x.type === 'move').length, 1)
+})
+
+test('map script: the key held at the press decides the type, even when it is up before the click arrives', () => {
+  const { fire, messages, mapListeners, LatLng, input } = keyedMap(store([]))
+  const tap = () => {
+    mapListeners.click({ coord: new LatLng(1, 2) })
+    return messages.at(-1).place
+  }
+  for (const [code, type] of [['KeyN', 'basic'], ['KeyS', 'stairs'], ['KeyL', 'elevator'], ['KeyE', 'entrance']]) {
+    fire('keydown', { code, key: 'Process' })
+    fire('pointerdown')
+    fire('keyup', { code })
+    assert.equal(tap(), type)
+  }
+  fire('pointerdown')
+  assert.equal(tap(), undefined, 'no key: a plain click')
+  fire('keydown', { code: 'KeyS', metaKey: true })
+  fire('pointerdown')
+  assert.equal(tap(), undefined, 'Cmd+S is saving')
+  fire('keydown', { code: 'KeyN', target: { tagName: 'INPUT' } })
+  fire('pointerdown')
+  assert.equal(tap(), undefined, 'typing in an input')
+  assert.ok(input.blurred > 0, 'a press on the map takes the focus from the input, so Ctrl/Cmd + Z reaches the survey')
 })

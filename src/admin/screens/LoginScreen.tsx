@@ -11,13 +11,25 @@ import { RADIUS } from '../../constants/spacing'
  * 관리자 로그인. 팝업·fetch 가 아니라 전체 페이지 이동으로 카카오 로그인에 보낸다
  * (OAuth state 쿠키가 API 도메인에 붙어야 해서). 돌아오면 `/admin?code=...` 로 도착한다.
  */
-export default function LoginScreen({ message }: { message: string | null }) {
+export default function LoginScreen({
+  message,
+  title = '홍익온 관리자',
+  description = '제보 검토, 문의 처리, 크롤러 실행 등 운영 작업을 하는 곳입니다. 관리자 권한이 있는 카카오 계정으로 로그인하세요.',
+  onLeave,
+}: {
+  message: string | null
+  title?: string
+  description?: string
+  /** 카카오로 떠나기 직전. */
+  onLeave?: () => void
+}) {
   const loginUrl = buildAdminLoginUrl()
   const [leaving, setLeaving] = useState(false)
 
   const startLogin = () => {
     if (!loginUrl) return
     setLeaving(true)
+    onLeave?.()
     window.location.assign(loginUrl)
   }
 
@@ -26,10 +38,10 @@ export default function LoginScreen({ message }: { message: string | null }) {
       <Card style={styles.card}>
         <View style={styles.titleRow}>
           <Ionicons name="shield-checkmark-outline" size={26} color={COLORS.primary} />
-          <Text style={styles.title}>홍익온 관리자</Text>
+          <Text style={styles.title}>{title}</Text>
         </View>
         <Text style={styles.description}>
-          제보 검토, 문의 처리, 크롤러 실행 등 운영 작업을 하는 곳입니다. 관리자 권한이 있는 카카오 계정으로 로그인하세요.
+          {description}
         </Text>
 
         {message ? <InlineError message={message} /> : null}

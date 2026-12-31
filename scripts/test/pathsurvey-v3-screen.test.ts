@@ -4,7 +4,6 @@ import assert from 'node:assert/strict'
 import {
   latestRollingSnapshot,
   legacyRenderPayload,
-  openManualCount,
   parseSurveyMessage,
   placedNotice,
 } from '../../src/screens/pathSurveyV3/screenModel'
@@ -56,24 +55,6 @@ test('변경 보기 기준: 가장 새 저장 버튼 지점(rolling)', () => {
   assert.equal(latestRollingSnapshot([]), null)
   assert.equal(latestRollingSnapshot([s('a', 'manual', 9)]), null)
   assert.equal(latestRollingSnapshot([s('a', 'rolling', 1), s('b', 'manual', 9), s('c', 'rolling', 5), s('d', 'rolling', 3)])?.id, 'c')
-})
-
-test('v2 변환 수동 확인: 아직 열린 항목 수', () => {
-  const store = {
-    version: 3,
-    nodes: [
-      { id: 'n1', lat: 0, lng: 0, scope: 'outdoor', type: 'basic' },
-      { id: 'n2', lat: 0, lng: 0, scope: 'indoor', type: 'basic', levels: [{ building: 'b', floor: 1 }] },
-    ],
-    edges: [],
-    nextNode: 3,
-    nextEdge: 1,
-    updatedAt: 1,
-  } as any
-  assert.equal(openManualCount(store, null), 0)
-  const report = { manual: [{ kind: 'boundary', nodeId: 'n1', candidates: [] }, { kind: 'boundary', nodeId: 'n2', candidates: [] }, { kind: 'boundary', nodeId: 'gone', candidates: [] }] } as any
-  assert.equal(openManualCount(store, report), 1)
-  assert.equal(openManualCount(store, { ...report, dismissed: ['n1'] }), 0)
 })
 
 test('점 찍은 뒤 안내', () => {

@@ -147,16 +147,16 @@ test('backup: allowed with errors, has no graph, reads back the same', () => {
 test('backup: bad files give a screen message, a graph in the file is ignored', () => {
   assert.throws(() => X.parseBackupText('{bad'), /JSON/)
   assert.throws(() => X.parseBackupText('{"format":"other","version":3,"nodes":[],"edges":[]}'), (e) => e.message.includes('경로망'))
-  assert.throws(() => X.parseBackupText('{"format":"hongikon.pathSurvey","version":2,"modules":[]}'), /v2/)
-  assert.throws(() => X.parseBackupText('{"format":"hongikon.pathSurvey","version":3}'), /v3/)
+  assert.throws(() => X.parseBackupText('{"format":"hongikon.pathSurvey","version":2,"modules":[]}'), (e) => e.message.includes('예전 형식'))
+  assert.throws(() => X.parseBackupText('{"format":"hongikon.pathSurvey","version":3}'), (e) => e.message.includes('조사 파일 모양'))
   const back = X.parseBackupText('{"format":"hongikon.pathSurvey","version":3,"nodes":[],"edges":[],"graph":{"vertices":[1]}}')
   assert.equal(back.graph, undefined)
 })
 
 test('file names carry date and time', () => {
   const at = new Date(2026, 10, 6, 9, 5)
-  assert.equal(X.backupFileName(at), 'path-survey-v3-backup-20261106-0905.json')
-  assert.equal(X.graphFileName(at), 'path-survey-v3-graph-20261106-0905.json')
+  assert.equal(X.backupFileName(at), 'path-survey-backup-20261106-0905.json')
+  assert.equal(X.graphFileName(at), 'path-survey-graph-20261106-0905.json')
 })
 
 test('graph export lists labels missing on the server', () => {

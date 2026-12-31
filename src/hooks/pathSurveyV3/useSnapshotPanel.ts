@@ -1,18 +1,20 @@
-import { useMemo, useState } from 'react'
-import { downloadText } from '../../utils/pathSurvey/sync'
-import { createSnapshot, deleteSnapshot, loadSnapshots, KEPT_LIMIT, renameSnapshot, storageUsage, storeFromSnapshot, type Snapshot } from '../../utils/pathSurveyV3/snapshots'
+import { useDeferredValue, useMemo, useState } from 'react'
+import { downloadText, pickTextFile } from '../../utils/pathSurvey/files'
+import { createSnapshot, deleteSnapshot, loadSnapshots, KEPT_LIMIT, renameSnapshot, storageUsage, type Snapshot } from '../../utils/pathSurveyV3/snapshots'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
-import { serializeBackup, snapshotFileName } from '../../utils/pathSurveyV3/transfer'
+import { diffStores } from '../../utils/pathSurveyV3/changes'
+import { checkpointMarkdown, parseBackupText, snapshotFileName } from '../../utils/pathSurveyV3/transfer'
 import { confirmAction } from '../../utils/pathSurvey/ui'
 
 /** State, effects and handlers of SnapshotPanel. The screen file only renders. */
-export function useSnapshotPanel({ store, tick, onChanged, onNotice }: Pick<{
+export function useSnapshotPanel({ store, tick, onRestoreFile, onChanged, onNotice }: Pick<{
   store: StoreV3
   tick: number
   onRestore: (snapshot: Snapshot) => void
+  onRestoreFile: (next: StoreV3) => void
   onChanged: () => void
   onNotice: (message: string) => void
-}, 'store' | 'tick' | 'onChanged' | 'onNotice'>) {
+}, 'store' | 'tick' | 'onRestoreFile' | 'onChanged' | 'onNotice'>) {
   const [name, setName] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [renameText, setRenameText] = useState('')
@@ -23,6 +25,10 @@ export function useSnapshotPanel({ store, tick, onChanged, onNotice }: Pick<{
   const rolling = list.filter((s) => s.kind === 'rolling').length
   const kept = list.length - rolling
   const full = kept >= KEPT_LIMIT
+
+  // What was done after each point, so it is clear what going back would undo.
+  const deferred = useDeferredValue(store)
+  const since = useMemo(() => new Map(list.map((s) => [s.id, diffStores(s, deferred).total])), [list, deferred])
 
   const create = () => {
     const { error } = createSnapshot(store, name, 'manual')
@@ -47,10 +53,22 @@ export function useSnapshotPanel({ store, tick, onChanged, onNotice }: Pick<{
   }
 
   const download = (snapshot: Snapshot) => {
-    const done = downloadText(snapshotFileName(snapshot.createdAt), serializeBackup(storeFromSnapshot(snapshot), snapshot.createdAt))
-    onNotice(done ? '저장 지점을 파일로 내려받았어요.' : '이 브라우저에서는 파일을 내려받지 못해요.')
+    const done = downloadText(snapshotFileName(snapshot.createdAt), checkpointMarkdown(snapshot, list[list.indexOf(snapshot) + 1] ?? null))
+    onNotice(done ? '저장 지점을 md 파일로 내려받았어요.' : '이 브라우저에서는 파일을 내려받지 못해요.')
+  }
+
+  const restoreFile = async () => {
+    const text = await pickTextFile()
+    if (!text) return
+    try {
+      onRestoreFile(parseBackupText(text))
+    } catch (e) {
+      onNotice(`불러오지 못했어요. ${(e as Error).message}`)
+    }
   }
   return {
+    since,
+    restoreFile,
     name,
     setName,
     renaming,

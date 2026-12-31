@@ -102,11 +102,11 @@ function EndPicker({
 /**
  * Server tab (11-10): upload the current survey as a draft (the server checks it and compares with production), test routes,
  * then apply it to production (the app route finder uses it at once, no deploy). Applying an older version rolls back, and the
- * backup sent with each upload can be loaded on another computer. Only the /dev gate key is checked.
+ * backup sent with each upload can be loaded on another computer. Admin accounts only.
  * Uploading goes through the screen (`onUpload`), the same path as the save button, so both share the same-content skip and state.
  */
 export default function ServerPanel({
-  devKey,
+  signedIn,
   buildings,
   onLoadVersion,
   onRouteLines,
@@ -114,7 +114,7 @@ export default function ServerPanel({
   onUpload,
   tick,
 }: {
-  devKey: string | undefined
+  signedIn: boolean
   buildings: readonly Building[]
   /** Loads that version's backup through the screen (overwrite question, save point first, recorded as held). */
   onLoadVersion: (id: number) => Promise<void>
@@ -125,12 +125,12 @@ export default function ServerPanel({
   /** Changes after every upload, also from the save button, so the list is fetched again. */
   tick: number
 }) {
-  const { list, busy, setBusy, name, setName, shown, setShown, testId, setTestId, expanded, setExpanded, from, setFrom, to, setTo, preview, setPreview, refresh, upload, activate, restore, show, test } = useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVersion, onUpload })
+  const { list, busy, setBusy, name, setName, shown, setShown, testId, setTestId, expanded, setExpanded, from, setFrom, to, setTo, preview, setPreview, refresh, upload, activate, restore, show, test } = useServerPanel({ signedIn, onRouteLines, onNotice, tick, onLoadVersion, onUpload })
 
-  if (!devKey) {
+  if (!signedIn) {
     return (
-      <Section title="서버" help="서버에 올리려면 /dev 암호키가 필요해요.">
-        <Text style={ui.error}>{'이 탭에서 암호키를 읽지 못했어요. 탭을 닫고 /dev/path-survey-v3 에서 암호키를 다시 입력해 주세요.'}</Text>
+      <Section title="서버" help="서버에 올리려면 관리자 로그인이 필요해요.">
+        <Text style={ui.error}>{'관리자 로그인이 끝났어요. 다시 로그인하면 이어서 쓸 수 있고, 조사 내용은 이 브라우저에 남아 있어요.'}</Text>
       </Section>
     )
   }

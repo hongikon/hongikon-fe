@@ -1,6 +1,5 @@
-import { isManualItemOpen, type ConvertReport } from '../../utils/pathSurveyV3/convertV2'
 import type { Snapshot } from '../../utils/pathSurveyV3/snapshots'
-import type { SplitRefusal, StoreV3 } from '../../utils/pathSurveyV3/store'
+import type { SplitRefusal } from '../../utils/pathSurveyV3/store'
 import type { BackupVia } from '../../utils/pathSurveyV3/transfer'
 import type { SurveyNodeV3 } from '../../utils/pathSurveyV3/types'
 import { floorKeyOf, type LegacyOverlay } from '../pathSurvey/legacyOverlay'
@@ -12,12 +11,11 @@ import type { LabelMode, MapMode } from './mapState'
  * No React here, so the node tests can import it (scripts/test/pathsurvey-v3-screen.test.ts).
  */
 
-export type Tab = 'edit' | 'check' | 'convert' | 'backup' | 'server' | 'snapshots' | 'legacy'
+export type Tab = 'edit' | 'check' | 'snapshots' | 'backup' | 'server'
 
 export const MODES: { key: MapMode; label: string; help: string }[] = [
-  { key: 'add', label: '점 찍기', help: '지도를 누르면 위의 설정대로 점이 생겨요. 이어 찍기를 켜면 직전 점과 간선으로 이어요.' },
+  { key: 'add', label: '편집', help: '키를 누른 채 지도를 클릭하면 점이 생기고, 그냥 클릭하면 고르기만 해요. 선택한 점은 Shift+드래그로 옮겨요. 다른 간선 위에 놓으면 그 간선을 둘로 나눠요.' },
   { key: 'link', label: '잇기', help: '점 두 개를 차례로 누르면 간선이 생겨요. 이어서 누르면 계속 이어지고, 같은 점을 다시 누르면 끊겨요. 이미 있는 간선을 다시 이으면 지워져요.' },
-  { key: 'move', label: '옮기기', help: '점을 끌어서 옮겨요. 다른 간선 위에 놓으면 그 간선을 둘로 나눠요.' },
   { key: 'select', label: '여러 점', help: '점을 눌러 여러 개 고른 뒤 같은 건물, 층, 종류를 한 번에 넣어요.' },
 ]
 
@@ -39,7 +37,7 @@ export const SPLIT_REFUSED: Record<SplitRefusal, string> = {
 
 export const LOCKED_TEXT = "필터 밖이라 고칠 수 없어요. 필터를 바꾸거나 '선택한 필터만 수정'을 꺼 주세요."
 
-export const CORRUPT_TEXT = '저장된 조사 내용(v3)을 읽지 못했어요. 덮어쓰지 않도록 저장을 멈췄어요. 개발자 도구로 값을 확인해 주세요.'
+export const CORRUPT_TEXT = '저장된 조사 내용을 읽지 못했어요. 덮어쓰지 않도록 저장을 멈췄어요. 개발자 도구로 값을 확인해 주세요.'
 
 export const OTHER_TAB_TEXT = '다른 탭에서 조사 내용을 저장했어요. 서로 덮어쓰지 않도록 이 탭은 저장을 멈췄어요. 새로고침해 주세요.'
 
@@ -77,12 +75,6 @@ export function legacyRenderPayload(overlay: LegacyOverlay, t: LegacyToggles) {
 /** Base of "show changes": the newest save button point (rolling slot). */
 export function latestRollingSnapshot(snapshots: readonly Snapshot[]): Snapshot | null {
   return snapshots.filter((s) => s.kind === 'rolling').reduce<Snapshot | null>((best, s) => (!best || s.createdAt > best.createdAt ? s : best), null)
-}
-
-/** Manual check items of the v2 conversion still open on the current data. */
-export function openManualCount(store: StoreV3, report: ConvertReport | null): number {
-  const byId = new Map(store.nodes.map((n) => [n.id, n]))
-  return (report?.manual ?? []).filter((item) => isManualItemOpen(item, byId.get(item.nodeId), report?.dismissed)).length
 }
 
 /** Notice after a map tap placed `made` (chained from `from` when chaining is on). */

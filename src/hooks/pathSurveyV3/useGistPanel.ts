@@ -60,7 +60,7 @@ export function useGistPanel({ store, onPulled, onPushed, onNotice }: Pick<{
     run(async () => {
       const s = settings()
       const remote = await fetchGistSurvey(s)
-      if (!remote) return onNotice('이 Gist 에 v3 조사 파일이 아직 없어요.')
+      if (!remote) return onNotice('이 Gist 에 조사 파일이 아직 없어요.')
       if (!onPulled(remote.store)) return
       update(afterSync(state, s.gistId, remote.fingerprint, remote.exportedAt))
     })

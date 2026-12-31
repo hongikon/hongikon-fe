@@ -19,21 +19,20 @@ const R = 'hongik_r'
 const OUT = { scope: 'outdoor' }
 const inside = (building, floor, type = 'basic') => ({ scope: 'indoor', type, levels: [lvl(building, floor)] })
 const empty = () => Store.emptyStoreV3(0)
-const idle = { typing: false, otherScreen: false, selected: 'n1', multi: [], canUndo: true }
+const idle = { typing: false, otherScreen: false, selected: 'n1', multi: [] }
 const press = (key, state = {}, extra = {}) => K.resolveShortcut({ key, ...extra }, { ...idle, ...state })
 const codes = (list) => list.map((i) => i.code)
 
-test('shortcuts: Ctrl+Z and Cmd+Z undo, also with a Korean layout, and only when there is something to undo', () => {
+test('shortcuts: Ctrl+Z and Cmd+Z undo, also with a Korean layout, from every panel tab', () => {
   assert.deepEqual(press('z', {}, { ctrlKey: true }), { kind: 'undo' })
   assert.deepEqual(press('z', {}, { metaKey: true }), { kind: 'undo' })
   assert.deepEqual(press('Process', {}, { ctrlKey: true, code: 'KeyZ' }), { kind: 'undo' })
-  assert.equal(press('z', { canUndo: false }, { ctrlKey: true }), null)
-  assert.equal(press('z', {}, { ctrlKey: true, shiftKey: true }), null, 'Ctrl+Shift+Z is redo, and there is nothing to redo')
+  assert.deepEqual(press('z', { otherScreen: true }, { metaKey: true }), { kind: 'undo' }, 'every panel tab, as the button')
   assert.equal(press('z'), null, 'a plain z does nothing')
 })
 
 test('shortcuts: Ctrl+Shift+Z, Cmd+Shift+Z and Ctrl+Y redo, Cmd+Y belongs to the browser', () => {
-  const can = { canRedo: true }
+  const can = {}
   assert.deepEqual(press('Z', can, { ctrlKey: true, shiftKey: true }), { kind: 'redo' })
   assert.deepEqual(press('Z', can, { metaKey: true, shiftKey: true }), { kind: 'redo' })
   assert.deepEqual(press('y', can, { ctrlKey: true }), { kind: 'redo' })
@@ -43,12 +42,10 @@ test('shortcuts: Ctrl+Shift+Z, Cmd+Shift+Z and Ctrl+Y redo, Cmd+Y belongs to the
   assert.equal(press('y', can, { ctrlKey: true, metaKey: true }), null)
   assert.equal(press('y', can, { ctrlKey: true, shiftKey: true }), null)
   assert.equal(press('Z', can, { ctrlKey: true, shiftKey: true, altKey: true }), null)
-  assert.equal(press('Z', { canRedo: false }, { ctrlKey: true, shiftKey: true }), null)
-  assert.equal(press('y', { canRedo: false }, { ctrlKey: true }), null)
   assert.equal(press('y', can), null, 'a plain y does nothing')
   assert.deepEqual(press('z', can, { ctrlKey: true }), { kind: 'undo' }, 'Ctrl+Z stays undo')
   assert.equal(press('Z', { ...can, typing: true }, { ctrlKey: true, shiftKey: true }), null, 'typing: the browser handles it')
-  assert.equal(press('y', { ...can, otherScreen: true }, { ctrlKey: true }), null)
+  assert.equal(press('y', { dialog: true }, { ctrlKey: true }), null)
 })
 
 test('shortcuts: a point locked by the filter is not deleted or moved, undo still works', () => {
@@ -91,7 +88,8 @@ test('shortcuts: focus on an input, a dialog, another tab or an open IME ignores
   const keys = [['z', { ctrlKey: true }], ['Delete'], ['Backspace'], ['ArrowUp'], ['ArrowUp', { shiftKey: true }]]
   for (const [key, extra] of keys) {
     assert.equal(press(key, { typing: true }, extra), null, `typing ${key}`)
-    assert.equal(press(key, { otherScreen: true }, extra), null, `other screen ${key}`)
+    assert.equal(press(key, { dialog: true }, extra), null, `dialog ${key}`)
+    if (key !== 'z') assert.equal(press(key, { otherScreen: true }, extra), null, `other screen ${key}`)
     assert.equal(press(key, {}, { ...extra, isComposing: true }), null, `composing ${key}`)
   }
 })
@@ -105,7 +103,7 @@ test('input detection: inputs, editable elements and text roles count, buttons a
 
 test('other screens: only the edit and check tabs keep the shortcuts, an open dialog stops them', () => {
   for (const tab of ['edit', 'check']) assert.ok(K.isShortcutTab(tab), tab)
-  for (const tab of ['convert', 'backup', 'snapshots', 'legacy']) assert.ok(!K.isShortcutTab(tab), tab)
+  for (const tab of ['backup', 'snapshots', 'server']) assert.ok(!K.isShortcutTab(tab), tab)
   assert.ok(K.hasOpenDialog({ querySelector: () => ({}) }))
   assert.ok(!K.hasOpenDialog({ querySelector: () => null }))
   assert.ok(!K.hasOpenDialog(undefined))
@@ -362,12 +360,6 @@ test('chain base point on the map: marked and kept readable under a filter, off 
   assert.equal(M.buildRenderState(made.store, { ...base, filter, anchor: made.id }).nodes[0].dim, false)
 })
 
-test('chain toggle text', () => {
-  assert.equal(H.chainToggleLabel(true), '이어 찍기 켜짐 - 직전 점과 연결 중')
-  assert.equal(H.chainToggleLabel(false), '이어 찍기 꺼짐')
-  assert.equal(K.NUDGE_HINT, '방향키로 선택한 점 이동 (Shift: 크게, Alt: 작게)')
-})
-
 // Map click shortcuts: Shift + click splits the selected edge, Cmd/Ctrl + click joins two points.
 
 /** Two points and one edge between them, made with the store functions. */
@@ -483,9 +475,9 @@ const clickState = (extra = {}) => ({
 const nodeClick = (mods, extra) => K.resolveClickShortcut({ kind: 'node', id: 'n2' }, mods, clickState(extra))
 const edgeClick = (mods, extra) => K.resolveClickShortcut({ kind: 'edge', id: 'e1' }, mods, clickState({ selected: null, selectedEdge: 'e1', ...extra }))
 
-test('click shortcuts: Cmd or Ctrl + click joins the selected point in add, link and move modes only', () => {
+test('click shortcuts: Cmd or Ctrl + click joins the selected point in add and link modes only', () => {
   const link = { kind: 'link', from: 'n1', to: 'n2' }
-  for (const mode of ['add', 'link', 'move']) {
+  for (const mode of ['add', 'link']) {
     assert.deepEqual(nodeClick({ ctrl: true }, { mode }), link, mode)
     assert.deepEqual(nodeClick({ meta: true }, { mode }), link, mode)
   }
@@ -502,8 +494,8 @@ test('click shortcuts: Cmd or Ctrl + click joins the selected point in add, link
   assert.deepEqual(nodeClick({ meta: true }, { canEditNode: (id) => id !== 'n2' }), { kind: 'blocked', why: 'locked' })
 })
 
-test('click shortcuts: Shift + click on the selected edge splits it, in add, link and move modes only', () => {
-  for (const mode of ['add', 'link', 'move']) assert.deepEqual(edgeClick({ shift: true }, { mode }), { kind: 'split', edgeId: 'e1' }, mode)
+test('click shortcuts: Shift + click on the selected edge splits it, in add and link modes only', () => {
+  for (const mode of ['add', 'link']) assert.deepEqual(edgeClick({ shift: true }, { mode }), { kind: 'split', edgeId: 'e1' }, mode)
   assert.equal(edgeClick({ shift: true }, { mode: 'select' }), null)
   assert.equal(edgeClick({}), null, 'a plain press selects as before')
   assert.equal(edgeClick({ shift: true }, { selectedEdge: null }), null, 'the first press only selects the edge')
@@ -536,21 +528,28 @@ const screen = [
   .map(read)
   .concat(topBar)
   .join('\n')
-const controls = readFileSync(new URL('../../src/screens/pathSurveyV3/controls.tsx', import.meta.url), 'utf8')
 const bridge = readFileSync(new URL('../../src/screens/pathSurveyV3/mapBridge.ts', import.meta.url), 'utf8')
 
-test('presence: the chain toggle is in the top bar, under the modes and above the context bar', () => {
-  const top = topBar
-  const modes = top.indexOf('styles.modeRow')
-  const toggle = top.indexOf('<ChainToggle')
-  const contextBar = top.indexOf('<ContextBar')
-  assert.ok(modes > -1 && toggle > modes && contextBar > toggle, 'order of the rows in the top bar')
-  assert.match(top, /<ChainToggle visible=\{mode === 'add'\} on=\{chain\}/)
-  assert.ok(!screen.includes('<Check '), 'the old checkbox inside the edit tab is gone')
-  assert.match(controls, /chainRow: \{ minHeight: TOUCH \}/, 'the row keeps its height while hidden')
-  assert.match(screen, /placeChained\(storeRef\.current, lat, lng, toNodeContext\(context\), chain, anchorRef\.current\)/)
+test('presence: chaining is a toggle over the map, and placing uses the held key type', () => {
+  assert.match(topBar, /testID="chain-toggle"/)
+  assert.match(screen, /placeChained\(storeRef\.current, lat, lng, toNodeContext\(updateWorkContext\(context, \{ type \}\)\), chain, anchorRef\.current\)/)
   assert.match(screen, /anchor: chain && mode === 'add' \? anchor : null/)
   assert.ok(bridge.includes('data-anchor'), 'the map draws the base point ring')
+})
+
+test('Ctrl/Cmd + S saves a point, also while typing, and never with Shift or Alt', () => {
+  assert.deepEqual(press('s', {}, { metaKey: true }), { kind: 'save' })
+  assert.deepEqual(press('Process', { typing: true, otherScreen: true }, { ctrlKey: true, code: 'KeyS' }), { kind: 'save' })
+  assert.equal(press('s', { dialog: true }, { ctrlKey: true }), null)
+  assert.equal(press('S', {}, { ctrlKey: true, shiftKey: true }), null)
+  assert.equal(press('s'), null, 'a plain s only picks the type of the next click')
+})
+
+test('an edit that changes nothing is the same content, so it makes no undo step', () => {
+  const made = Store.addNode(empty(), 37.5, 126.9, OUT)
+  assert.ok(Store.sameContent(made.store, Store.moveNode(made.store, made.id, 37.5, 126.9)))
+  assert.ok(!Store.sameContent(made.store, Store.moveNode(made.store, made.id, 37.6, 126.9)))
+  assert.ok(!Store.sameContent(made.store, empty()))
 })
 
 test('presence: the key listener is web only, needs the map, and is removed when leaving', () => {

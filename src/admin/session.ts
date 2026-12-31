@@ -54,6 +54,33 @@ export function clearTokens(): void {
 }
 
 /**
+ * 로그인은 서버 허용 목록 때문에 늘 `/admin` 으로 돌아온다. 경로망 조사 화면에서 시작한 로그인이면 끝난 뒤 그 화면으로
+ * 다시 보낸다. 돌아갈 곳은 아래 주소 하나뿐이라, 저장된 값은 표시로만 쓴다.
+ */
+export const PATH_SURVEY_PATH = '/dev/path-survey'
+const RETURN_TO_SURVEY_KEY = 'hongikon_admin_return_survey'
+
+export function markReturnToSurvey(): void {
+  try {
+    storage()?.setItem(RETURN_TO_SURVEY_KEY, '1')
+  } catch {
+    // 저장할 수 없으면 로그인 뒤 관리자 화면에 남는다.
+  }
+}
+
+/** 표시가 있었는지 돌려주고 지운다. */
+export function takeReturnToSurvey(): boolean {
+  try {
+    const store = storage()
+    const marked = store?.getItem(RETURN_TO_SURVEY_KEY) === '1'
+    store?.removeItem(RETURN_TO_SURVEY_KEY)
+    return marked
+  } catch {
+    return false
+  }
+}
+
+/**
  * 목업 모드. 백엔드 없이 화면을 돌려 보는 개발 전용 기능이다.
  * - `/admin?mock=1`   가짜 데이터로 관리자 화면 전체
  * - `/admin?mock=403` 관리자 아닌 계정(403) 화면

@@ -16,11 +16,13 @@ import {
   moveNodeOntoEdge,
   removeEdgeBetween,
   removeNode,
+  sameContent,
   splitEdgeAt,
   type BulkChange,
   type StoreV3,
 } from '../../utils/pathSurveyV3/store'
-import { toNodeContext, type WorkContext } from '../../utils/pathSurveyV3/transfer'
+import { toNodeContext, updateWorkContext, type WorkContext } from '../../utils/pathSurveyV3/transfer'
+import type { NodeType } from '../../utils/pathSurveyV3/types'
 import type { SurveySelection } from './useSurveySelection'
 
 interface EditActionOptions {
@@ -38,6 +40,9 @@ interface EditActionOptions {
   selectMany: (ids: string[], fromAll?: boolean) => void
   /** Modifier keys of a map click (from key events when the click has none). See useClickMods. */
   clickMods: (msg: any) => ClickMods
+  /** Type switched on with the buttons of a touch device, which has no keys to hold. */
+  touchType: NodeType | null
+  setPlaceKey: (type: NodeType | null) => void
   focusOn: (lat: number, lng: number) => void
   scrollPanelTop: () => void
   setNotice: (text: string) => void
@@ -48,13 +53,14 @@ interface EditActionOptions {
  * (link, split an edge), arrow key moves, deleting a point, bulk values. Map messages (handlerRef) are dispatched here.
  */
 export function useSurveyEditActions(options: EditActionOptions) {
-  const { index, storeRef, historyRef, commit, change, selection, context, filter, onlyFilter, canEditNode, canEditEdgeId, selectMany, clickMods, focusOn, scrollPanelTop, setNotice } = options
+  const { index, storeRef, historyRef, commit, change, selection, context, filter, onlyFilter, canEditNode, canEditEdgeId, selectMany, clickMods, touchType, setPlaceKey, focusOn, scrollPanelTop, setNotice } = options
   const { mode, chain, anchorRef, selected, setSelected, pending, setPending, selectedEdge, setSelectedEdge, multi, setMulti, multiFromAll, pickNode, clearSelection } = selection
   // World width in pixels at the current zoom, reported by the map. Arrow keys wait for it.
   const worldPxRef = useRef(0)
 
-  const onTap = (lat: number, lng: number) => {
-    const { store: next, id, from } = placeChained(storeRef.current, lat, lng, toNodeContext(context), chain, anchorRef.current)
+  /** type comes from the held key (N, S, L, E). Place, building and floors come from the new point setting. */
+  const onTap = (lat: number, lng: number, type: NodeType) => {
+    const { store: next, id, from } = placeChained(storeRef.current, lat, lng, toNodeContext(updateWorkContext(context, { type })), chain, anchorRef.current)
     commit(next)
     pickNode(id)
     setSelectedEdge(null)
@@ -113,7 +119,7 @@ export function useSurveyEditActions(options: EditActionOptions) {
    * undo step. lat/lng come from the map already moved onto the line; null means too close to an end point.
    */
   const splitByClick = (edgeId: string, lat: unknown, lng: unknown) => {
-    if (lat === null || lng === null) return setNotice('끝점에 너무 가까워요. 간선 가운데 쪽을 Shift+클릭해 주세요.')
+    if (lat === null || lng === null) return setNotice('끝점에 너무 가까워요. 간선 가운데 쪽을 클릭해 주세요.')
     if (typeof lat !== 'number' || typeof lng !== 'number') return setNotice('클릭한 위치를 알 수 없어 간선을 나누지 못했어요.')
     const result = splitEdgeAt(storeRef.current, edgeId, lat, lng)
     if (!result.id) return setNotice(SPLIT_REFUSED[result.refused ?? 'missing'])
@@ -169,7 +175,7 @@ export function useSurveyEditActions(options: EditActionOptions) {
     if (!node) return
     const to = nudgeCoord(node.lat, node.lng, action.dx, action.dy, worldPxRef.current)
     const next = moveNode(current, action.id, to.lat, to.lng)
-    if (next === current) return
+    if (sameContent(next, current)) return
     historyRef.current.recordNudge({ store: current, anchor: anchorRef.current }, action.id, Date.now())
     commit(next, false)
     setNotice(`${action.id} 를 방향키로 옮기는 중이에요`)
@@ -211,10 +217,24 @@ export function useSurveyEditActions(options: EditActionOptions) {
     if (!msg) return
     if (msg.type === 'scale') {
       if (Number.isFinite(msg.worldPx) && msg.worldPx > 0) worldPxRef.current = msg.worldPx
-    } else if (msg.type === 'tap' && mode === 'add') onTap(msg.lat, msg.lng)
+    } else if (msg.type === 'tap') {
+      // Only a click with a held key places a point. A plain click on the empty map closes the open sheet.
+      if (mode !== 'add') return
+      const type = msg.place ?? touchType ?? (clickMods(msg).shift ? 'basic' : null)
+      if (type) onTap(msg.lat, msg.lng, type)
+      else clearSelection()
+    }
     else if (msg.type === 'node') onNodePress(msg.id, clickMods(msg))
-    else if (msg.type === 'edge') onEdgePress(msg.id, clickMods(msg), msg)
-    else if (msg.type === 'move' && mode === 'move') onMove(msg)
+    else if (msg.type === 'place') setPlaceKey(msg.place ?? null)
+    else if (msg.type === 'edge') {
+      const type: NodeType | null = mode === 'add' ? (msg.place ?? touchType) : null
+      if (!type) onEdgePress(msg.id, clickMods(msg), msg)
+      else if (!canEditEdgeId(msg.id)) setNotice(LOCKED_TEXT)
+      else if (type === 'basic') splitByClick(msg.id, msg.lat, msg.lng)
+      // Stairs, elevators and entrances have their own floors, so they do not split a line. They stand on their own.
+      else if (typeof msg.lat === 'number' && typeof msg.lng === 'number') onTap(msg.lat, msg.lng, type)
+    }
+    else if (msg.type === 'move' && mode !== 'select') onMove(msg)
   }
 
   return { worldPxRef, handlerRef, deleteNode, nudgeNode, applyBulk, addSample, removeSample }

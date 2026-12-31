@@ -10,8 +10,8 @@ import { confirmAction } from '../../utils/pathSurvey/ui'
 import { PREVIEW_ACTIVE_COLOR, PREVIEW_VERSION_COLOR } from '../../utils/pathSurveyV3/serverPanel'
 
 /** State, effects and handlers of ServerPanel. The screen file only renders. */
-export function useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVersion, onUpload }: Pick<{
-  devKey: string | undefined
+export function useServerPanel({ signedIn, onRouteLines, onNotice, tick, onLoadVersion, onUpload }: Pick<{
+  signedIn: boolean
   buildings: readonly Building[]
   /** Loads that version's backup through the screen (overwrite question, save point first, recorded as held). */
   onLoadVersion: (id: number) => Promise<void>
@@ -21,7 +21,7 @@ export function useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVer
   onUpload: (name: string) => Promise<PushOutcome<GraphVersion>>
   /** Changes after every upload, also from the save button, so the list is fetched again. */
   tick: number
-}, 'devKey' | 'onRouteLines' | 'onNotice' | 'tick' | 'onLoadVersion' | 'onUpload'>) {
+}, 'signedIn' | 'onRouteLines' | 'onNotice' | 'tick' | 'onLoadVersion' | 'onUpload'>) {
   const [list, setList] = useState<GraphVersionList | null>(null)
   const [busy, setBusy] = useState('')
   const [name, setName] = useState('')
@@ -34,13 +34,13 @@ export function useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVer
   const [preview, setPreview] = useState<{ version: RouteAlternative[]; active: RouteAlternative[] } | null>(null)
 
   const refresh = useCallback(async () => {
-    if (!devKey) return
+    if (!signedIn) return
     try {
-      setList(await listGraphVersions(devKey))
+      setList(await listGraphVersions())
     } catch (e) {
       onNotice(routeGraphErrorMessage(e, '서버 경로망 목록을 받지 못했어요.'))
     }
-  }, [devKey, onNotice])
+  }, [signedIn, onNotice])
 
   useEffect(() => {
     refresh()
@@ -88,12 +88,12 @@ export function useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVer
       if (!list || !target) return
       let report: GraphReport | null = null
       try {
-        report = (await getGraphVersion(devKey!, id)).report
+        report = (await getGraphVersion(id)).report
       } catch {
         // applyConfirmText puts the missing report first.
       }
       if (!confirmAction(applyConfirmText(target, report, list.versions, list.activeSource))) return
-      const version = await activateGraphVersion(devKey!, id)
+      const version = await activateGraphVersion(id)
       await refresh()
       onNotice(`#${version.id} 을 운영에 적용했어요. 앱 길찾기가 바로 이 경로망을 써요.`)
     })
@@ -105,13 +105,13 @@ export function useServerPanel({ devKey, onRouteLines, onNotice, tick, onLoadVer
 
   const show = (id: number) =>
     run('결과 보기', async () => {
-      setShown(await getGraphVersion(devKey!, id))
+      setShown(await getGraphVersion(id))
     })
 
   const test = () =>
     run('길 시험', async () => {
       if (testId === null || from.building?.id === undefined || to.building?.id === undefined) return
-      const result = await previewGraphRoutes(devKey!, testId, {
+      const result = await previewGraphRoutes(testId, {
         from: from.building.id,
         fromFloor: from.floor,
         to: to.building.id,

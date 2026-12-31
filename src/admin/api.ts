@@ -167,7 +167,7 @@ function sessionExpired(): ApiError {
   return new ApiError(401, '로그인이 만료되었습니다. 다시 로그인해주세요.')
 }
 
-async function adminRequest<T>(path: string, options: AdminRequestOptions = {}): Promise<T> {
+export async function adminRequest<T>(path: string, options: AdminRequestOptions = {}): Promise<T> {
   if (__DEV__ && activeMockMode) {
     const { handleMockRequest } = await import('./mock')
     try {

@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { floorChipLabel, shortBuildingName, type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
-import { fillTiesUpward, groupLevels, removeBuildingLevels, toggleFloor } from '../../utils/pathSurveyV3/levels'
+import { floorChipLabel, floorOptions, shortBuildingName, type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
+import { fillTiesUpward, groupLevels, parseFloorInput, removeBuildingLevels, toggleFloor } from '../../utils/pathSurveyV3/levels'
 import { sameLevel, type LevelPair, type LevelRef } from '../../utils/pathSurveyV3/types'
 import { Btn, Row, ui } from '../pathSurvey/ui'
 import { Chip } from './controls'
-import { levelName } from '../../utils/pathSurveyV3/controls'
+import { levelName, PRESS } from '../../utils/pathSurveyV3/controls'
 import { buildingColor } from './mapState'
 import { useBuildingSearch } from '../../hooks/pathSurveyV3/useBuildingSearch'
+import { useFloorEdits, type FloorEditActions } from '../../hooks/pathSurveyV3/floorEditContext'
 import { useFloorPicker } from '../../hooks/pathSurveyV3/useFloorPicker'
 
 /** Building and floor pickers shared by the context bar and the sheets. Typing here never touches the store. */
@@ -32,7 +33,7 @@ export function BuildingSearch({
         placeholder="건물 찾기 (K, M, D2, 조형관)"
         autoCapitalize="none"
         autoCorrect={false}
-        style={ui.input}
+        style={[ui.input, styles.input]}
         accessibilityLabel="건물 찾기"
       />
       <View style={styles.wrap}>
@@ -54,6 +55,52 @@ export function BuildingSearch({
   )
 }
 
+/** Changes which floors a building has: press a floor to take it out, type one to add it. */
+function FloorListEditor({ index, building, used, edits, onDone }: { index: BuildingIndex; building: string; used: readonly number[]; edits: FloorEditActions; onDone: () => void }) {
+  const [text, setText] = useState('')
+  const floors = floorOptions(index.byCode.get(building), used).main
+  const input = parseFloorInput(text)
+  const add = () => {
+    if (input.floors.length === 0) return
+    edits.add(building, input.floors)
+    setText('')
+  }
+  return (
+    <View style={styles.block}>
+      <Text style={ui.hint}>{'층을 누르면 목록에서 빠져요. 점이 쓰고 있는 층(진한 색)은 뺄 수 없어요. 이 브라우저에 저장돼요.'}</Text>
+      <View style={styles.wrap}>
+        {floors.map((floor) => (
+          <Chip key={floor} label={floorChipLabel(floor)} on={used.includes(floor)} disabled={used.includes(floor)} onPress={() => edits.hide(building, floor)} />
+        ))}
+      </View>
+      <View style={styles.addRow}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={add}
+          placeholder="추가할 층 (B1, 7, 1.5)"
+          autoCapitalize="characters"
+          autoCorrect={false}
+          style={[ui.input, styles.input, styles.addInput]}
+          accessibilityLabel="추가할 층"
+        />
+        <Btn label="층 추가" kind="primary" disabled={input.floors.length === 0} onPress={add} style={styles.addButton} />
+        <Btn label="편집 끝" onPress={onDone} style={styles.addButton} />
+      </View>
+      <FloorInputWarnings input={input} />
+    </View>
+  )
+}
+
+function FloorInputWarnings({ input }: { input: ReturnType<typeof parseFloorInput> }) {
+  return (
+    <>
+      {input.negative.length ? <Text style={ui.warn}>{`지하는 B 표기만 써요. ${input.negative[0]} 대신 B${input.negative[0].replace(/^-+/, '')} 로 적어 주세요.`}</Text> : null}
+      {input.bad.length ? <Text style={ui.warn}>{`읽지 못한 입력: ${input.bad.join(', ')}. 층은 0.5 단위 숫자나 L, B1, 범위는 1-15, B3-5 처럼 적어 주세요.`}</Text> : null}
+    </>
+  )
+}
+
 export function FloorPicker({
   index,
   building,
@@ -72,7 +119,11 @@ export function FloorPicker({
   /** Check or uncheck everything shown at once. Not offered when only one floor is allowed. */
   onSetMany?: (floors: number[], on: boolean) => void
 }) {
+  const edits = useFloorEdits()
+  const [editing, setEditing] = useState(false)
   const { query, setQuery, more, setMore, options, input, shown, typed, tooMany, outside, addTyped } = useFloorPicker({ index, building, selected, used, single, onToggle, onSetMany })
+
+  if (editing && edits) return <FloorListEditor index={index} building={building} used={used} edits={edits} onDone={() => setEditing(false)} />
 
   return (
     <View style={styles.block}>
@@ -89,11 +140,10 @@ export function FloorPicker({
         placeholder="층 찾기 (2, B1, 1.5, L)"
         autoCapitalize="characters"
         autoCorrect={false}
-        style={ui.input}
+        style={[ui.input, styles.input]}
         accessibilityLabel="층 찾기"
       />
-      {input.negative.length ? <Text style={ui.warn}>{`지하는 B 표기만 써요. ${input.negative[0]} 대신 B${input.negative[0].replace(/^-+/, '')} 로 적어 주세요.`}</Text> : null}
-      {input.bad.length ? <Text style={ui.warn}>{`읽지 못한 입력: ${input.bad.join(', ')}. 층은 0.5 단위 숫자나 L, B1, 범위는 1-15, B3-5 처럼 적어 주세요.`}</Text> : null}
+      <FloorInputWarnings input={input} />
       {tooMany ? <Text style={ui.warn}>{'이 점은 층을 하나만 고를 수 있어요.'}</Text> : null}
       {input.isList && input.floors.length && !tooMany ? (
         <>
@@ -103,9 +153,10 @@ export function FloorPicker({
       ) : null}
       {outside.length ? <Text style={ui.warn}>{`서버 정보에 없는 층 ${outside.length}개 (${outside.map(floorChipLabel).join(', ')})`}</Text> : null}
       <Row>
-        {options.more.length ? <Btn label={more ? '층 접기' : '층 더 보기'} onPress={() => setMore((v) => !v)} /> : null}
-        {!single && onSetMany ? <Btn label="보이는 층 모두 선택" onPress={() => onSetMany(shown, true)} /> : null}
-        {!single && onSetMany && selected.length ? <Btn label="선택 해제" onPress={() => onSetMany([...selected], false)} /> : null}
+        {edits ? <Btn label="층 편집" onPress={() => setEditing(true)} style={styles.small} /> : null}
+        {options.more.length ? <Btn label={more ? '층 접기' : '층 더 보기'} onPress={() => setMore((v) => !v)} style={styles.small} /> : null}
+        {!single && onSetMany ? <Btn label="보이는 층 모두 선택" onPress={() => onSetMany(shown, true)} style={styles.small} /> : null}
+        {!single && onSetMany && selected.length ? <Btn label="선택 해제" onPress={() => onSetMany([...selected], false)} style={styles.small} /> : null}
       </Row>
     </View>
   )
@@ -130,7 +181,7 @@ export function LevelEditor({
   initialBuildings?: readonly string[]
   onChange: (levels: LevelRef[]) => void
 }) {
-  const [extra, setExtra] = useState<string[]>(() => (single ? initialBuildings.slice(0, 1) : [...initialBuildings]))
+  const [extra, setExtra] = useState<string[]>(() => [...initialBuildings])
   const groups = groupLevels(levels)
   const codes = [...groups.map((g) => g.building), ...extra.filter((code) => !groups.some((g) => g.building === code))]
   const shownCodes = single ? codes.slice(-1) : codes
@@ -236,9 +287,14 @@ export function PairEditor({
 
 const styles = StyleSheet.create({
   block: { gap: 8 },
+  input: { minHeight: PRESS, paddingVertical: 6 },
+  small: { minHeight: PRESS },
+  addRow: { flexDirection: 'row', gap: 6 },
+  addInput: { flex: 1, minWidth: 0 },
+  addButton: { flexGrow: 0, minHeight: PRESS },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   group: { gap: 8, padding: 10, borderRadius: 8, backgroundColor: '#F8FAFC' },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   swatch: { width: 14, height: 14, borderRadius: 3 },
-  remove: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
+  remove: { minHeight: PRESS, justifyContent: 'center', paddingHorizontal: 6 },
 })

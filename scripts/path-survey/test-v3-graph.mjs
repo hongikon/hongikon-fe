@@ -411,3 +411,21 @@ test('labels: floor tokens and new label numbering', () => {
   assert.equal(B.serverLabelFor(index, 'HI_R_B2F_ENTER'), 'HI_R_B2_ENTER')
   assert.equal(B.serverLabelFor(index, 'HI_R_9F_ENTER'), null)
 })
+
+test('floors: the server list wins, and floors can be added and taken out by hand', async () => {
+  const F = await import('../../src/utils/pathSurveyV3/floorEdits.ts')
+  const raw = [{ id: 1, code: 'k', name: 'K', lat: 1, lng: 1, floors: 3, basementFloors: 2, floorLevels: [-2, 1, 2, 3] }]
+  const main = (edits, used) => B.floorOptions(B.buildBuildingIndex(raw, edits).byCode.get('k'), used).main
+  assert.deepEqual(main({}), [-2, 1, 2, 3], 'no B1 in this building')
+  let edits = F.addFloors({}, 'k', [-1, 1.5])
+  assert.deepEqual(main(edits), [-2, -1, 1, 1.5, 2, 3])
+  edits = F.hideFloor(F.hideFloor(edits, 'k', -1), 'k', 3)
+  assert.deepEqual(main(edits), [-2, 1, 1.5, 2])
+  assert.deepEqual(main(edits, [3]), [-2, 1, 1.5, 2, 3], 'a floor in use stays')
+  assert.ok(B.floorOptions(B.buildBuildingIndex(raw, edits).byCode.get('k')).more.includes(3), 'a floor taken out is still behind more')
+  assert.deepEqual(main(F.addFloors(edits, 'k', [3])), [-2, 1, 1.5, 2, 3], 'adding brings it back')
+  const storage = memoryStorage()
+  F.saveFloorEdits(edits, storage)
+  assert.deepEqual(F.loadFloorEdits(storage), edits)
+  for (const bad of ['{', 'null', '[1]', '{"k":5}']) assert.deepEqual(main(F.loadFloorEdits(memoryStorage({ [F.FLOOR_EDITS_KEY]: bad }))), [-2, 1, 2, 3], bad)
+})

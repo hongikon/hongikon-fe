@@ -12,14 +12,8 @@ export const TempEntranceDebugEntry: ComponentType<{ mode: 'dots' | 'paths' | 'n
 export const DevPathAuditEntry: ComponentType | null = lazy(() =>
   import('../screens/DevPathGate').then(({ default: Gate }) => ({ default: () => <Gate mode="audit" /> })),
 )
-/** 개발용 `/dev/path-survey` — 암호키 입력 후 경로망 현장 조사(지점·간선 찍기, 메모). */
-export const DevPathSurveyEntry: ComponentType | null = lazy(() =>
-  import('../screens/DevPathGate').then(({ default: Gate }) => ({ default: () => <Gate mode="survey" /> })),
-)
-/** Developer /dev/path-survey-v3: new one-graph path survey behind the same key gate. */
-export const DevPathSurveyV3Entry: ComponentType | null = lazy(() =>
-  import('../screens/DevPathGate').then(({ default: Gate }) => ({ default: () => <Gate mode="surveyV3" /> })),
-)
+/** `/dev/path-survey` — 경로망 조사. 암호키가 아니라 관리자 계정 로그인으로 연다. */
+export const DevPathSurveyEntry: ComponentType | null = lazy(() => import('../screens/DevPathSurveyV3Gate'))
 /** 개발용 `/dev/ask` — 암호키 입력 후 '물어보기' 챗봇 미리보기(완성 전까지 운영 앱에 넣지 않는다). */
 export const DevAskEntry: ComponentType | null = lazy(() =>
   import('../screens/DevPathGate').then(({ default: Gate }) => ({ default: () => <Gate mode="ask" /> })),

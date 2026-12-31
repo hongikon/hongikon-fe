@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { completeLogin, logout, setMockMode, subscribeAdminAuth } from '../../api'
-import { clearMockMode, getTokens, resolveMockMode, type MockMode } from '../../session'
+import { clearMockMode, getTokens, PATH_SURVEY_PATH, resolveMockMode, takeReturnToSurvey, type MockMode } from '../../session'
 import { useConsoleOverview } from './useConsoleOverview'
 import { useSectionRoute } from './useSectionRoute'
 import { useAdminDocumentHead } from './useAdminDocumentHead'
@@ -29,6 +29,7 @@ export function useAdminApp() {
     }
     const code = takeAuthCodeFromUrl()
     if (!code) {
+      takeReturnToSurvey()
       setPhase(getTokens() ? 'ready' : 'signedOut')
       return
     }
@@ -36,7 +37,9 @@ export function useAdminApp() {
     setPhase('exchanging')
     completeLogin(code)
       .then(() => {
-        if (!cancelled) setPhase('ready')
+        if (cancelled) return
+        if (takeReturnToSurvey()) window.location.replace(PATH_SURVEY_PATH)
+        else setPhase('ready')
       })
       .catch((error: unknown) => {
         if (cancelled) return
