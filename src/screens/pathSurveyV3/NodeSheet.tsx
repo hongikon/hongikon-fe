@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { floorChipLabel, nextEntranceLabel, type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
 import type { CheckIssue } from '../../utils/pathSurveyV3/check'
-import type { ManualCandidate } from '../../utils/pathSurveyV3/convertV2'
 import { setEntranceLabel, setNodeLevels, setNodeScope, setNodeTies, setNodeType, type StoreV3 } from '../../utils/pathSurveyV3/store'
 import { type LevelRef, type NodeScope, type NodeType, type SurveyNodeV3 } from '../../utils/pathSurveyV3/types'
 import { Btn, Section, ui } from '../pathSurvey/ui'
@@ -72,7 +71,6 @@ export default function NodeSheet({
   index,
   used,
   issues,
-  candidates,
   contextLevels,
   onChange,
   onMemo,
@@ -85,7 +83,6 @@ export default function NodeSheet({
   index: BuildingIndex
   used: ReadonlyMap<string, number[]>
   issues: readonly CheckIssue[]
-  candidates: readonly ManualCandidate[]
   contextLevels: LevelRef[]
   onChange: (fn: (s: StoreV3) => StoreV3) => void
   onMemo: (text: string, first: boolean) => void
@@ -93,7 +90,7 @@ export default function NodeSheet({
   onDelete: () => void
   onClose: () => void
 }) {
-  const { levels, buildingCount, near, hasFloors, applyCandidate } = useNodeSheet({ node, store, candidates, onChange })
+  const { levels, buildingCount, near } = useNodeSheet({ node, store })
 
   return (
     <Section title={`점 ${node.id}`} help={`${node.lat.toFixed(7)}, ${node.lng.toFixed(7)}${node.legacyId ? `, 옛 id ${node.legacyId}` : ''}`}>
@@ -112,21 +109,6 @@ export default function NodeSheet({
           </View>
         </View>
       ) : null}
-      {hasFloors ? (
-        <View style={styles.block}>
-          <Text style={ui.sectionHelp}>{'옛 메모에서 읽은 후보. 누르면 채워요.'}</Text>
-          <View style={styles.wrap}>
-            {candidates
-              .filter((c) => c.floors?.length)
-              .map((c) => {
-                const name = index.byCode.get(c.building)?.name ?? c.building
-                const floors = c.floors!
-                const range = floors.length === 1 ? floorChipLabel(floors[0]) : `${floorChipLabel(floors[0])}~${floorChipLabel(floors[floors.length - 1])}`
-                return <Chip key={`${c.building}:${c.label ?? range}`} label={`${name} ${range}층${c.label ? ` ${c.label}` : ''}`} onPress={() => applyCandidate(c)} />
-              })}
-          </View>
-        </View>
-      ) : null}
       <Segmented value={node.scope} options={SCOPES} onChange={(scope) => onChange((s) => setNodeScope(s, node.id, scope, levels.length ? [] : contextLevels))} />
       <Segmented value={node.type} options={TYPES} onChange={(type) => onChange((s) => setNodeType(s, node.id, type, contextLevels))} />
       {node.scope === 'indoor' ? (
@@ -136,7 +118,6 @@ export default function NodeSheet({
           levels={levels}
           used={used}
           single={node.type === 'entrance'}
-          initialBuildings={levels.length ? [] : candidates.map((c) => c.building)}
           onChange={(next) => onChange((s) => setNodeLevels(s, node.id, next))}
         />
       ) : null}

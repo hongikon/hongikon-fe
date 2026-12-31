@@ -3,12 +3,10 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { COLORS } from '../constants/colors'
 import { FONTS } from '../constants/typography'
 import { useDevPathGate } from '../hooks/debug/useDevPathGate'
-import { cannotCheckKey, TITLES } from '../utils/debug/devPathGate'
+import { TITLES } from '../utils/debug/devPathGate'
 import { type DevPathMode } from '../utils/debug/devPathGate'
 
 const DevPathAuditScreen = lazy(() => import('./DevPathAuditScreen'))
-const DevPathSurveyScreen = lazy(() => import('./DevPathSurveyScreen'))
-const DevPathSurveyV3Screen = lazy(() => import('./DevPathSurveyV3Screen'))
 const DevAskScreen = lazy(() => import('./DevAskScreen'))
 
 export default function DevPathGate({ mode }: { mode: DevPathMode }) {
@@ -17,7 +15,7 @@ export default function DevPathGate({ mode }: { mode: DevPathMode }) {
   if (unlocked) {
     return (
       <Suspense fallback={<Text style={styles.loading}>불러오는 중이에요</Text>}>
-        {mode === 'audit' ? <DevPathAuditScreen /> : mode === 'survey' ? <DevPathSurveyScreen /> : mode === 'surveyV3' ? <DevPathSurveyV3Screen devKey={rawKey} /> : <DevAskScreen devKey={rawKey} />}
+        {mode === 'audit' ? <DevPathAuditScreen /> : <DevAskScreen devKey={rawKey} />}
       </Suspense>
     )
   }
@@ -27,9 +25,6 @@ export default function DevPathGate({ mode }: { mode: DevPathMode }) {
       <View style={styles.card}>
         <Text style={styles.title}>{TITLES[mode]}</Text>
         <Text style={styles.sub}>개발용 페이지예요. 암호키를 입력해 주세요.</Text>
-        {mode === 'surveyV3' && cannotCheckKey() ? (
-          <Text style={styles.error}>{'이 주소(http)에서는 브라우저가 암호키를 확인할 수 없어요. localhost 나 https 주소로 열어 주세요.'}</Text>
-        ) : null}
         <TextInput
           value={value}
           onChangeText={(text) => {

@@ -55,8 +55,6 @@ export function Section({ title, help, children }: { title: string; help?: strin
 
 export const Row = ({ children }: { children: ReactNode }) => <View style={ui.btnRow}>{children}</View>
 
-export { shortId } from './ids'
-
 export const ui = StyleSheet.create({
   section: { gap: 8 },
   sectionTitle: { fontFamily: FONTS.bold, fontSize: 13.5, color: COLORS.textPrimary },

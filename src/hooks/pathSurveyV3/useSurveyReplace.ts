@@ -32,7 +32,7 @@ export function useSurveyReplace({ storeRef, commit, bumpUndoTick, selection, se
   const replaceAll = (next: StoreV3, snapshotName: string, summary: string, warning = ''): boolean => {
     const current = storeRef.current
     if (current.nodes.length || current.edges.length) {
-      const question = `지금 v3 데이터(지점 ${current.nodes.length}, 간선 ${current.edges.length})를 덮어쓸까요? 저장 지점을 먼저 만들어요.\n\n${summary}`
+      const question = `지금 조사 내용(지점 ${current.nodes.length}, 간선 ${current.edges.length})를 덮어쓸까요? 저장 지점을 먼저 만들어요.\n\n${summary}`
       if (!confirmAction(warning ? `${warning}\n\n${question}` : question)) return false
       const { error } = createSnapshot(current, snapshotName, 'protected')
       bumpSnapshotTick()

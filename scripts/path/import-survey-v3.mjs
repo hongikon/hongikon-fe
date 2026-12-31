@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * 경로망 조사 v3(/dev/path-survey-v3)의 백업 또는 그래프 내보내기 JSON 을 서버 길찾기 경로망
+ * 경로망 조사 v3(/dev/path-survey)의 백업 또는 그래프 내보내기 JSON 을 서버 길찾기 경로망
  * (hongikon-be/src/main/resources/walkroute/survey-graph-v3.json)으로 바꾼다. 길찾기 계산은 서버(GET /map/routes)가 한다.
  * 운영 경로망은 조사 도구의 '서버' 탭(올리기 → 길 시험 → 운영에 적용)으로 바꾼다 — 이 파일은 서버가 처음 켜질 때 쓰는 기본값이다.
  *
- *   node --import ./scripts/test/register.mjs scripts/path/import-survey-v3.mjs ~/Downloads/path-survey-v3-backup-YYYYMMDD-HHMM.json [출력 파일]
+ *   node --import ./scripts/test/register.mjs scripts/path/import-survey-v3.mjs ~/Downloads/path-survey-backup-YYYYMMDD-HHMM.json [출력 파일]
  *
  * 바꾸는 규칙은 src/utils/pathSurveyV3/serverGraph.ts(조사 도구 올리기와 같은 코드).
  */

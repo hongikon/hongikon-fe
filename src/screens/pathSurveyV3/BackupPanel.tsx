@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native'
-import { downloadText } from '../../utils/pathSurvey/sync'
+import { downloadText } from '../../utils/pathSurvey/files'
 import { floorChipLabel, shortBuildingName, type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
 import { buildGraphExport, graphFileName, type BackupVia } from '../../utils/pathSurveyV3/transfer'
@@ -31,7 +31,7 @@ export default function BackupPanel({
 
   return (
     <View style={{ gap: 14 }}>
-      <Text style={ui.hint}>{'평소에는 위 저장 버튼 한 번이면 돼요. 이 브라우저에 저장하고 서버에 초안으로도 올라가요. 이 탭은 서버 저장이 안 될 때를 대비한 보험이에요.'}</Text>
+      <Text style={ui.hint}>{'평소에는 저장(이 브라우저)과 서버에 올리기면 돼요. 이 탭은 서버를 쓸 수 없을 때를 대비한 보험이에요.'}</Text>
       <Section title="백업 (보험)" help="서버 저장이 안 될 때를 대비해 작업 원본을 파일이나 코드로 따로 보관해요. 오류가 있어도 언제든 할 수 있어요. 하루를 마칠 때 받아 두면 더 안전해요.">
         <Text style={ui.hint}>{backupStatus}</Text>
         <Row>

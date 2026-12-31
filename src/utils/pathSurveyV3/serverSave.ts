@@ -87,7 +87,7 @@ export const afterSkip = (state: ServerSaveState): ServerSaveState => (state.las
 export const shouldUpload = (state: Pick<ServerSaveState, 'lastFingerprint'>, fingerprint: string): boolean => state.lastFingerprint !== fingerprint
 
 export type ServerSaveView =
-  | 'noKey' // no dev key in this tab: browser save only
+  | 'signedOut' // no admin login in this tab: browser save only
   | 'blocked' // another tab saved, or the stored data was damaged: no saving at all
   | 'saving'
   | 'failed'
@@ -99,10 +99,10 @@ export type ServerSaveView =
 export function serverSaveStateOf(
   state: ServerSaveState,
   fingerprint: string,
-  flags: { hasKey: boolean; blocked: boolean; saving: boolean },
+  flags: { signedIn: boolean; blocked: boolean; saving: boolean },
 ): ServerSaveView {
   if (flags.blocked) return 'blocked'
-  if (!flags.hasKey) return 'noKey'
+  if (!flags.signedIn) return 'signedOut'
   if (flags.saving) return 'saving'
   if (state.lastFingerprint === fingerprint) return 'synced'
   if (state.lastError) return 'failed'
@@ -136,7 +136,7 @@ export interface UploadedVersion {
 }
 
 export type PushOutcome<V extends UploadedVersion = UploadedVersion> =
-  | { kind: 'noKey' }
+  | { kind: 'signedOut' }
   | { kind: 'blocked' }
   | { kind: 'same'; versionId: number | null }
   | { kind: 'busy' }
@@ -146,14 +146,13 @@ export type PushOutcome<V extends UploadedVersion = UploadedVersion> =
   | { kind: 'failed'; text: string }
 
 /**
- * One save to the server, in this order: no key, blocked (other tab or damaged data), same content, one already
+ * One save to the server, in this order: not signed in, blocked (other tab or damaged data), same content, one already
  * going, then `beforeUpload` (may ask the person; false cancels), backup, server graph, upload. The caller records the state.
  * `begin` and `end` bracket everything after the busy check, so a second save meanwhile sees busy.
- * The key only goes to `upload`; it is never part of the outcome.
  */
 export async function pushSurvey<V extends UploadedVersion>(input: {
   store: StoreV3
-  devKey: string | undefined
+  signedIn: boolean
   blocked: boolean
   state: ServerSaveState
   busy?: boolean
@@ -162,11 +161,11 @@ export async function pushSurvey<V extends UploadedVersion>(input: {
   beforeUpload?: () => Promise<boolean>
   name?: string
   now?: number
-  upload: (devKey: string, body: { sourceName: string; graph: ServerGraph; backup: unknown }) => Promise<V>
+  upload: (body: { sourceName: string; graph: ServerGraph; backup: unknown }) => Promise<V>
   errorText: (error: unknown) => string
 }): Promise<PushOutcome<V>> {
-  const { store, devKey, blocked, state } = input
-  if (!devKey) return { kind: 'noKey' }
+  const { store, signedIn, blocked, state } = input
+  if (!signedIn) return { kind: 'signedOut' }
   if (blocked) return { kind: 'blocked' }
   const fingerprint = storeFingerprint(store)
   if (!shouldUpload(state, fingerprint)) return { kind: 'same', versionId: state.lastVersionId }
@@ -179,7 +178,7 @@ export async function pushSurvey<V extends UploadedVersion>(input: {
     const made = buildServerGraph(backup)
     if (made.graph.vertices.length === 0 || made.graph.edges.length === 0) return { kind: 'noRoute', fingerprint }
     const sourceName = input.name?.trim() || `저장 ${new Date(now).toLocaleString('ko-KR')}`
-    const version = await input.upload(devKey, { sourceName, graph: made.graph, backup })
+    const version = await input.upload({ sourceName, graph: made.graph, backup })
     return { kind: 'uploaded', version, fingerprint, skipped: made.skipped.length }
   } catch (e) {
     return { kind: 'failed', text: input.errorText(e) }
@@ -188,7 +187,7 @@ export async function pushSurvey<V extends UploadedVersion>(input: {
   }
 }
 
-/** The state after an outcome. noKey, blocked, busy and canceled leave it as it was. */
+/** The state after an outcome. signedOut, blocked, busy and canceled leave it as it was. */
 export function stateAfter(state: ServerSaveState, outcome: PushOutcome, now = Date.now()): ServerSaveState {
   if (outcome.kind === 'uploaded') return afterUpload(state, outcome.version.id, outcome.fingerprint, now)
   if (outcome.kind === 'failed') return afterFailure(state, outcome.text)
@@ -197,12 +196,12 @@ export function stateAfter(state: ServerSaveState, outcome: PushOutcome, now = D
   return state
 }
 
-export const KEY_REJECTED_TEXT = '서버가 암호키를 받지 않았어요. 탭을 닫고 /dev/path-survey-v3 에서 암호키를 다시 입력해 주세요.'
+export const LOGIN_REJECTED_TEXT = '관리자 로그인이 만료됐거나 권한이 없어요. 관리자 계정으로 다시 로그인해 주세요.'
 
-/** Route graph requests send the dev key, not a login, so 401 and 403 mean the key was refused. */
+/** Route graph requests need an admin login: 401 is an ended login, 403 an account without the role. */
 export function serverErrorText(error: unknown, fallback: string, generic: (error: unknown, fallback: string) => string): string {
   const status = (error as { status?: unknown } | null)?.status
-  if (status === 401 || status === 403) return KEY_REJECTED_TEXT
+  if (status === 401 || status === 403) return LOGIN_REJECTED_TEXT
   return generic(error, fallback)
 }
 
@@ -242,7 +241,6 @@ export interface ServerStatusLine {
   text: string
   tone: StatusTone
   /** Pressing the line tries the upload again. */
-  retry: boolean
 }
 
 const trimEnd = (text: string) => text.trim().replace(/[.\s]+$/, '')
@@ -252,50 +250,43 @@ export function serverStatusLine(view: ServerSaveView, state: ServerSaveState, e
   const withErrors = (text: string) => (errors > 0 ? `${text} (점검 오류 ${errors}건 포함)` : text)
   switch (view) {
     case 'blocked':
-      return { text: '서버 저장 멈춤: 이 탭은 저장을 멈췄어요', tone: 'error', retry: false }
-    case 'noKey':
-      return { text: '브라우저에만 저장됨: 이 탭에 서버 암호키가 없어요', tone: 'muted', retry: false }
+      return { text: '서버 저장 멈춤: 이 탭은 저장을 멈췄어요', tone: 'error' }
+    case 'signedOut':
+      return { text: '브라우저에만 저장됨: 관리자 로그인이 필요해요', tone: 'muted' }
     case 'saving':
-      return { text: withErrors('서버 저장 중...'), tone: 'muted', retry: false }
+      return { text: withErrors('서버 저장 중...'), tone: 'muted' }
     case 'synced':
-      return { text: withErrors(`서버 저장됨 ${last}`), tone: 'ok', retry: false }
+      return { text: withErrors(`서버 저장됨 ${last}`), tone: 'ok' }
     case 'failed':
-      return { text: withErrors(`서버 저장 실패: ${trimEnd(state.lastError ?? '')}. 눌러서 다시 시도`), tone: 'error', retry: true }
+      return { text: withErrors(`서버 저장 실패: ${trimEnd(state.lastError ?? '')}`), tone: 'error' }
     case 'noRoute':
-      return { text: '서버에 올릴 길 없음', tone: 'muted', retry: false }
+      return { text: '서버에 올릴 길 없음', tone: 'muted' }
     case 'never':
-      return { text: withErrors('서버에 안 올린 변경 있음 (서버 저장한 적 없음)'), tone: 'warn', retry: false }
+      return { text: withErrors('서버에 안 올린 변경 있음 (서버 저장한 적 없음)'), tone: 'warn' }
     case 'changed':
-      return { text: withErrors(`서버에 안 올린 변경 있음 (마지막 서버 저장 ${last})`), tone: 'warn', retry: false }
+      return { text: withErrors(`서버에 안 올린 변경 있음 (마지막 서버 저장 ${last})`), tone: 'warn' }
   }
 }
 
 // Notices after a save
 
 const SERVER_PART: Partial<Record<PushOutcome['kind'], string>> = {
-  noKey: '이 탭에 서버 암호키가 없어 서버에는 올리지 않았어요.',
+  signedOut: '관리자 로그인이 없어 서버에는 올리지 않았어요.',
   noRoute: '서버 저장 안 함(올릴 길 없음).',
   busy: '서버에 올리는 중이라 이번 것은 건너뛰었어요. 끝난 뒤 다시 눌러 주세요.',
   canceled: '서버에는 올리지 않았어요.',
 }
 
 /** The server half of a notice. Null for blocked: the notice that saving stopped stays. */
-export function serverNoticeText(outcome: PushOutcome, browserSaved = true): string | null {
+export function serverNoticeText(outcome: PushOutcome): string | null {
   if (outcome.kind === 'blocked') return null
-  if (outcome.kind === 'uploaded') return `서버 초안 #${outcome.version.id}${browserSaved ? '에도' : '에는'} 저장했어요.`
+  if (outcome.kind === 'uploaded') return `서버 초안 #${outcome.version.id}으로 올렸어요.`
   if (outcome.kind === 'same') return `서버에는 이미 같은 내용${outcome.versionId === null ? '' : `(#${outcome.versionId})`}이 있어 다시 올리지 않았어요.`
-  if (outcome.kind === 'failed') return `서버 저장 실패: ${trimEnd(outcome.text)}. 저장을 다시 누르거나 위 상태 줄을 눌러 다시 시도해 주세요.`
+  if (outcome.kind === 'failed') return `서버 저장 실패: ${trimEnd(outcome.text)}. 서버에 올리기를 다시 눌러 주세요.`
   return SERVER_PART[outcome.kind] ?? null
 }
 
 export const BROWSER_SAVE_FAILED_TEXT = '브라우저에는 저장하지 못했어요(저장 공간 부족). 저장 지점 탭에서 필요 없는 것을 지워 주세요.'
-
-/** The save button notice: the browser result first, then the server result. Null keeps the notice on screen. */
-export function saveNoticeText(browserSaved: boolean, outcome: PushOutcome): string | null {
-  const server = serverNoticeText(outcome, browserSaved)
-  if (server === null) return browserSaved ? null : BROWSER_SAVE_FAILED_TEXT
-  return `${browserSaved ? '브라우저에 저장했어요.' : BROWSER_SAVE_FAILED_TEXT} ${server}`
-}
 
 // Entering the screen
 

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useNoIndexTitle } from './useNoIndexTitle'
 import { readRawKey, readUnlocked, TITLES } from '../../utils/debug/devPathGate'
 import type { DevPathMode } from '../../utils/debug/devPathGate'
 import { sha256Hex, RAW_KEY, UNLOCK_KEY, KEY_SHA256 } from '../../utils/debug/devPathGate'
@@ -11,17 +12,7 @@ export function useDevPathGate({ mode }: Pick<{ mode: DevPathMode }, 'mode'>) {
   const [error, setError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
 
-  useEffect(() => {
-    if (typeof document === 'undefined') return
-    const meta = document.createElement('meta')
-    meta.name = 'robots'
-    meta.content = 'noindex, nofollow'
-    document.head.appendChild(meta)
-    document.title = `${TITLES[mode]} | 홍익온`
-    return () => {
-      meta.remove()
-    }
-  }, [mode])
+  useNoIndexTitle(TITLES[mode])
 
   const submit = async () => {
     const key = value.trim()

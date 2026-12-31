@@ -1,3 +1,5 @@
+import type { NodeType } from '../../utils/pathSurveyV3/types'
+
 /**
  * Keyboard shortcuts of the survey screen as pure functions. The screen only reads the event and runs the result.
  * Web only: the screen registers the listener, native never reaches this code.
@@ -7,7 +9,17 @@ export const NUDGE_PX = 3
 export const NUDGE_PX_LARGE = 15
 export const NUDGE_PX_SMALL = 1
 export const NUDGE_HINT = '방향키로 선택한 점 이동 (Shift: 크게, Alt: 작게)'
-export const CLICK_HINT = '선택한 간선을 Shift+클릭: 그 자리에 점을 넣어 나누기. 점을 고른 뒤 다른 점을 Ctrl+클릭(Mac은 Cmd+클릭): 두 점 잇기'
+
+/** Held while clicking the map: places a point of that type. By physical key, so a Korean layout works too. */
+export const PLACE_KEYS: readonly { code: string; key: string; type: NodeType; label: string }[] = [
+  { code: 'KeyN', key: 'N', type: 'basic', label: '기본' },
+  { code: 'KeyS', key: 'S', type: 'stairs', label: '계단' },
+  { code: 'KeyL', key: 'L', type: 'elevator', label: '엘리베이터' },
+  { code: 'KeyE', key: 'E', type: 'entrance', label: '출입구' },
+]
+export const PLACE_HINT = 'N(기본), S(계단), L(엘리베이터), E(출입구)를 누른 채 지도 클릭: 그 종류의 점 찍기. Shift+클릭도 기본 점'
+export const MOVE_HINT = '점을 눌러 선택한 뒤 Shift+드래그: 옮기기'
+export const CLICK_HINT = '간선을 N+클릭(선택한 간선은 Shift+클릭도): 그 자리에 점을 넣어 나누기. 점을 고른 뒤 다른 점을 Ctrl+클릭(Mac은 Cmd+클릭): 두 점 잇기'
 
 /** Tabs that keep the map as the thing being worked on. Every other tab counts as another screen. */
 const SHORTCUT_TABS: readonly string[] = ['edit', 'check']
@@ -27,18 +39,17 @@ export interface KeyLike {
 export interface ShortcutState {
   /** Focus is on an input, so the key belongs to the browser. */
   typing: boolean
-  /** A dialog or another tab is open. */
+  /** A dialog is open: no shortcut at all. */
+  dialog?: boolean
+  /** A panel tab other than edit and check: only undo and redo work, as their buttons do. */
   otherScreen: boolean
   selected: string | null
   multi: readonly string[]
-  canUndo: boolean
-  /** Something an undo took back can be applied again. Missing means no. */
-  canRedo?: boolean
   /** Whether the point the keys would act on may be edited (the "only the filter" box). Missing means yes. */
   canEdit?: (id: string) => boolean
 }
 
-export type ShortcutAction = { kind: 'undo' } | { kind: 'redo' } | { kind: 'delete'; id: string } | { kind: 'nudge'; id: string; dx: number; dy: number }
+export type ShortcutAction = { kind: 'undo' } | { kind: 'save' } | { kind: 'redo' } | { kind: 'delete'; id: string } | { kind: 'nudge'; id: string; dx: number; dy: number }
 
 /** The one point the keyboard acts on. Several points, or a selection that disagrees with the list, means none. */
 export function keyboardTarget(selected: string | null, multi: readonly string[]): string | null {
@@ -56,7 +67,9 @@ export function nudgeDistance(event: Pick<KeyLike, 'shiftKey' | 'altKey'>): numb
 }
 
 export function resolveShortcut(event: KeyLike, state: ShortcutState): ShortcutAction | null {
-  if (state.typing || state.otherScreen || event.isComposing) return null
+  // Ctrl/Cmd + S works while typing too: every keystroke is already in the survey, and the browser dialog is never wanted.
+  if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && !state.dialog && (event.code === 'KeyS' || event.key === 's')) return { kind: 'save' }
+  if (state.typing || state.dialog || event.isComposing) return null
   if (event.ctrlKey || event.metaKey) {
     if (event.altKey) return null
     // The physical key, so a Korean layout (key is a Hangul letter or Process) still works, or the letter itself.
@@ -64,9 +77,11 @@ export function resolveShortcut(event: KeyLike, state: ShortcutState): ShortcutA
     const isY = event.code === 'KeyY' || event.key === 'y' || event.key === 'Y'
     // Redo: Ctrl/Cmd+Shift+Z, and Ctrl+Y on Windows. Cmd+Y belongs to the browser on a Mac (history).
     const redo = (isZ && event.shiftKey) || (isY && event.ctrlKey && !event.metaKey && !event.shiftKey)
-    if (redo) return state.canRedo ? { kind: 'redo' } : null
-    return isZ && !event.shiftKey && state.canUndo ? { kind: 'undo' } : null
+    // Also with nothing to undo: otherwise the browser undoes old text of an input that is no longer in use.
+    if (redo) return { kind: 'redo' }
+    return isZ && !event.shiftKey ? { kind: 'undo' } : null
   }
+  if (state.otherScreen) return null
   const id = keyboardTarget(state.selected, state.multi)
   if (!id || (state.canEdit && !state.canEdit(id))) return null
   if (event.key === 'Delete' || event.key === 'Backspace') return event.shiftKey || event.altKey ? null : { kind: 'delete', id }
@@ -85,7 +100,7 @@ export interface ClickMods {
 }
 
 export interface ClickState {
-  /** Map mode: add, link, move or select. */
+  /** Map mode: add, link or select. */
   mode: string
   selected: string | null
   selectedEdge: string | null
@@ -102,7 +117,7 @@ export type ClickShortcut =
   | { kind: 'split'; edgeId: string }
   | { kind: 'blocked'; why: 'locked' | 'exists' }
 
-const CLICK_SHORTCUT_MODES: readonly string[] = ['add', 'link', 'move']
+const CLICK_SHORTCUT_MODES: readonly string[] = ['add', 'link']
 
 /** Ctrl on Windows, Cmd on Mac. Both are accepted everywhere; on a Mac Ctrl+click is usually the context menu. */
 export const isLinkModifier = (mods: ClickMods) => !!(mods.ctrl || mods.meta)

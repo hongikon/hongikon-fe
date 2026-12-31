@@ -11,7 +11,6 @@ process.removeAllListeners('warning')
 const Store = await import('../../src/utils/pathSurveyV3/store.ts')
 const X = await import('../../src/utils/pathSurveyV3/transfer.ts')
 const B = await import('../../src/utils/pathSurveyV3/buildings.ts')
-const C = await import('../../src/utils/pathSurveyV3/convertV2.ts')
 const { expandGraph } = await import('../../src/utils/pathSurveyV3/expand.ts')
 
 const index = B.buildBuildingIndex(FIXTURE_BUILDINGS)
@@ -192,22 +191,6 @@ test('an export can be loaded back as a working copy, and only a backup has no g
 
 test('an unfinished file says so in its name', () => {
   const at = new Date(2026, 10, 6, 9, 5)
-  assert.equal(X.graphFileName(at, true), 'path-survey-v3-graph-20261106-0905.json')
-  assert.equal(X.graphFileName(at, false), 'path-survey-v3-graph-incomplete-20261106-0905.json')
-})
-
-const v2File = process.env.PATH_SURVEY_V2_FILE
-const mapFile = process.env.PATH_SURVEY_MAP_DATA
-test('the real data exports as unfinished and stays readable', { skip: !v2File || !mapFile }, (t) => {
-  const real = JSON.parse(readFileSync(mapFile, 'utf8'))
-  const realIndex = B.buildBuildingIndex(real.buildings ?? real)
-  const { store } = C.convertV2(C.parseV2Text(readFileSync(v2File, 'utf8')).modules, realIndex)
-  const made = X.buildGraphExport(store, realIndex, AT)
-  const file = JSON.parse(made.text)
-  assertReadable(file)
-  assert.equal(file.complete, false)
-  t.diagnostic(
-    `real export: errors ${made.errorCount}, warnings ${made.warningCount}, vertices ${made.summary.vertices}, graph edges ${made.summary.graphEdges}, ` +
-      `excluded nodes ${made.excludedNodes}, levels ${file.excluded.levels.length}, edges ${made.excludedEdges}, ties ${file.excluded.ties.length}`,
-  )
+  assert.equal(X.graphFileName(at, true), 'path-survey-graph-20261106-0905.json')
+  assert.equal(X.graphFileName(at, false), 'path-survey-graph-incomplete-20261106-0905.json')
 })

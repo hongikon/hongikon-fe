@@ -94,5 +94,3 @@ export function placeChained(store: StoreV3, lat: number, lng: number, context: 
   const { store: next, id } = addNode(store, lat, lng, context, from?.id, now)
   return { store: next, id, from }
 }
-
-export const chainToggleLabel = (on: boolean) => (on ? '이어 찍기 켜짐 - 직전 점과 연결 중' : '이어 찍기 꺼짐')

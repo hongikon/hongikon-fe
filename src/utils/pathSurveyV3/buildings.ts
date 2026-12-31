@@ -1,9 +1,10 @@
 import type { LevelRef } from './types'
+import type { FloorEdits } from './floorEdits'
 import { distanceToRingMeters, pointInRing } from './geo'
 
 /**
  * Building list from GET /map/data, reduced to what the survey needs: search, stable colors,
- * floor chips, entrance labels and boundaries. The server has no alias or (today) floor count fields,
+ * floor chips, entrance labels and boundaries. The server has no alias field,
  * so aliases come from the name token, the entrance label prefix and the code suffix.
  */
 
@@ -15,6 +16,8 @@ export interface RawBuilding {
   lng: number
   floors?: number
   basementFloors?: number
+  /** Every floor the server knows, L as 0. It wins over the two counts, which cannot tell about a missing floor. */
+  floorLevels?: number[]
   entrances?: { label: string; minFloor: number; maxFloor: number; lat?: number; lng?: number }[]
   boundary?: [number, number][]
   extraBoundaries?: [number, number][][]
@@ -29,6 +32,10 @@ export interface BuildingEntry {
   aliases: string[]
   floors?: number
   basementFloors?: number
+  floorLevels?: number[]
+  /** Floors changed by hand in this browser (floorEdits.ts). */
+  addedFloors: number[]
+  hiddenFloors: number[]
   entrances: { label: string; floor: number; maxFloor: number }[]
   rings: [number, number][][]
 }
@@ -46,7 +53,7 @@ const LABEL_PREFIX = /^HI_([A-Z0-9]+)_/
 
 const codeSuffix = (code: string) => (code.includes('_') ? code.slice(code.lastIndexOf('_') + 1) : code)
 
-export function buildBuildingIndex(raw: readonly RawBuilding[]): BuildingIndex {
+export function buildBuildingIndex(raw: readonly RawBuilding[], edits: FloorEdits = {}): BuildingIndex {
   // Server id order keeps colors stable when a building is added later.
   const sorted = raw
     .filter((b) => typeof b.code === 'string' && b.code)
@@ -68,6 +75,9 @@ export function buildBuildingIndex(raw: readonly RawBuilding[]): BuildingIndex {
       aliases: [...new Set([token, ...prefixes, codeSuffix(code)].filter((a): a is string => !!a).map((a) => a.toLowerCase()))],
       floors: b.floors,
       basementFloors: b.basementFloors,
+      floorLevels: Array.isArray(b.floorLevels) ? b.floorLevels : undefined,
+      addedFloors: edits[code]?.added ?? [],
+      hiddenFloors: edits[code]?.hidden ?? [],
       entrances: (b.entrances ?? []).map((e) => ({ label: e.label, floor: e.minFloor, maxFloor: e.maxFloor })),
       rings: [b.boundary, ...(b.extraBoundaries ?? [])].filter((r): r is [number, number][] => Array.isArray(r) && r.length > 2),
     }
@@ -102,7 +112,7 @@ export function searchBuildings(index: BuildingIndex, query: string): BuildingEn
 const DEFAULT_SPECIAL_FLOORS: Record<string, number[]> = { hongik_r: [0, 1.5] }
 
 export interface FloorOptions {
-  /** Shown right away: server counts or the entrance range, special floors and floors already used. */
+  /** Shown right away: the server floors or the entrance range, special floors, floors added by hand and floors already used. */
   main: number[]
   /** The rest of B5..30 behind "more". */
   more: number[]
@@ -113,7 +123,7 @@ const WIDE_RANGE = { from: -5, to: 30 }
 const NO_DATA_RANGE = { from: -5, to: 10 }
 
 /**
- * Floor chips. The server has no floor counts today, so the range comes from the entrances minFloor and maxFloor.
+ * Floor chips. A building without floors on the server gets the range of its entrances minFloor and maxFloor.
  * Elevators often reach higher than any door, so the rest of the range stays one tap away.
  */
 export function floorOptions(entry: BuildingEntry | undefined, used: readonly number[] = []): FloorOptions {
@@ -125,13 +135,15 @@ export function floorOptions(entry: BuildingEntry | undefined, used: readonly nu
   }
   const known = entry?.entrances ?? []
   let base: number[]
-  if (entry?.floors && entry.floors > 0) base = range(-(entry.basementFloors ?? 0), entry.floors)
+  if (entry?.floorLevels?.length) base = entry.floorLevels
+  else if (entry?.floors && entry.floors > 0) base = range(-(entry.basementFloors ?? 0), entry.floors)
   else if (known.length) {
     const low = Math.min(...known.map((e) => e.floor))
     const high = Math.max(...known.map((e) => e.maxFloor))
     base = [...range(low, high), ...known.flatMap((e) => [e.floor, e.maxFloor])]
   } else base = range(NO_DATA_RANGE.from, NO_DATA_RANGE.to)
-  const main = [...new Set([...base, ...special, ...used])].sort((x, y) => x - y)
+  const listed = [...base, ...special, ...(entry?.addedFloors ?? [])].filter((f) => !entry?.hiddenFloors.includes(f))
+  const main = [...new Set([...listed, ...used])].sort((x, y) => x - y)
   const more = range(WIDE_RANGE.from, WIDE_RANGE.to).filter((f) => !main.includes(f))
   return { main, more, special }
 }
@@ -227,6 +239,7 @@ export function saveBuildingCache(raw: readonly RawBuilding[], storage: CacheSto
         lng: b.lng,
         floors: b.floors,
         basementFloors: b.basementFloors,
+        floorLevels: b.floorLevels,
         entrances: (b.entrances ?? []).map((e) => ({ label: e.label, minFloor: e.minFloor, maxFloor: e.maxFloor })),
         boundary: b.boundary,
         extraBoundaries: b.extraBoundaries,

@@ -1,6 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { Platform } from 'react-native'
-import type { EditHistory } from '../../screens/pathSurveyV3/editHistory'
 import {
   hasOpenDialog,
   isShortcutTab,
@@ -49,29 +48,28 @@ interface KeyboardOptions {
   tab: Tab
   selected: string | null
   multi: string[]
-  historyRef: MutableRefObject<EditHistory>
   worldPxRef: MutableRefObject<number>
   canEditNode: (id: string | null | undefined) => boolean
   undo: () => void
   redo: () => void
+  save: () => void
   deleteNode: (id: string) => void
   nudgeNode: (action: Extract<ShortcutAction, { kind: 'nudge' }>) => void
 }
 
-/** Web shortcuts: undo, redo, deleting a point, arrow key moves (rules in keyboard.ts resolveShortcut). */
+/** Web shortcuts: undo, redo, save point, deleting a point, arrow key moves (rules in keyboard.ts resolveShortcut). */
 export function useSurveyKeyboard(options: KeyboardOptions) {
-  const { ready, tab, selected, multi, historyRef, worldPxRef, canEditNode, undo, redo, deleteNode, nudgeNode } = options
+  const { ready, tab, selected, multi, worldPxRef, canEditNode, undo, redo, save, deleteNode, nudgeNode } = options
 
   const keyHandlerRef = useRef<(event: any) => void>(() => {})
   keyHandlerRef.current = (event) => {
     const doc = (globalThis as any).document
     const action = resolveShortcut(event, {
       typing: isTypingElement(event.target) || isTypingElement(doc?.activeElement),
-      otherScreen: !isShortcutTab(tab) || hasOpenDialog(doc),
+      dialog: hasOpenDialog(doc),
+      otherScreen: !isShortcutTab(tab),
       selected,
       multi,
-      canUndo: historyRef.current.size() > 0,
-      canRedo: historyRef.current.redoSize() > 0,
       canEdit: canEditNode,
     })
     if (!action || (action.kind === 'nudge' && !worldPxRef.current)) return
@@ -79,6 +77,7 @@ export function useSurveyKeyboard(options: KeyboardOptions) {
     event.stopPropagation()
     if (action.kind === 'undo') undo()
     else if (action.kind === 'redo') redo()
+    else if (action.kind === 'save') save()
     else if (action.kind === 'delete') deleteNode(action.id)
     else nudgeNode(action)
   }

@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { copyText, downloadText, pickTextFile } from '../../utils/pathSurvey/sync'
+import { copyText, downloadText, pickTextFile } from '../../utils/pathSurvey/files'
 import { type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
 import { backupFileName, buildGraphExport, labelsNotOnServer, parseBackupText, serializeBackup, type BackupVia } from '../../utils/pathSurveyV3/transfer'

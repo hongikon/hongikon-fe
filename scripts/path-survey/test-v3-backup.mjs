@@ -13,7 +13,6 @@ const X = await import('../../src/utils/pathSurveyV3/transfer.ts')
 const G = await import('../../src/utils/pathSurveyV3/gist.ts')
 const L = await import('../../src/utils/pathSurveyV3/levels.ts')
 const B = await import('../../src/utils/pathSurveyV3/buildings.ts')
-const C = await import('../../src/utils/pathSurveyV3/convertV2.ts')
 const { checkGraph } = await import('../../src/utils/pathSurveyV3/check.ts')
 
 const index = B.buildBuildingIndex(FIXTURE_BUILDINGS)
@@ -166,7 +165,7 @@ test('save points: a save point downloads as a file that loads back, with its ow
   const text = X.serializeBackup(Snap.storeFromSnapshot(snapshot), snapshot.createdAt)
   assert.equal(JSON.parse(text).exportedAt, 1234)
   assert.deepEqual(X.parseBackupText(text).nodes, s.nodes)
-  assert.match(X.snapshotFileName(1234), /^path-survey-v3-snapshot-\d{8}-\d{4}\.json$/)
+  assert.match(X.snapshotFileName(1234), /^path-survey-checkpoint-\d{8}-\d{4}\.md$/)
 })
 
 // Backup content and round trips
@@ -182,7 +181,7 @@ test('backup file: format, version, saved time, every point and edge, no graph',
   assert.equal(file.edges.length, 2)
   assert.deepEqual(file.nodes, s.nodes)
   assert.deepEqual(file.edges, s.edges)
-  assert.match(X.backupFileName(new Date(2026, 10, 6, 9, 5)), /^path-survey-v3-backup-20261106-0905\.json$/)
+  assert.match(X.backupFileName(new Date(2026, 10, 6, 9, 5)), /^path-survey-backup-20261106-0905\.json$/)
 })
 
 test('backup round trip: the text copied out loads back as the same data, with every optional field', () => {
@@ -207,24 +206,6 @@ test('backup round trip: a store with errors can still be saved and loaded', () 
   const s = Store.normalizeStoreV3({ nodes: [indoor('n1', [])], edges: [edge('e1', 'n1', 'n9')], nextNode: 2, nextEdge: 2, updatedAt: 1 }, 1)
   assert.ok(checkGraph(s.nodes, s.edges).errors.length > 0)
   assert.deepEqual(X.parseBackupText(X.serializeBackup(s, 1)).edges, s.edges)
-})
-
-const v2File = process.env.PATH_SURVEY_V2_FILE
-const mapFile = process.env.PATH_SURVEY_MAP_DATA
-test('backup round trip on the real data', { skip: !v2File || !mapFile }, () => {
-  const real = JSON.parse(readFileSync(mapFile, 'utf8'))
-  const realIndex = B.buildBuildingIndex(real.buildings ?? real)
-  const { store } = C.convertV2(C.parseV2Text(readFileSync(v2File, 'utf8')).modules, realIndex)
-  const text = X.serializeBackup(store, 1)
-  const file = JSON.parse(text)
-  assert.equal(file.nodes.length, 328)
-  assert.equal(file.edges.length, 315)
-  const back = X.parseBackupText(text)
-  assert.deepEqual(back.nodes, store.nodes)
-  assert.deepEqual(back.edges, store.edges)
-  assert.equal(X.storeFingerprint(back), X.storeFingerprint(store))
-  const record = X.makeBackupRecord(store, 'file')
-  assert.ok(JSON.stringify(record).length < text.length / 2, 'the backup record is much smaller than a copy')
 })
 
 // Backup status
@@ -494,4 +475,18 @@ test('check messages show below ground floors as B', () => {
   const message = checkGraph(nodes, []).errors.find((e) => e.code === 'tie_bad_level').message
   assert.ok(message.includes('B2'))
   assert.ok(!message.includes('-2'))
+})
+
+test('save point as md: readable changes since the point before, and the same file goes back to that point', () => {
+  const before = { name: 'first', nodes: [node('n1')], edges: [] }
+  const point = { name: '# odd\n```json', createdAt: 1000, nodes: [...before.nodes, node('n2', { memo: 'line\n```\n```json\n{}' })], edges: [edge('e1', 'n1', 'n2')] }
+  const text = X.checkpointMarkdown(point, before)
+  assert.ok(text.startsWith('# '))
+  assert.ok(text.includes('2: n2, e1'), 'added ids are listed')
+  for (const file of [text, text.replaceAll('\n', '\r\n')]) {
+    const back = X.parseBackupText(file)
+    assert.equal(X.storeFingerprint(back), X.storeFingerprint(point))
+  }
+  assert.ok(X.checkpointMarkdown(point, null).includes('```json'))
+  assert.throws(() => X.parseBackupText('# just notes'))
 })

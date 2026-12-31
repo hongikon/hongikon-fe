@@ -1,4 +1,5 @@
 import type { BuildingIndex } from './buildings'
+import { diffStores } from './changes'
 import { checkGraph, ENTRANCE_BOUNDARY_TOLERANCE_M, type CheckIssue, type CheckOptions } from './check'
 import { expandGraph, summarizeGraph, type GraphSummary } from './expand'
 import { defaultStorage, normalizeStoreV3, type NodeContext, type StorageLike, type StoreV3 } from './store'
@@ -13,9 +14,9 @@ export function fileStamp(now = new Date()): string {
   return `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}`
 }
 
-export const backupFileName = (now = new Date()) => `path-survey-v3-backup-${fileStamp(now)}.json`
-export const graphFileName = (now = new Date(), complete = true) => `path-survey-v3-graph-${complete ? '' : 'incomplete-'}${fileStamp(now)}.json`
-export const snapshotFileName = (createdAt: number) => `path-survey-v3-snapshot-${fileStamp(new Date(createdAt))}.json`
+export const backupFileName = (now = new Date()) => `path-survey-backup-${fileStamp(now)}.json`
+export const graphFileName = (now = new Date(), complete = true) => `path-survey-graph-${complete ? '' : 'incomplete-'}${fileStamp(now)}.json`
+export const snapshotFileName = (createdAt: number) => `path-survey-checkpoint-${fileStamp(new Date(createdAt))}.md`
 
 /** A backup is always allowed, errors or not, and carries no graph. */
 export function serializeBackup(store: StoreV3, now = Date.now()): string {
@@ -23,17 +24,51 @@ export function serializeBackup(store: StoreV3, now = Date.now()): string {
   return JSON.stringify(file, null, 2)
 }
 
+const CHECKPOINT_JSON = /^```json\r?\n([\s\S]*?)\r?\n```/m
+
+const CHANGE_TEXT = { added: '추가', changed: '수정', removed: '삭제' } as const
+
+/**
+ * A save point as a Markdown file: what it is and what changed since the save point before it, readable as is, then the
+ * whole survey in a json block, so the file alone is enough to go back to this point. Made in the browser, no server.
+ */
+export function checkpointMarkdown(point: Pick<StoreV3, 'nodes' | 'edges'> & { name: string; createdAt: number }, before: (Pick<StoreV3, 'nodes' | 'edges'> & { name: string }) | null): string {
+  const diff = before ? diffStores(before, point) : null
+  const line = (kind: keyof typeof CHANGE_TEXT) => {
+    const ids = [...diff!.nodes, ...diff!.edges].filter((c) => c.kind === kind).map((c) => c.id)
+    return `- ${CHANGE_TEXT[kind]} ${ids.length}${ids.length ? `: ${ids.join(', ')}` : ''}`
+  }
+  const oneLine = (text: string) => text.replace(/\s+/g, ' ')
+  return [
+    `# 경로망 조사 저장 지점: ${oneLine(point.name)}`,
+    '',
+    `- 저장 시각: ${new Date(point.createdAt).toLocaleString('ko-KR')}`,
+    `- 지점 ${point.nodes.length}, 간선 ${point.edges.length}`,
+    '',
+    ...(diff ? [`## 직전 저장 지점(${oneLine(before!.name)})과 비교`, '', line('added'), line('changed'), line('removed'), ''] : []),
+    '## 되돌리는 방법',
+    '',
+    '조사 화면의 저장 지점 탭에서 "md 파일로 되돌리기"를 누르고 이 파일을 고르세요. 아래 데이터는 고치지 마세요.',
+    '',
+    '```json',
+    JSON.stringify({ format: EXPORT_FORMAT_V3, version: 3, exportedAt: point.createdAt, nodes: point.nodes, edges: point.edges } satisfies SurveyFileV3),
+    '```',
+    '',
+  ].join('\n')
+}
+
 /** Reads a v3 file. A graph in the file is ignored: it is always derived again. Errors carry screen text. */
 export function parseBackupText(text: string, now = Date.now()): StoreV3 {
   let raw: any
   try {
-    raw = JSON.parse(text)
+    // A save point file (.md) carries the same backup in its json block.
+    raw = JSON.parse(CHECKPOINT_JSON.exec(text)?.[1] ?? text)
   } catch {
     throw new Error('JSON 으로 읽지 못했어요. 내용을 그대로 넣었는지 확인해 주세요.')
   }
   if (raw?.format !== EXPORT_FORMAT_V3) throw new Error('경로망 조사 파일이 아니에요.')
-  if (raw?.version === 2) throw new Error('v2 파일이에요. "v2 변환" 탭에서 가져와 주세요.')
-  if (raw?.version !== 3 || !Array.isArray(raw?.nodes) || !Array.isArray(raw?.edges)) throw new Error('v3 파일 모양이 아니에요.')
+  if (raw?.version === 2) throw new Error('예전 형식의 파일이라 열 수 없어요.')
+  if (raw?.version !== 3 || !Array.isArray(raw?.nodes) || !Array.isArray(raw?.edges)) throw new Error('조사 파일 모양이 아니에요.')
   return normalizeStoreV3({ nodes: raw.nodes, edges: raw.edges, updatedAt: now }, now)
 }
 

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { COLORS } from '../../constants/colors'
 import { KEPT_LIMIT, ROLLING_LIMIT, STORAGE_WARN_CHARS, type Snapshot, type SnapshotKind } from '../../utils/pathSurveyV3/snapshots'
+import type { ChangeCounts } from '../../utils/pathSurveyV3/changes'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
 import { Btn, Row, Section, ui } from '../pathSurvey/ui'
 import { dateTimeText } from '../../utils/pathSurveyV3/saveBar'
@@ -12,21 +13,26 @@ const KIND_TEXT: Record<SnapshotKind, string> = {
   rolling: `저장 버튼 칸, ${ROLLING_LIMIT}개가 넘으면 오래된 것부터 지워짐`,
 }
 
+const sinceText = (c: ChangeCounts | undefined) =>
+  !c || c.added + c.changed + c.removed === 0 ? '지금 내용과 같아요' : `이 뒤로 추가 ${c.added}, 수정 ${c.changed}, 삭제 ${c.removed}`
+
 /** Save points: list, restore, name, download and delete. tick reloads the list after a save elsewhere on the screen. */
 export default function SnapshotPanel({
   store,
   tick,
   onRestore,
+  onRestoreFile,
   onChanged,
   onNotice,
 }: {
   store: StoreV3
   tick: number
   onRestore: (snapshot: Snapshot) => void
+  onRestoreFile: (next: StoreV3) => void
   onChanged: () => void
   onNotice: (message: string) => void
 }) {
-  const { name, setName, renaming, setRenaming, renameText, setRenameText, list, usage, rolling, kept, full, create, remove, applyRename, download } = useSnapshotPanel({ store, tick, onChanged, onNotice })
+  const { since, restoreFile, name, setName, renaming, setRenaming, renameText, setRenameText, list, usage, rolling, kept, full, create, remove, applyRename, download } = useSnapshotPanel({ store, tick, onRestoreFile, onChanged, onNotice })
 
   return (
     <View style={{ gap: 14 }}>
@@ -34,7 +40,8 @@ export default function SnapshotPanel({
         <TextInput value={name} onChangeText={setName} placeholder="이름 (예: K동 끝낸 뒤)" style={ui.input} accessibilityLabel="새 저장 지점 이름" />
         <Btn label="지금 상태로 만들기" kind="primary" onPress={create} />
       </Section>
-      <Section title={`저장 지점: 보호 ${kept} / ${KEPT_LIMIT}, 저장 버튼 ${rolling} / ${ROLLING_LIMIT}`} help="복원하면 지금 상태를 자동 저장 지점으로 남긴 뒤 바꿔요.">
+      <Section title={`저장 지점: 보호 ${kept} / ${KEPT_LIMIT}, 저장 버튼 ${rolling} / ${ROLLING_LIMIT}`} help="되돌리면 지금 상태를 자동 저장 지점으로 남긴 뒤 바꿔요. 저장 지점은 이 브라우저에만 있고 서버로 보내지 않아요. 오래 보관할 것은 md 파일로 받아 두세요.">
+        <Btn label="md 파일로 되돌리기" onPress={restoreFile} />
         {usage !== null ? <Text style={ui.hint}>{`브라우저 저장 공간 약 ${(usage / 1_000_000).toFixed(1)}MB 사용 중`}</Text> : null}
         {usage !== null && usage >= STORAGE_WARN_CHARS ? <Text style={ui.warn}>{'저장 공간이 얼마 남지 않았어요. 백업 파일을 내려받고 필요 없는 저장 지점을 지워 주세요.'}</Text> : null}
         {full ? <Text style={ui.warn}>{`보호 칸 ${KEPT_LIMIT}개가 가득 찼어요. 복원이나 변환 전 자동 저장 지점을 남기려면 필요 없는 것을 지워 주세요.`}</Text> : null}
@@ -53,9 +60,10 @@ export default function SnapshotPanel({
               <Text style={ui.rowText}>{snapshot.name}</Text>
             )}
             <Text style={ui.hint}>{`${dateTimeText(snapshot.createdAt)}, 지점 ${snapshot.nodes.length}, 간선 ${snapshot.edges.length}`}</Text>
+            <Text style={ui.hint}>{sinceText(since.get(snapshot.id))}</Text>
             <Text style={ui.hint}>{KIND_TEXT[snapshot.kind]}</Text>
             <Row>
-              <Btn label="복원" onPress={() => onRestore(snapshot)} />
+              <Btn label="이 시점으로 되돌리기" kind="primary" onPress={() => onRestore(snapshot)} />
               <Btn
                 label="이름 붙이기"
                 onPress={() => {
@@ -65,7 +73,7 @@ export default function SnapshotPanel({
               />
             </Row>
             <Row>
-              <Btn label="내려받기" onPress={() => download(snapshot)} />
+              <Btn label="md로 저장" onPress={() => download(snapshot)} />
               <Btn label="삭제" kind="danger" onPress={() => remove(snapshot)} />
             </Row>
           </View>

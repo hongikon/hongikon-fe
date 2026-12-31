@@ -1,4 +1,4 @@
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import NaverMapView from '../components/map/NaverMapView'
 import { COLORS } from '../constants/colors'
 import { FONTS } from '../constants/typography'
@@ -8,34 +8,30 @@ import LegacyPanel from './pathSurvey/LegacyPanel'
 import { Btn, ui } from './pathSurvey/ui'
 import BackupPanel from './pathSurveyV3/BackupPanel'
 import CheckPanel from './pathSurveyV3/CheckPanel'
-import ConvertPanel from './pathSurveyV3/ConvertPanel'
 import EditTab from './pathSurveyV3/EditTab'
-import { CLICK_HINT, NUDGE_HINT } from './pathSurveyV3/keyboard'
-import { LOCKED_TEXT } from './pathSurveyV3/screenModel'
+import KeyLegend from './pathSurveyV3/KeyLegend'
+import PanelHandle from './pathSurveyV3/PanelHandle'
+import SaveStatus from './pathSurveyV3/SaveStatus'
 import SelectionSheets from './pathSurveyV3/SelectionSheets'
 import ServerPanel from './pathSurveyV3/ServerPanel'
 import SnapshotPanel from './pathSurveyV3/SnapshotPanel'
 import SurveyTopBar from './pathSurveyV3/SurveyTopBar'
+import { FloorEditContext } from '../hooks/pathSurveyV3/floorEditContext'
 import { useDevPathSurveyV3Screen } from '../hooks/debug/useDevPathSurveyV3Screen'
 
 /**
- * Developer screen at /dev/path-survey-v3: survey points and edges in one graph.
+ * Developer screen at /dev/path-survey: survey points and edges in one graph.
  * Every change is kept in localStorage. The save button adds a save point on top of that.
- * The v2 screen and its storage are not touched.
  * State and handlers live in hooks/pathSurveyV3/*, one concern per hook; this file wires them to the panels.
  */
-/** @param devKey /dev gate key; the Server tab sends it (X-Dev-Key) to upload and apply route graphs. */
-export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = {}) {
-  const { webViewRef, panelRef, buildings, data, status, reload, mapHTML, wide, notice, setNotice, tab, setTab, showChanges, setShowChanges, labelMode, setLabelMode, legacyToggles, setLegacyToggles, index, overlay, context, setContext, settings, setSettings, mode, setMode, chain, setChain, selected, setSelected, pending, setPending, selectedEdge, multi, setMulti, clearSelection, edits, store, storeRef, commit, change, undo, redo, filter, onlyFilter, selectMany, canEditNode, canEditEdgeId, applyFilter, showRouteLines, focusNode, goToIssue, replace, report, updateReport, runConvert, keepOutdoor, makeIndoor, save, actions, check, fingerprint, used, backupStatus, sampleIds, changeCounts, allIssues, handleReady, serverLine, tabs } = useDevPathSurveyV3Screen({ devKey })
+/** @param signedIn an admin login is present (DevPathSurveyV3Gate). Without it the server parts are off. */
+export default function DevPathSurveyV3Screen({ signedIn }: { signedIn: boolean }) {
+  const { webViewRef, panelRef, buildings, data, status, reload, mapHTML, wide, notice, setNotice, tab, setTab, showChanges, setShowChanges, labelMode, setLabelMode, legacyToggles, setLegacyToggles, index, overlay, floorActions, context, setContext, settings, setSettings, mode, setMode, chain, setChain, selected, setSelected, pending, setPending, selectedEdge, multi, clearSelection, touch, activeType, setTouchType, touchMove, setTouchMove, panelOpen, setPanelOpen, showTab, edits, store, storeRef, commit, change, undo, redo, filter, onlyFilter, selectMany, canEditNode, canEditEdgeId, applyFilter, showRouteLines, focusNode, goToIssue, replace, save, actions, check, fingerprint, used, backupStatus, sampleIds, changeCounts, allIssues, handleReady, serverLine, tabs } = useDevPathSurveyV3Screen({ signedIn })
 
   const panel = (
     <ScrollView ref={panelRef} style={wide ? styles.panelWide : styles.panelNarrow} contentContainerStyle={styles.panelBody} keyboardShouldPersistTaps="handled">
-      <Text style={styles.summary}>{`경로망 조사 v3, 지점 ${store.nodes.length}, 간선 ${store.edges.length}`}</Text>
-      <Text style={styles.summary}>{backupStatus}</Text>
-      {Platform.OS === 'web' ? <Text style={ui.sectionHelp}>{NUDGE_HINT}</Text> : null}
-      {Platform.OS === 'web' ? <Text style={ui.sectionHelp}>{CLICK_HINT}</Text> : null}
+      <SaveStatus summary={`지점 ${store.nodes.length}, 간선 ${store.edges.length}`} server={serverLine} uploading={save.serverSaving} canUpload={signedIn} onUpload={save.uploadNow} />
       {edits.saveFailed ? <Text style={ui.error}>{'브라우저에 보관하지 못했어요(용량 또는 브라우저 제한). 지금 내용은 이 탭에만 있으니 백업 파일을 내려받아 주세요.'}</Text> : null}
-      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <SelectionSheets
         mode={mode}
         store={store}
@@ -54,7 +50,6 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
         canEditEdgeId={canEditEdgeId}
         undoTick={edits.undoTick}
         allIssues={allIssues}
-        report={report}
         contextLevels={contextLevels(context)}
         onChange={change}
         onNodeMemo={(id, text, first) => commit(setNodeMemo(storeRef.current, id, text), first)}
@@ -66,7 +61,6 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
           clearSelection()
           setNotice('간선을 지웠어요')
         }}
-        onKeepOutdoor={keepOutdoor}
         onClose={clearSelection}
       />
       <View style={styles.tabRow}>
@@ -92,30 +86,11 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
           sampleCount={sampleIds.length}
           onAddSample={actions.addSample}
           onRemoveSample={() => actions.removeSample(sampleIds)}
+          legacy={<LegacyPanel overlay={overlay} toggles={legacyToggles} onChange={setLegacyToggles} />}
         />
       ) : null}
       {tab === 'check' ? (
         <CheckPanel check={check} tolerance={settings.entranceToleranceM} onTolerance={(entranceToleranceM) => setSettings({ entranceToleranceM })} onGo={goToIssue} />
-      ) : null}
-      {tab === 'convert' ? (
-        <ConvertPanel
-          store={store}
-          index={index}
-          report={report}
-          multi={multi}
-          selected={selected}
-          onConvert={runConvert}
-          onFocus={focusNode}
-          onNotice={setNotice}
-          onToggleMulti={(id) => {
-            if (!multi.includes(id) && !canEditNode(id)) return setNotice(LOCKED_TEXT)
-            setMulti((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
-          }}
-          onSelectMany={selectMany}
-          onKeepOutdoor={keepOutdoor}
-          onResetKept={() => updateReport((r) => ({ ...r, dismissed: [] }))}
-          onMakeIndoor={makeIndoor}
-        />
       ) : null}
       {tab === 'backup' ? (
         <BackupPanel
@@ -131,7 +106,7 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
       ) : null}
       {tab === 'server' ? (
         <ServerPanel
-          devKey={devKey}
+          signedIn={signedIn}
           buildings={buildings}
           onLoadVersion={(id) => save.loadFromServer(id)}
           onRouteLines={showRouteLines}
@@ -141,48 +116,14 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
         />
       ) : null}
       {tab === 'snapshots' ? (
-        <SnapshotPanel store={store} tick={replace.snapshotTick} onRestore={replace.runSnapshotRestore} onChanged={replace.bumpSnapshotTick} onNotice={setNotice} />
+        <SnapshotPanel store={store} tick={replace.snapshotTick} onRestore={replace.runSnapshotRestore} onRestoreFile={replace.runRestore} onChanged={replace.bumpSnapshotTick} onNotice={setNotice} />
       ) : null}
-      {tab === 'legacy' ? <LegacyPanel overlay={overlay} toggles={legacyToggles} onChange={setLegacyToggles} /> : null}
     </ScrollView>
   )
 
   return (
-    <View style={styles.container}>
-      <SurveyTopBar
-        saveBar={{
-          state: saveStateOf(save.saveMeta, fingerprint),
-          lastSaveAt: save.saveMeta.lastSaveAt,
-          errors: check.errors.length,
-          warnings: check.warnings.length,
-          onSave: save.saveNow,
-          undoCount: edits.undoCount,
-          onUndo: undo,
-          redoCount: edits.redoCount,
-          onRedo: redo,
-          onShowCheck: () => setTab('check'),
-          server: serverLine,
-          onServerRetry: save.retryServer,
-        }}
-        offer={save.offer}
-        serverSaving={save.serverSaving}
-        onAcceptOffer={save.acceptOffer}
-        onCloseOffer={() => save.setOffer(null)}
-        mode={mode}
-        onMode={(key) => {
-          setMode(key)
-          setPending(null)
-          if (key === 'select') setSelected(null)
-        }}
-        chain={chain}
-        onToggleChain={() => setChain((v) => !v)}
-        index={index}
-        context={context}
-        used={used}
-        closeSignal={selected ?? selectedEdge}
-        onContext={setContext}
-      />
-      <View style={[styles.main, wide && styles.mainWide]}>
+    <FloorEditContext.Provider value={floorActions}>
+      <View style={[styles.container, wide && styles.containerWide]}>
         <View style={styles.mapArea}>
           {!data ? (
             <Text style={styles.loading} onPress={status === 'error' ? reload : undefined}>
@@ -191,24 +132,64 @@ export default function DevPathSurveyV3Screen({ devKey }: { devKey?: string } = 
           ) : (
             <NaverMapView key={data.version} ref={webViewRef} html={mapHTML} onReady={handleReady} onMessage={(event: unknown) => actions.handlerRef.current(event)} />
           )}
+          <SurveyTopBar
+            wide={wide}
+            saveBar={{
+              state: saveStateOf(save.saveMeta, fingerprint),
+              lastSaveAt: save.saveMeta.lastSaveAt,
+              errors: check.errors.length,
+              onSave: save.saveNow,
+              undoCount: edits.undoCount,
+              onUndo: undo,
+              redoCount: edits.redoCount,
+              onRedo: redo,
+              onShowCheck: () => showTab('check'),
+            }}
+            offer={save.offer}
+            serverSaving={save.serverSaving}
+            onAcceptOffer={save.acceptOffer}
+            onCloseOffer={() => save.setOffer(null)}
+            mode={mode}
+            onMode={(key) => {
+              setMode(key)
+              setPending(null)
+              if (key === 'select') setSelected(null)
+              else selectMany([])
+            }}
+            chain={chain}
+            onToggleChain={() => setChain((v) => !v)}
+            touch={touch}
+            index={index}
+            context={context}
+            used={used}
+            closeSignal={selected ?? selectedEdge}
+            onContext={setContext}
+          />
+          <KeyLegend
+            touch={touch}
+            active={activeType}
+            onTouchType={setTouchType}
+            touchMove={touchMove}
+            onTouchMove={() => setTouchMove((v) => !v)}
+            notice={notice}
+            onCloseNotice={() => setNotice('')}
+          />
+          <PanelHandle open={panelOpen} wide={wide} onPress={() => setPanelOpen((v) => !v)} />
         </View>
-        {panel}
+        {panelOpen ? panel : null}
       </View>
-    </View>
+    </FloorEditContext.Provider>
   )
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
-  main: { flex: 1, minHeight: 0 },
-  mainWide: { flexDirection: 'row' },
+  containerWide: { flexDirection: 'row' },
   mapArea: { flex: 1, minHeight: 200 },
   loading: { padding: 20, fontFamily: FONTS.medium, color: COLORS.textSecondary },
-  panelWide: { width: 420, flexGrow: 0, borderLeftWidth: 1, borderLeftColor: COLORS.border },
+  panelWide: { width: 380, flexGrow: 0, borderLeftWidth: 1, borderLeftColor: COLORS.border },
   panelNarrow: { maxHeight: '50%', borderTopWidth: 1, borderTopColor: COLORS.border },
   panelBody: { padding: 12, gap: 10 },
-  summary: { fontFamily: FONTS.medium, fontSize: 12, color: COLORS.textSecondary },
-  tabRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  tab: { minWidth: '30%' },
-  notice: { fontFamily: FONTS.medium, fontSize: 12.5, color: '#1D4ED8' },
+  tabRow: { flexDirection: 'row', gap: 4 },
+  tab: { minHeight: 36, paddingHorizontal: 4 },
 })

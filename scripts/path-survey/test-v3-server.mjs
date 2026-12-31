@@ -11,7 +11,6 @@ const S = await import('../../src/utils/pathSurveyV3/serverSave.ts')
 const X = await import('../../src/utils/pathSurveyV3/transfer.ts')
 
 // A made up key for the tests only. It must never show up in stored state or outcomes.
-const DEV_KEY = 'test-dev-key-not-real'
 
 const fixture = (name) => {
   const data = JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'))
@@ -23,8 +22,8 @@ const print = (store) => X.storeFingerprint(store)
 
 function fakeUpload(result = { id: 7, vertexCount: 3, edgeCount: 2 }) {
   const calls = []
-  const upload = async (devKey, body) => {
-    calls.push({ devKey, body })
+  const upload = async (body) => {
+    calls.push({ body })
     if (result instanceof Error) throw result
     return result
   }
@@ -32,7 +31,7 @@ function fakeUpload(result = { id: 7, vertexCount: 3, edgeCount: 2 }) {
 }
 const errorText = (e) => `failed: ${e?.message ?? 'unknown'}`
 const push = (overrides) =>
-  S.pushSurvey({ store: routable, devKey: DEV_KEY, blocked: false, state: S.EMPTY_SERVER_STATE, now: 1000, errorText, ...overrides })
+  S.pushSurvey({ store: routable, signedIn: true, blocked: false, state: S.EMPTY_SERVER_STATE, now: 1000, errorText, ...overrides })
 
 // Upload rules
 
@@ -51,10 +50,9 @@ test('server save: after a failure, other content uploads again, content equal t
   assert.equal(S.afterSkip(good), good, 'a skip without a failure keeps the same object')
 })
 
-test('server save: no key and blocked stop before anything is built or sent', async () => {
+test('server save: no login and blocked stop before anything is built or sent', async () => {
   for (const [overrides, kind] of [
-    [{ devKey: undefined }, 'noKey'],
-    [{ devKey: '' }, 'noKey'],
+    [{ signedIn: false }, 'signedOut'],
     [{ blocked: true }, 'blocked'],
   ]) {
     const { calls, upload } = fakeUpload()
@@ -78,7 +76,6 @@ test('server save: a new survey is sent once as a draft with backup and graph, a
   const outcome = await push({ upload })
   assert.equal(outcome.kind, 'uploaded')
   assert.equal(calls.length, 1)
-  assert.equal(calls[0].devKey, DEV_KEY, 'the key goes to the request only')
   const { body } = calls[0]
   assert.equal(body.backup.format, 'hongikon.pathSurvey')
   assert.equal(body.backup.version, 3)
@@ -117,7 +114,7 @@ test('server save: nothing routable is not a failure and sends nothing', async (
     assert.equal(calls.length, 0)
     const state = S.stateAfter(S.afterFailure(S.EMPTY_SERVER_STATE, 'old'), outcome)
     assert.equal(state.lastError, null)
-    assert.equal(S.serverSaveStateOf(state, print(store), { hasKey: true, blocked: false, saving: false }), 'noRoute')
+    assert.equal(S.serverSaveStateOf(state, print(store), { signedIn: true, blocked: false, saving: false }), 'noRoute')
   }
 })
 
@@ -132,10 +129,10 @@ test('server save: a failed request becomes screen text and keeps the last good 
   assert.equal(state.lastError, 'failed: offline')
 })
 
-test('server save: 401 and 403 say the key was refused, other errors use the usual text', () => {
+test('server save: 401 and 403 ask for an admin login, other errors use the usual text', () => {
   const generic = (_e, fallback) => `generic ${fallback}`
-  assert.equal(S.serverErrorText({ status: 401 }, 'x', generic), S.KEY_REJECTED_TEXT)
-  assert.equal(S.serverErrorText({ status: 403 }, 'x', generic), S.KEY_REJECTED_TEXT)
+  assert.equal(S.serverErrorText({ status: 401 }, 'x', generic), S.LOGIN_REJECTED_TEXT)
+  assert.equal(S.serverErrorText({ status: 403 }, 'x', generic), S.LOGIN_REJECTED_TEXT)
   assert.equal(S.serverErrorText({ status: 500 }, 'x', generic), 'generic x')
   assert.equal(S.serverErrorText(new Error('net'), 'x', generic), 'generic x')
   assert.equal(S.serverErrorText(null, 'x', generic), 'generic x')
@@ -143,11 +140,11 @@ test('server save: 401 and 403 say the key was refused, other errors use the usu
 
 // Status
 
-test('server status: blocked first, then no key, saving, synced, failed, no route, never, changed', () => {
-  const on = { hasKey: true, blocked: false, saving: false }
+test('server status: blocked first, then no login, saving, synced, failed, no route, never, changed', () => {
+  const on = { signedIn: true, blocked: false, saving: false }
   const good = S.afterUpload(S.EMPTY_SERVER_STATE, 1, 'a', 10)
-  assert.equal(S.serverSaveStateOf(good, 'b', { ...on, blocked: true, hasKey: false }), 'blocked')
-  assert.equal(S.serverSaveStateOf(good, 'b', { ...on, hasKey: false }), 'noKey')
+  assert.equal(S.serverSaveStateOf(good, 'b', { ...on, blocked: true, signedIn: false }), 'blocked')
+  assert.equal(S.serverSaveStateOf(good, 'b', { ...on, signedIn: false }), 'signedOut')
   assert.equal(S.serverSaveStateOf(good, 'b', { ...on, saving: true }), 'saving')
   assert.equal(S.serverSaveStateOf(good, 'a', on), 'synced')
   assert.equal(S.serverSaveStateOf(S.afterFailure(good, 'x'), 'a', on), 'synced', 'content back to the draft is on the server')
@@ -217,36 +214,23 @@ test('server state: missing or damaged values read as empty, wrong field types a
   assert.doesNotThrow(() => S.saveServerSaveState(S.EMPTY_SERVER_STATE, throwing))
 })
 
-test('server state: the dev key is never stored, even when a caller passes extra fields', async () => {
+test('server state: only the known fields are stored, even when a caller passes a token', () => {
   const storage = memoryStorage()
-  S.saveServerSaveState({ ...S.EMPTY_SERVER_STATE, devKey: DEV_KEY, token: DEV_KEY }, storage)
-  assert.ok(!storage.data.get(S.SERVER_KEY_V3).includes(DEV_KEY))
-  const outcomes = [
-    await push({ upload: fakeUpload().upload }),
-    await push({ upload: fakeUpload(new Error('down')).upload }),
-    await push({ store: { nodes: [], edges: [], updatedAt: 1 }, upload: fakeUpload().upload }),
-  ]
-  for (const outcome of outcomes) {
-    assert.ok(!JSON.stringify(outcome).includes(DEV_KEY), outcome.kind)
-    S.saveServerSaveState(S.stateAfter(S.EMPTY_SERVER_STATE, outcome), storage)
-    assert.ok(!storage.data.get(S.SERVER_KEY_V3).includes(DEV_KEY), outcome.kind)
-  }
-  const { calls, upload } = fakeUpload()
-  await push({ upload })
-  assert.ok(!JSON.stringify(calls[0].body).includes(DEV_KEY), 'the key is not in the uploaded body')
+  S.saveServerSaveState({ ...S.EMPTY_SERVER_STATE, token: 'secret' }, storage)
+  assert.ok(!storage.data.get(S.SERVER_KEY_V3).includes('secret'))
 })
 
 test('server state: a small edit after a draft shows as changed', async () => {
   const outcome = await push({ upload: fakeUpload().upload })
   const state = S.stateAfter(S.EMPTY_SERVER_STATE, outcome)
   const edited = { ...routable, edges: [...routable.edges, edge('e-extra', routable.nodes[0].id, routable.nodes[1].id)] }
-  assert.equal(S.serverSaveStateOf(state, print(edited), { hasKey: true, blocked: false, saving: false }), 'changed')
+  assert.equal(S.serverSaveStateOf(state, print(edited), { signedIn: true, blocked: false, saving: false }), 'changed')
 })
 
-test('server save: one going already skips a new upload, but same content and no key still answer first', async () => {
+test('server save: one going already skips a new upload, but same content and no login still answer first', async () => {
   const { calls, upload } = fakeUpload()
   assert.deepEqual(await push({ busy: true, upload }), { kind: 'busy' })
-  assert.equal((await push({ busy: true, devKey: undefined, upload })).kind, 'noKey')
+  assert.equal((await push({ busy: true, signedIn: false, upload })).kind, 'signedOut')
   assert.equal((await push({ busy: true, blocked: true, upload })).kind, 'blocked')
   const state = S.afterUpload(S.EMPTY_SERVER_STATE, 4, print(routable), 10)
   assert.equal((await push({ busy: true, state, upload })).kind, 'same')
@@ -286,46 +270,32 @@ const failingList = async () => {
 test('status line: every server state has its text, errors are added, only a failure retries', () => {
   const good = S.afterUpload(S.EMPTY_SERVER_STATE, 12, 'a', 500)
   const line = (view, state = good, errors = 0) => S.serverStatusLine(view, state, errors, clock)
-  assert.deepEqual(line('synced'), { text: '서버 저장됨 #12 t500', tone: 'ok', retry: false })
+  assert.deepEqual(line('synced'), { text: '서버 저장됨 #12 t500', tone: 'ok' })
   assert.equal(line('changed').text, '서버에 안 올린 변경 있음 (마지막 서버 저장 #12 t500)')
   assert.equal(line('saving').text, '서버 저장 중...')
-  assert.equal(line('noKey').text, '브라우저에만 저장됨: 이 탭에 서버 암호키가 없어요')
+  assert.equal(line('signedOut').text, '브라우저에만 저장됨: 관리자 로그인이 필요해요')
   assert.equal(line('noRoute').text, '서버에 올릴 길 없음')
   const failed = line('failed', S.afterFailure(good, '서버와 연결이 원활하지 않아요.'))
-  assert.equal(failed.text, '서버 저장 실패: 서버와 연결이 원활하지 않아요. 눌러서 다시 시도')
-  assert.equal(failed.retry, true)
+  assert.equal(failed.text, '서버 저장 실패: 서버와 연결이 원활하지 않아요')
   assert.equal(line('synced', good, 3).text, '서버 저장됨 #12 t500 (점검 오류 3건 포함)')
   assert.ok(line('changed', good, 2).text.endsWith('(점검 오류 2건 포함)'))
-  assert.equal(line('noKey', good, 2).text.includes('점검 오류'), false, 'nothing about errors when the server is not involved')
-  for (const view of ['blocked', 'noKey', 'saving', 'synced', 'noRoute', 'never', 'changed']) assert.equal(line(view).retry, false, view)
+  assert.equal(line('signedOut', good, 2).text.includes('점검 오류'), false, 'nothing about errors when the server is not involved')
 })
 
 test('status line: what the screen shows follows serverSaveStateOf', () => {
-  const on = { hasKey: true, blocked: false, saving: false }
+  const on = { signedIn: true, blocked: false, saving: false }
   const failed = S.afterFailure(S.afterUpload(S.EMPTY_SERVER_STATE, 2, 'a', 1), 'down')
-  assert.equal(S.serverStatusLine(S.serverSaveStateOf(failed, 'b', on), failed, 0, clock).retry, true)
   assert.equal(S.serverStatusLine(S.serverSaveStateOf(failed, 'b', { ...on, saving: true }), failed, 0, clock).text, '서버 저장 중...')
 })
 
-test('save notice: browser result first, then the server result, both when the browser storage was full', () => {
+test('upload notice: every result has its text, a stopped tab keeps its own', async () => {
   const up = { kind: 'uploaded', version: { id: 8, vertexCount: 1, edgeCount: 1 }, fingerprint: 'x', skipped: 0 }
-  assert.equal(S.saveNoticeText(true, up), '브라우저에 저장했어요. 서버 초안 #8에도 저장했어요.')
-  const full = S.saveNoticeText(false, up)
-  assert.ok(full.startsWith('브라우저에는 저장하지 못했어요'))
-  assert.ok(full.endsWith('서버 초안 #8에는 저장했어요.'))
-  assert.ok(S.saveNoticeText(true, { kind: 'same', versionId: 8 }).includes('(#8)'))
-  assert.ok(S.saveNoticeText(true, { kind: 'failed', text: 'down.' }).includes('서버 저장 실패: down.'))
-  assert.ok(S.saveNoticeText(true, { kind: 'noRoute', fingerprint: 'x' }).endsWith('서버 저장 안 함(올릴 길 없음).'))
-  assert.ok(S.saveNoticeText(true, { kind: 'canceled' }).endsWith('서버에는 올리지 않았어요.'))
-  assert.equal(S.saveNoticeText(true, { kind: 'blocked' }), null, 'the stopped notice stays')
-  assert.equal(S.saveNoticeText(false, { kind: 'blocked' }), S.BROWSER_SAVE_FAILED_TEXT)
-})
-
-test('full browser storage still saves to the server, a stopped tab does not', async () => {
-  const ok = fakeUpload()
-  const outcome = await push({ upload: ok.upload })
-  assert.equal(outcome.kind, 'uploaded')
-  assert.ok(S.saveNoticeText(false, outcome).includes('#7에는 저장했어요'))
+  assert.ok(S.serverNoticeText(up).includes('#8'))
+  assert.ok(S.serverNoticeText({ kind: 'same', versionId: 8 }).includes('(#8)'))
+  assert.ok(S.serverNoticeText({ kind: 'failed', text: 'down.' }).includes('서버 저장 실패: down.'))
+  assert.ok(S.serverNoticeText({ kind: 'signedOut' }).includes('로그인'))
+  assert.equal(S.serverNoticeText({ kind: 'canceled' }), '서버에는 올리지 않았어요.')
+  assert.equal(S.serverNoticeText({ kind: 'blocked' }), null)
   const stopped = fakeUpload()
   assert.equal((await push({ blocked: true, upload: stopped.upload })).kind, 'blocked')
   assert.equal(stopped.calls.length, 0)
@@ -365,7 +335,7 @@ test('entry (b): a newer id is compared by content; the same content is recorded
   assert.equal(result.state.lastVersionId, 5)
   assert.equal(result.state.lastFingerprint, print(routable))
   assert.equal(result.state.lastAt, Date.UTC(2026, 10, 10, 5, 5), 'the server time, read as UTC')
-  assert.equal(S.serverSaveStateOf(result.state, print(routable), { hasKey: true, blocked: false, saving: false }), 'synced')
+  assert.equal(S.serverSaveStateOf(result.state, print(routable), { signedIn: true, blocked: false, saving: false }), 'synced')
 })
 
 test('entry (b): other content, or a backup that cannot be read, is offered for loading', async () => {
@@ -489,33 +459,13 @@ test('busy is only set when an upload really starts, and is cleared after a fail
 test('retry after a failure: the next try uploads, clears the failure and the line turns synced', async () => {
   let state = S.EMPTY_SERVER_STATE
   state = S.stateAfter(state, await push({ state, upload: fakeUpload(new Error('down')).upload }))
-  const on = { hasKey: true, blocked: false, saving: false }
+  const on = { signedIn: true, blocked: false, saving: false }
   assert.equal(S.serverSaveStateOf(state, print(routable), on), 'failed')
   const again = fakeUpload({ id: 11, vertexCount: 1, edgeCount: 1 })
   state = S.stateAfter(state, await push({ state, upload: again.upload }), 50)
   assert.equal(again.calls.length, 1)
   assert.equal(state.lastError, null)
   assert.equal(S.serverStatusLine(S.serverSaveStateOf(state, print(routable), on), state, 0, clock).text, '서버 저장됨 #11 t50')
-})
-
-test('C stage: the dev key stays out of the state after entry checks, loads, cancels and failures', async () => {
-  const storage = memoryStorage()
-  const entry = await S.checkOnEntry({
-    state: S.afterUpload(S.EMPTY_SERVER_STATE, 3, 'o', 1),
-    store: routable,
-    listVersions: lister([SUMMARY(5)]).list,
-    backupFingerprint: backups({ 5: print(routable) }).fingerprint,
-  })
-  const states = [
-    entry.state,
-    S.afterAdopt(S.EMPTY_SERVER_STATE, SUMMARY(4), 'p'),
-    S.stateAfter(S.EMPTY_SERVER_STATE, await push({ upload: fakeUpload().upload, beforeUpload: async () => false })),
-    S.stateAfter(S.EMPTY_SERVER_STATE, await push({ upload: fakeUpload(new Error('down')).upload })),
-  ]
-  for (const state of states) {
-    S.saveServerSaveState(state, storage)
-    assert.ok(!storage.data.get(S.SERVER_KEY_V3).includes(DEV_KEY))
-  }
 })
 
 test('server times: a time without a zone is UTC, a bad one is kept as text', () => {

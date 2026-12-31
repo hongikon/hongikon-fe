@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { fetchGraphBackup, listGraphVersions, routeGraphErrorMessage, uploadGraphVersion, type GraphVersion, type GraphVersionSummary } from '../../apis/routeGraph'
+import { latestRollingSnapshot } from '../../screens/pathSurveyV3/screenModel'
 import { confirmAction } from '../../utils/pathSurvey/ui'
 import { clockText } from '../../utils/pathSurveyV3/saveBar'
 import {
@@ -12,7 +13,6 @@ import {
   overwriteCheck,
   overwriteQuestion,
   pushSurvey,
-  saveNoticeText,
   saveServerSaveState,
   serverNoticeText,
   stateAfter,
@@ -21,13 +21,13 @@ import {
   type ServerOffer,
   type ServerSaveState,
 } from '../../utils/pathSurveyV3/serverSave'
-import { createSnapshot } from '../../utils/pathSurveyV3/snapshots'
+import { createSnapshot, loadSnapshots } from '../../utils/pathSurveyV3/snapshots'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
 import { EMPTY_META, loadSaveMeta, parseBackupText, saveSaveMeta, storeFingerprint, type SaveMeta } from '../../utils/pathSurveyV3/transfer'
 
 interface SaveOptions {
-  /** /dev gate key (X-Dev-Key). Without it nothing is uploaded. */
-  devKey?: string
+  /** Signed in as an admin. Without it nothing is uploaded or loaded. */
+  signedIn: boolean
   /** The stored survey could not be read on entry. The save record (saveMeta) then starts empty too. */
   corrupt: boolean
   storeRef: MutableRefObject<StoreV3>
@@ -38,10 +38,10 @@ interface SaveOptions {
 }
 
 /**
- * The save button (browser save point, then a server draft) and the server save state. Uploads are drafts only
+ * The save button (a browser save point), the upload button (a server draft) and the server save state. Uploads are drafts only
  * (production is applied from the Server tab). On entry one list call may offer a base save or a server version, never acting by itself.
  */
-export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestore, bumpSnapshotTick, setNotice }: SaveOptions) {
+export function useSurveySave({ signedIn, corrupt, storeRef, blockedRef, runRestore, bumpSnapshotTick, setNotice }: SaveOptions) {
   const [saveMeta, setSaveMeta] = useState<SaveMeta>(() => (corrupt ? EMPTY_META : loadSaveMeta()))
   // Server draft saved by the save button. The ref is read by the upload, which may finish after more edits.
   const serverStateRef = useRef<ServerSaveState>(loadServerSaveState())
@@ -56,7 +56,7 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
   const [serverTick, setServerTick] = useState(0)
 
   /**
-   * Sends the survey to the server as a draft (never to production). Stops without a key, when this tab's saving is
+   * Sends the survey to the server as a draft (never to production). Stops without a login, when this tab's saving is
    * stopped (other tab, damaged data), on the same content as the last draft, or while one upload is going.
    * A failure only changes the server state: the browser save has already happened.
    */
@@ -68,14 +68,14 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
   }, [])
 
   /**
-   * `check`: the save button path. Before uploading it lists the versions once and asks when another device saved
+   * `check`: the upload button path. Before uploading it lists the versions once and asks when another device saved
    * after the newest version this tab knows (see overwriteCheck). The Server tab and the base save do not ask.
    */
   const pushToServer = useCallback(
     async (content: StoreV3, options: { name?: string; check?: boolean } = {}): Promise<PushOutcome<GraphVersion>> => {
       const outcome = await pushSurvey({
         store: content,
-        devKey,
+        signedIn,
         blocked: blockedRef.current,
         state: serverStateRef.current,
         busy: serverBusyRef.current,
@@ -89,12 +89,12 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
           setServerSaving(false)
         },
         beforeUpload:
-          options.check && devKey
+          options.check && signedIn
             ? async () => {
                 const result = await overwriteCheck({
                   lastVersionId: serverStateRef.current.lastVersionId,
                   seenId: seenIdRef.current,
-                  listVersions: () => listGraphVersions(devKey),
+                  listVersions: () => listGraphVersions(),
                   confirm: (newer) => confirmAction(overwriteQuestion(newer)),
                 })
                 seenIdRef.current = result.seenId
@@ -113,11 +113,11 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
     },
     // blockedRef is a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [devKey, recordServerState],
+    [signedIn, recordServerState],
   )
 
-  /** Tapping the failed status line: the same upload as the save button, without a new save point. */
-  const retryServer = () => {
+  /** The upload button and the failed status line: one draft on the server. */
+  const uploadNow = () => {
     void pushToServer(storeRef.current, { check: true }).then((outcome) => {
       const text = serverNoticeText(outcome)
       if (text) setNotice(text)
@@ -126,8 +126,8 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
 
   /** Loads a server version through the usual overwrite question, and records it as what this browser holds. */
   const loadFromServer = async (id: number, version?: GraphVersionSummary) => {
-    if (!devKey) return
-    const next = parseBackupText(await fetchGraphBackup(devKey, id))
+    if (!signedIn) return
+    const next = parseBackupText(await fetchGraphBackup(id))
     const warning = hasUnsentChanges(serverStateRef.current, storeRef.current) ? UNSENT_WARNING_TEXT : ''
     if (!runRestore(next, warning)) return
     const fingerprint = storeFingerprint(next)
@@ -148,15 +148,15 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
     loadFromServer(offer.version.id, offer.version).catch((e) => setNotice(routeGraphErrorMessage(e, '서버에서 불러오지 못했어요.')))
   }
 
-  // One list call when the screen opens with a key. Offers only; nothing is uploaded or loaded by itself.
+  // One list call when the screen opens signed in. Offers only; nothing is uploaded or loaded by itself.
   useEffect(() => {
-    if (!devKey || blockedRef.current) return
+    if (!signedIn || blockedRef.current) return
     let alive = true
     checkOnEntry({
       state: serverStateRef.current,
       store: storeRef.current,
-      listVersions: () => listGraphVersions(devKey),
-      backupFingerprint: async (id) => storeFingerprint(parseBackupText(await fetchGraphBackup(devKey, id))),
+      listVersions: () => listGraphVersions(),
+      backupFingerprint: async (id) => storeFingerprint(parseBackupText(await fetchGraphBackup(id))),
     }).then((result) => {
       if (!alive) return
       seenIdRef.current = result.seenId
@@ -168,29 +168,28 @@ export function useSurveySave({ devKey, corrupt, storeRef, blockedRef, runRestor
     }
     // storeRef and blockedRef are refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [devKey, recordServerState])
+  }, [signedIn, recordServerState])
 
   /**
-   * Browser save point first, then the server draft. A full browser storage does not stop the server save;
-   * a stopped tab or damaged data does (pushSurvey answers blocked).
+   * The save button and Ctrl/Cmd + S: a save point in this browser only, no request. The server gets a draft only from
+   * the upload button. Saving the same content again keeps the newest point, so older ones are not pushed out.
    */
   const saveNow = () => {
+    if (blockedRef.current) return
     const current = storeRef.current
-    // Save button points roll over on their own, so pressing it often never runs into the limit.
-    const { error } = createSnapshot(current, `저장 ${clockText(Date.now())}`, 'rolling')
-    bumpSnapshotTick()
-    const browserSaved = !error
-    if (browserSaved) {
-      const meta = { lastSaveAt: Date.now(), lastSaveFingerprint: storeFingerprint(current) }
-      setSaveMeta(meta)
-      saveSaveMeta(meta)
+    const fingerprint = storeFingerprint(current)
+    const newest = latestRollingSnapshot(loadSnapshots())
+    const saved = !!newest && storeFingerprint(newest) === fingerprint
+    if (!saved) {
+      const { error } = createSnapshot(current, `저장 ${clockText(Date.now())}`, 'rolling')
+      bumpSnapshotTick()
+      if (error) return setNotice(BROWSER_SAVE_FAILED_TEXT)
     }
-    if (!blockedRef.current) setNotice(browserSaved ? '저장했어요.' : BROWSER_SAVE_FAILED_TEXT)
-    void pushToServer(current, { check: true }).then((outcome) => {
-      const text = saveNoticeText(browserSaved, outcome)
-      if (text) setNotice(text)
-    })
+    const meta = { lastSaveAt: saved ? newest.createdAt : Date.now(), lastSaveFingerprint: fingerprint }
+    setSaveMeta(meta)
+    saveSaveMeta(meta)
+    setNotice(saved ? `이미 저장된 내용이에요(${clockText(newest.createdAt)}).` : '중간 저장했어요. 저장 지점 탭에서 이 시점으로 되돌릴 수 있어요.')
   }
 
-  return { saveMeta, serverState, serverSaving, offer, setOffer, serverTick, pushToServer, retryServer, loadFromServer, acceptOffer, saveNow }
+  return { saveMeta, serverState, serverSaving, offer, setOffer, serverTick, pushToServer, uploadNow, loadFromServer, acceptOffer, saveNow }
 }

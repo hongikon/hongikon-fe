@@ -464,3 +464,9 @@ export function assignOutdoorToNodes(store: StoreV3, ids: readonly string[], now
   if (!store.nodes.some((n) => targets.has(n.id))) return store
   return touch(store, { nodes: store.nodes.map((n) => (targets.has(n.id) ? toOutdoor(n) : n)) }, now)
 }
+
+const sameItems = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((item, i) => item === b[i] || JSON.stringify(item) === JSON.stringify(b[i]))
+
+/** Same points and edges. updatedAt does not count, so setting a value to what it already was is not an edit. */
+export const sameContent = (a: StoreV3, b: StoreV3): boolean => a === b || (sameItems(a.nodes, b.nodes) && sameItems(a.edges, b.edges))

@@ -3,7 +3,7 @@ import { defaultStorage, normalizeStoreV3, type StorageLike, type StoreV3 } from
 /**
  * Named save points. They live under their own key so that a full snapshot list can never break the
  * main save. There are two sets of slots. The save button has its own rolling slots, which reuse the oldest
- * one. Manual points and the protected ones made before a big change (v2 conversion, restore, import) go only
+ * one. Manual points and the protected ones made before a big change (restore, import) go only
  * when a person deletes them, and the save button can never use up their slots.
  */
 

@@ -1,4 +1,3 @@
-import { STAIRS_COLOR } from '../../utils/pathSurvey/store'
 import { floorChipLabel, shortBuildingName, type BuildingIndex } from '../../utils/pathSurveyV3/buildings'
 import type { ChangeMarks } from '../../utils/pathSurveyV3/changes'
 import type { StoreV3 } from '../../utils/pathSurveyV3/store'
@@ -8,6 +7,8 @@ import type { NodeType, SurveyEdgeV3, SurveyNodeV3 } from '../../utils/pathSurve
  * Turns the store into what the map draws. Pure so that the rules can be tested without a map.
  * Color means location and shape means type.
  */
+
+const STAIRS_COLOR = '#111827'
 
 export const OUTDOOR_COLOR = '#64748B'
 export const NEUTRAL_COLOR = '#A8A29E'
@@ -59,7 +60,8 @@ export function selectionsInListOrder(filter: MapFilter, index: BuildingIndex): 
   return [...filter.selections].sort((x, y) => orderOf(x.building) - orderOf(y.building))
 }
 
-export type MapMode = 'add' | 'link' | 'move' | 'select'
+/** add is the edit mode: Shift + click places a point, Shift + drag moves the selected one. */
+export type MapMode = 'add' | 'link' | 'select'
 
 /** What the point labels show. */
 export type LabelMode = 'none' | 'number' | 'full' | 'selected'
@@ -281,7 +283,8 @@ export function buildRenderState(store: StoreV3, options: RenderOptions): { node
       badge: labelled && withLetter ? levelBadge(node, index) : '',
       dim,
       clickable: editable,
-      draggable: editable && mode === 'move',
+      // Only the selected point, and the map script also asks for Shift.
+      draggable: editable && mode !== 'select' && node.id === selected,
       emphasized,
       anchor: isAnchor,
       change: options.changes?.nodes.get(node.id) ?? '',

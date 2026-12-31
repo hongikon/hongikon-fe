@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { anchorAfterRedo, anchorAfterUndo, createEditHistory, type HistoryEntry } from '../../screens/pathSurveyV3/editHistory'
 import { OTHER_TAB_TEXT } from '../../screens/pathSurveyV3/screenModel'
-import { findEdge, findNode, saveStoreV3, STORE_KEY_V3, type LoadResultV3, type StoreV3 } from '../../utils/pathSurveyV3/store'
+import { findEdge, findNode, sameContent, saveStoreV3, STORE_KEY_V3, type LoadResultV3, type StoreV3 } from '../../utils/pathSurveyV3/store'
 import type { SurveySelection } from './useSurveySelection'
 
 interface StoreOptions {
@@ -46,7 +46,8 @@ export function useSurveyStore({ boot, anchorRef, setNotice }: StoreOptions) {
    * only case that keeps the redo steps. Any other unrecorded change (typing on in a memo, arrow presses) ends them.
    */
   const commit = useCallback((next: StoreV3, record = true, fromHistory = false) => {
-    if (next === storeRef.current) return
+    // An edit that changes nothing is not a step, otherwise an undo would seem to do nothing. An undo itself always applies.
+    if (next === storeRef.current || (!fromHistory && sameContent(next, storeRef.current))) return
     if (record) historyRef.current.record({ store: storeRef.current, anchor: anchorRef.current })
     else if (!fromHistory) historyRef.current.clearRedo()
     setUndoCount(historyRef.current.size())
@@ -95,7 +96,7 @@ interface UndoOptions {
 /** Undo and redo. Selections missing from the restored data are dropped, and memo boxes are redrawn with the restored text. */
 export function useSurveyUndo({ edits, selection, setNotice }: UndoOptions) {
   const { storeRef, historyRef, commit, syncHistoryCounts, bumpUndoTick } = edits
-  const { anchorRef, setAnchor, selected, setSelected, selectedEdge, setSelectedEdge, setPending } = selection
+  const { anchorRef, setAnchor, selected, setSelected, selectedEdge, setSelectedEdge, setPending, setMulti } = selection
 
   /** The store an undo or redo brings back: memo boxes redrawn, selections that no longer exist dropped. */
   const applyHistory = (entry: HistoryEntry, anchorNext: string | null, text: string) => {
@@ -108,6 +109,7 @@ export function useSurveyUndo({ edits, selection, setNotice }: UndoOptions) {
     setPending(null)
     if (selected && !findNode(prev, selected)) setSelected(null)
     if (selectedEdge && !findEdge(prev, selectedEdge)) setSelectedEdge(null)
+    setMulti((list) => (list.every((id) => findNode(prev, id)) ? list : list.filter((id) => findNode(prev, id))))
     setNotice(text)
   }
 
